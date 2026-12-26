@@ -1,22 +1,40 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const synth = typeof speechSynthesis === 'undefined' ? undefined : speechSynthesis
-const finnish = () => synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('fi'))
+// Kept per browser, because every browser offers different voices.
+const KEY = 'finnish-voice'
+let chosen: string | null = null
+try { chosen = localStorage.getItem(KEY) } catch { /* storage may be blocked */ }
 
-/** True when this device can read Finnish aloud. Voices often load a moment after the page. */
-export function useFinnishVoice(): boolean {
-  const [has, setHas] = useState(() => !!finnish())
-  useEffect(() => {
-    const check = () => setHas(!!finnish())
-    check()
-    synth?.addEventListener?.('voiceschanged', check)
-    return () => synth?.removeEventListener?.('voiceschanged', check)
-  }, [])
-  return has
+const listeners = new Set<() => void>()
+const read = () => (synth?.getVoices() ?? []).filter((v) => /^fi([-_]|$)/i.test(v.lang))
+const pick = (voices: SpeechSynthesisVoice[]) => voices.find((v) => v.name === chosen) ?? voices[0]
+
+export interface VoiceInfo { names: string[]; current: string | undefined }
+const look = (): VoiceInfo => { const v = read(); return { names: v.map((x) => x.name), current: pick(v)?.name } }
+let info = look()
+const refresh = () => {
+  const next = look()
+  if (JSON.stringify(next) === JSON.stringify(info)) return
+  info = next
+  listeners.forEach((f) => f())
+}
+// Voices often load a moment after the page.
+synth?.addEventListener?.('voiceschanged', refresh)
+
+const subscribe = (f: () => void) => { listeners.add(f); refresh(); return () => { listeners.delete(f) } }
+export const useVoices = (): VoiceInfo => useSyncExternalStore(subscribe, () => info)
+/** True when this device can read Finnish aloud. */
+export const useFinnishVoice = (): boolean => useVoices().names.length > 0
+
+export function chooseVoice(name: string) {
+  chosen = name
+  try { localStorage.setItem(KEY, name) } catch { /* lasts until the page closes */ }
+  refresh()
 }
 
 export function speak(text: string) {
-  const voice = finnish()
+  const voice = pick(read())
   if (!synth || !voice) return
   synth.cancel()
   const u = new SpeechSynthesisUtterance(text)

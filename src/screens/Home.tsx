@@ -2,6 +2,7 @@ import { cafe } from '../../content/cafe.ts'
 import type { StepId } from '../../content/types.ts'
 import { useApp } from '../lib/context.ts'
 import { dueIds } from '../lib/review.ts'
+import { VoiceMenu } from './bits.tsx'
 
 const steps: { id: StepId; name: string; about: string }[] = [
   { id: 'words', name: 'Words', about: 'What to order, numbers, and what to say' },
@@ -48,6 +49,7 @@ export function Home({ preview }: { preview: boolean }) {
           <span className="state">{done ? 'Done' : s.id === next ? (resume ? 'Continue' : 'Start') : ''}</span>
         </button></li>
       })}</ol>
+      <VoiceMenu />
       <p className="quiet">The Finnish here has not yet been checked by a Finnish speaker. Use "This looks wrong" whenever you're unsure.
         {' '}<button className="link" onClick={() => go('flags')}>Your list to check ({state.flags.length})</button></p>
       {preview && <p className="quiet">This is a preview. Progress stays in this browser.</p>}
