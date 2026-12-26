@@ -32,8 +32,8 @@
 
 **Produces:** `cafe: Chapter`; `checkAnswer(input: string, accepted: string[]): 'correct' | 'almost' | 'wrong'`
 
-- [ ] Tests: `KAKSI  kahvia!` is correct; `kaksi teeta` is almost; `kaksi kahvi` is wrong; ids are unique; every exercise points to a real word; every listen answer is among its options.
-- [ ] Implement, run `npm test`, commit.
+- [x] Tests: `KAKSI  kahvia!` is correct; `kaksi teeta` is almost; `kaksi kahvi` is wrong; ids are unique; every exercise points to a real word; every listen answer is among its options.
+- [x] Implement, run `npm test`, commit.
 
 ## Task 2: Review timing
 
@@ -41,8 +41,8 @@
 
 **Produces:** `grade(card: Card | undefined, result: Result, now: Date): Card`, `dueIds(cards, now): string[]`, `reviveCard(json): Card`
 
-- [ ] Tests: a wrong word is due sooner than a right one; repeated right answers lengthen the gap; a card survives JSON.
-- [ ] Implement with ts-fsrs, run tests, commit.
+- [x] Tests: a wrong word is due sooner than a right one; repeated right answers lengthen the gap; a card survives JSON.
+- [x] Implement with ts-fsrs, run tests, commit.
 
 ## Task 3: Server
 
@@ -50,13 +50,13 @@
 
 **Produces:** `openDb(path)`, `createApp({ db, passcode })`; routes `POST /api/login`, `GET /api/state`, `PUT /api/cards/:id`, `PUT /api/steps/:id`, `POST /api/flags`, `DELETE /api/flags/:id`
 
-- [ ] Tests: state without login is 401; wrong passcode 401; the sixth attempt within a minute after five failures is 429; saved card, step and flag come back; unknown step id is 400.
-- [ ] Implement, run tests, commit.
+- [x] Tests: state without login is 401; wrong passcode 401; the sixth attempt within a minute after five failures is 429; saved card, step and flag come back; unknown step id is 400.
+- [x] Implement, run tests, commit.
 
 ## Task 4: The app
 
 **Files:** `src/lib/store.ts`, `src/lib/speech.ts`, `src/App.tsx`, `src/screens/*.tsx`, `src/styles.css`; browser check `tests/e2e.mjs`
 
-- [ ] Build the screens: home, words, grammar, practice, review, mission, flagged list.
-- [ ] Browser check at phone size: log in, finish practice with one deliberate mistake, reload halfway, confirm the missed word appears in review, flag a sentence.
-- [ ] Commit.
+- [x] Build the screens: home, words, grammar, practice, review, mission, flagged list.
+- [x] Browser check at phone size: log in, finish practice with one deliberate mistake, reload halfway, confirm the missed word appears in review, flag a sentence.
+- [x] Commit.
