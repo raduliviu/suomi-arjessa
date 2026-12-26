@@ -33,13 +33,38 @@ export function chooseVoice(name: string) {
   refresh()
 }
 
-export function speak(text: string) {
-  const voice = pick(read())
-  if (!synth || !voice) return
-  synth.cancel()
+function utter(text: string, voice: SpeechSynthesisVoice, done?: () => void) {
   const u = new SpeechSynthesisUtterance(text)
   u.voice = voice
   u.lang = voice.lang
   u.rate = 0.85
-  synth.speak(u)
+  if (done) { u.onend = done; u.onerror = done }
+  synth!.speak(u)
+}
+
+let playing = 0
+export function speak(text: string) {
+  const voice = pick(read())
+  if (!synth || !voice) return
+  playing++
+  synth.cancel()
+  utter(text, voice)
+}
+
+export function hush() { playing++; synth?.cancel() }
+
+/** Plays a conversation line by line, with a second voice for the staff if there is one. */
+export function speakAll(lines: { who: 'staff' | 'you'; text: string }[], onLine: (i: number | undefined) => void) {
+  const voices = read(), mine = pick(voices)
+  if (!synth || !mine) return
+  const staff = voices.find((v) => v.name !== mine.name) ?? mine
+  synth.cancel()
+  const run = ++playing
+  const next = (i: number) => {
+    if (run !== playing) return
+    const line = lines[i]
+    onLine(line ? i : undefined)
+    if (line) utter(line.text, line.who === 'staff' ? staff : mine, () => next(i + 1))
+  }
+  next(0)
 }

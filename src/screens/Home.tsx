@@ -1,16 +1,12 @@
 import { cafe } from '../../content/cafe.ts'
-import type { StepId } from '../../content/types.ts'
 import { useApp } from '../lib/context.ts'
 import { dueIds } from '../lib/review.ts'
+import { lessonFor } from '../lib/lesson.ts'
+import { steps } from '../steps.ts'
 import { VoiceMenu } from './bits.tsx'
 
-const steps: { id: StepId; name: string; about: string }[] = [
-  { id: 'words', name: 'Words', about: 'What to order, numbers, and what to say' },
-  { id: 'grammar', name: 'One coffee, two coffees', about: 'How words change after numbers' },
-  { id: 'practice', name: 'Practice', about: `${cafe.exercises.length} short exercises` },
-  { id: 'roleplay', name: 'Order from the barista', about: 'Being built next' },
-  { id: 'mission', name: 'Order a real coffee', about: 'Your mission in Finland' },
-]
+const total = lessonFor(cafe).length
+
 
 function Counter() {
   return <svg className="scene" viewBox="0 0 400 184" role="img" aria-label="A cup of coffee and a cinnamon bun on a café counter">
@@ -33,8 +29,8 @@ function Counter() {
 export function Home({ preview }: { preview: boolean }) {
   const { state, go } = useApp()
   const due = dueIds(state.cards, new Date()).length
-  const next = steps.find((s) => s.id !== 'roleplay' && !state.steps[s.id]?.done)?.id
-  const position = state.steps.practice?.position ?? 0
+  const next = steps.find((s) => !state.steps[s.id]?.done)?.id
+  const position = state.steps.phrases?.position ?? 0
   return <>
     <div className="hero"><div>
       <h1 lang="fi">{cafe.titleFi}</h1><p>{cafe.title}</p>
@@ -43,9 +39,9 @@ export function Home({ preview }: { preview: boolean }) {
     <div className="page">
       <ol className="steps">{steps.map((s) => {
         const done = state.steps[s.id]?.done
-        const resume = s.id === 'practice' && position > 0 && !done
-        return <li key={s.id}><button disabled={s.id === 'roleplay'} className={s.id === next ? 'next' : ''} onClick={() => go(s.id)}>
-          <span><b>{s.name}</b><small>{resume ? `Continue at ${position + 1} of ${cafe.exercises.length}` : s.about}</small></span>
+        const resume = s.id === 'phrases' && position > 0 && !done
+        return <li key={s.id}><button className={s.id === next ? 'next' : ''} onClick={() => go(s.id)}>
+          <span><b>{s.name}</b><small>{resume ? `Continue at ${position + 1} of ${total}` : s.about}</small></span>
           <span className="state">{done ? 'Done' : s.id === next ? (resume ? 'Continue' : 'Start') : ''}</span>
         </button></li>
       })}</ol>

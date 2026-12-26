@@ -1,31 +1,40 @@
-export type StepId = 'words' | 'grammar' | 'practice' | 'roleplay' | 'mission'
+export type StepId = 'listen' | 'phrases' | 'pattern' | 'ear' | 'roleplay' | 'quick' | 'mission'
 
 export interface Word {
   id: string
   fi: string
   en: string
-  group: string
   /** Everyday spoken form, for recognition. */
   spoken?: string
   note?: string
+  /** Something staff say to you: only needs to be understood, not produced. */
+  receptive?: boolean
 }
+export interface Choice { question: string; options: string[]; answer: string }
+export interface Line { who: 'staff' | 'you'; fi: string; en: string; spoken?: string }
 
 interface ExerciseBase { id: string; wordId: string }
 export type Exercise =
-  | (ExerciseBase & { kind: 'listen'; say: string; options: string[]; answer: string })
-  | (ExerciseBase & { kind: 'gap'; before: string; after: string; base: string; answers: string[]; en: string; why: string })
-  | (ExerciseBase & { kind: 'type'; prompt: string; answers: string[]; why?: string })
-  | (ExerciseBase & { kind: 'say'; say: string; en: string })
+  | (ExerciseBase & { kind: 'choose'; say: string; options: string[]; answer: string })
+  | (ExerciseBase & { kind: 'gap'; before: string; base: string; answers: string[]; en: string; why: string })
+  | (ExerciseBase & { kind: 'type'; prompt: string; answers: string[] })
+  | (ExerciseBase & { kind: 'build'; prompt: string; tiles: string[]; answers: string[] })
 
 /** `ending` is what gets added to `base` after a number above one. */
 export interface CountingExample { base: string; ending: string; en: string }
+export interface SoundSet { fi: string; en: string }
 
 export interface Chapter {
   id: string
   title: string
   titleFi: string
+  conversation: { lines: Line[]; gist: Choice; detail: Choice }
   words: Word[]
+  groups: { title: string; ids: string[] }[]
+  noticing: { pairs: [string, string][]; ask: Choice }
   counting: CountingExample[]
-  exercises: Exercise[]
-  mission: { task: string; script: { fi: string; en: string }[] }
+  gaps: Exercise[]
+  sounds: SoundSet[][]
+  quick: string[]
+  mission: { task: string; script: { fi: string; en: string }[]; rescue: { fi: string; en: string } }
 }

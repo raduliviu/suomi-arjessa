@@ -4,7 +4,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { getCookie, setCookie } from 'hono/cookie'
 import type { Db } from './db.ts'
 
-const STEPS = ['words', 'grammar', 'practice', 'roleplay', 'mission']
+const STEPS = ['listen', 'phrases', 'pattern', 'ear', 'roleplay', 'quick', 'mission']
 const ID = /^[\w-]{1,64}$/
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 

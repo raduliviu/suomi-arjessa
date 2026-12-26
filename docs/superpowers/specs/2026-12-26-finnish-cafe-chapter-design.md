@@ -1,6 +1,6 @@
 # Finnish learning app: first chapter, "At the café"
 
-Status: draft, waiting for approval
+Status: approved. The chapter flow was reworked after the methodology review; see "Revised chapter flow", which replaces steps 1-5 below.
 
 Lines marked **(my call)** are Claude's proposals, not things you asked for. Change any of them.
 
@@ -24,6 +24,20 @@ Across the chapter:
 - **Spoken Finnish:** shown beside the standard form, for recognition: *yksi / yks*, *kaksi / kaks*, *minä otan / mä otan*.
 - **"This looks wrong" button:** saves the sentence to a list you can show a Finnish speaker.
 - **No streaks or guilt:** you continue where you stopped. **(my call)**
+
+## Revised chapter flow
+
+Use Finnish more, study it a little less. Each chapter runs:
+
+1. **Listen in.** A short café conversation, heard before any teaching. First the gist, then the text, then how it sounds in everyday speech.
+2. **Phrases.** Small groups of about five, whole phrases mixed with words, recalled straight after each group.
+3. **Notice the pattern.** Spot what changes, then a short rule, then four quick tries.
+4. **Train your ear.** Long and short sounds: *tuli, tuuli, tulli*.
+5. **Order from the barista.** The centre of the chapter. A small task each time. The barista repeats your order in the right form, and up to three tips come at the end.
+6. **Quick round.** Only familiar phrases, done again a little faster. It shows your own times, nothing else.
+7. **Mission.** The real café, with a line for when people switch to English.
+
+The barista starts with prepared lines. Claude joins later, behind the same screen.
 
 ## Rules for the AI
 

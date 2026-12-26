@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import type { Choice, StepId } from '../../content/types.ts'
 import { useApp } from '../lib/context.ts'
+import { after } from '../steps.ts'
 import { chooseVoice, speak, useFinnishVoice, useVoices } from '../lib/speech.ts'
 
 export function Top({ title, children }: { title: string; children?: ReactNode }) {
@@ -7,9 +9,10 @@ export function Top({ title, children }: { title: string; children?: ReactNode }
   return <header className="top"><button className="back" onClick={() => go('home')}>← Café</button><h1>{title}</h1>{children}</header>
 }
 
-export function Listen({ text, label = 'Listen' }: { text: string; label?: string }) {
+/** `hidden` keeps the word out of the label, so it isn't given away. */
+export function Listen({ text, label = 'Listen', hidden }: { text: string; label?: string; hidden?: boolean }) {
   if (!useFinnishVoice()) return null
-  return <button className="listen" onClick={() => speak(text)} aria-label={`${label}: ${text}`}>
+  return <button className="listen" onClick={() => speak(text)} aria-label={hidden ? label : `${label}: ${text}`}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
   </button>
 }
@@ -26,6 +29,19 @@ export function VoiceMenu() {
     </select>
     <Listen text={sample} label="Hear this voice" />
   </div>
+}
+
+export function NextStep({ from }: { from: StepId }) {
+  const { state, setStep, go } = useApp()
+  const next = after(from)
+  return <button className="primary wide" onClick={() => { if (!state.steps[from]?.done) setStep(from, { done: true, position: 0 }); go(next.id) }}>Next: {next.name.toLowerCase()}</button>
+}
+
+/** One question with buttons. `onPick` runs once, with whether it was right. */
+export function Choose({ c, lang, onPick }: { c: Choice; lang?: string; onPick(right: boolean): void }) {
+  const [given, setGiven] = useState<string>()
+  return <div>{c.question && <h2>{c.question}</h2>}<div className="options">{c.options.map((o) => <button key={o} lang={lang} disabled={!!given}
+    className={given && o === c.answer ? 'right' : o === given ? 'wrong' : ''} onClick={() => { setGiven(o); onPick(o === c.answer) }}>{o}</button>)}</div></div>
 }
 
 /** Finnish with its added ending marked. */
@@ -45,12 +61,12 @@ export function FlagButton({ text }: { text: string }) {
   </form>
 }
 
-export function TypeBox({ onAnswer, label }: { onAnswer(v: string): void; label: string }) {
+export function TypeBox({ onAnswer, label, button = 'Check' }: { onAnswer(v: string): void; label: string; button?: string }) {
   const [v, setV] = useState('')
   return <form className="typebox" onSubmit={(e) => { e.preventDefault(); if (v.trim()) onAnswer(v) }}>
     <label htmlFor="answer">{label}</label>
     <input id="answer" lang="fi" value={v} onChange={(e) => setV(e.target.value)} autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
     <div className="keys">{['ä', 'ö'].map((k) => <button key={k} type="button" onClick={() => { setV(v + k); document.getElementById('answer')?.focus() }}>{k}</button>)}
-      <button className="primary" disabled={!v.trim()}>Check</button></div>
+      <button className="primary" disabled={!v.trim()}>{button}</button></div>
   </form>
 }

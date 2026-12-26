@@ -19,17 +19,17 @@ test('wrong passcodes are refused, then slowed down', async () => {
 test('progress comes back as saved', async () => {
   const c = await cookie()
   expect((await app.request('/api/cards/kahvi', json('PUT', { due: '2026-12-27' }, c))).status).toBe(204)
-  expect((await app.request('/api/steps/practice', json('PUT', { done: false, position: 4 }, c))).status).toBe(204)
+  expect((await app.request('/api/steps/phrases', json('PUT', { done: false, position: 4 }, c))).status).toBe(204)
   const flag = { id: 'f1', text: 'kaksi teetä', note: '', createdAt: '2026-12-26' }
   expect((await app.request('/api/flags', json('POST', flag, c))).status).toBe(204)
   const read = async () => (await app.request('/api/state', { headers: { cookie: c } })).json()
-  expect(await read()).toEqual({ cards: { kahvi: { due: '2026-12-27' } }, steps: { practice: { done: false, position: 4 } }, flags: [flag] })
+  expect(await read()).toEqual({ cards: { kahvi: { due: '2026-12-27' } }, steps: { phrases: { done: false, position: 4 } }, flags: [flag] })
   await app.request('/api/flags/f1', { method: 'DELETE', headers: { cookie: c } })
   expect((await read()).flags).toEqual([])
 })
 test('bad input is refused', async () => {
   const c = await cookie()
   expect((await app.request('/api/steps/dance', json('PUT', { done: true, position: 0 }, c))).status).toBe(400)
-  expect((await app.request('/api/steps/words', json('PUT', { done: 'yes' }, c))).status).toBe(400)
+  expect((await app.request('/api/steps/listen', json('PUT', { done: 'yes' }, c))).status).toBe(400)
   expect((await app.request('/api/cards/kahvi', { method: 'PUT', body: '{oops', headers: { cookie: c } })).status).toBe(400)
 })

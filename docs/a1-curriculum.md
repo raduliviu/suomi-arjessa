@@ -47,7 +47,21 @@ At about two weeks per chapter this takes roughly six to seven months. That's a 
 
 ## Every chapter has the same shape
 
-Words → one grammar idea → practice → role-play → a short thing to read and write → a real-life mission. Each chapter reuses earlier grammar, and shows the spoken form next to the standard one.
+1. **Listen in:** a short conversation, before any teaching
+2. **Phrases:** small groups, whole phrases mixed with words
+3. **Notice the pattern:** spot it, then a short rule
+4. **Train your ear:** long and short sounds, a new pair each chapter
+5. **Role-play:** the centre of the chapter
+6. **Quick round:** familiar phrases, a little faster
+7. **Read and write** something short, then the real-life **mission**
+
+Three habits run through all 12 chapters:
+
+- **The word lists are menus, not lessons.** Similar words, such as numbers, months and colours, are spread out and come back over several chapters, because learning them all at once can mix them up.
+- **The partitive comes in small doses.** Phrases first in chapter 2, then again in 3, 6 and 11.
+- **Older words return** in every new conversation and role-play.
+
+The app is half the plan. The other half is one conversation a week with a person: a tutor, a language café or a patient colleague.
 
 ---
 

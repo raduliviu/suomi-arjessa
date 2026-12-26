@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppContext, type AppApi, type Screen } from './lib/context.ts'
 import { grade } from './lib/review.ts'
+import { hush } from './lib/speech.ts'
 import type { AppState, SaveStatus, Store } from './lib/store.ts'
+import { Barista } from './screens/Barista.tsx'
+import { Ear } from './screens/Ear.tsx'
 import { Flags } from './screens/Flags.tsx'
-import { Grammar } from './screens/Grammar.tsx'
 import { Home } from './screens/Home.tsx'
+import { ListenIn } from './screens/ListenIn.tsx'
 import { Login } from './screens/Login.tsx'
 import { Mission } from './screens/Mission.tsx'
-import { Practice } from './screens/Practice.tsx'
+import { Pattern } from './screens/Pattern.tsx'
+import { Phrases } from './screens/Phrases.tsx'
+import { Quick } from './screens/Quick.tsx'
 import { Review } from './screens/Review.tsx'
-import { Words } from './screens/Words.tsx'
 
 export function App({ store, preview }: { store: Store; preview: boolean }) {
   const [state, setState] = useState<AppState>()
@@ -33,7 +37,7 @@ export function App({ store, preview }: { store: Store; preview: boolean }) {
 
   const api = useMemo<AppApi | null>(() => state ? {
     state,
-    go(next) { setScreen(next); scrollTo(0, 0); requestAnimationFrame(() => main.current?.focus()) },
+    go(next) { hush(); setScreen(next); scrollTo(0, 0); requestAnimationFrame(() => main.current?.focus()) },
     gradeWord(id, result) {
       const card = grade(state.cards[id], result, new Date())
       store.saveCard(id, card)
@@ -58,7 +62,7 @@ export function App({ store, preview }: { store: Store; preview: boolean }) {
   if (phase === 'failed') return <main className="page"><h1>Can't reach your lessons</h1><p>Check your connection, then try again.</p><button className="primary" onClick={load}>Try again</button></main>
   if (phase === 'loading' || !api) return <main className="page"><p>Loading…</p></main>
 
-  const screens = { home: <Home preview={preview} />, words: <Words />, grammar: <Grammar />, practice: <Practice />, mission: <Mission />, review: <Review />, flags: <Flags />, roleplay: <Home preview={preview} /> }
+  const screens = { home: <Home preview={preview} />, listen: <ListenIn />, phrases: <Phrases />, pattern: <Pattern />, ear: <Ear />, roleplay: <Barista />, quick: <Quick />, mission: <Mission />, review: <Review />, flags: <Flags /> }
   return (
     <AppContext value={api}>
       {status === 'retrying' && <p className="notice" role="status">Not saved yet. Keep going, I'll keep trying.</p>}
