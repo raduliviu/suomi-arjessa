@@ -1,7 +1,7 @@
 import { expect, test } from 'vite-plus/test'
 import { cafe } from '../content/cafe.ts'
 import { STEP_IDS, type StepId } from '../content/steps.ts'
-import { doneCount, dueWords, hasProgress, nextStep, practised, reviewMinutes } from '../src/lib/progress.ts'
+import { doneCount, dueWords, hasProgress, nextStep, placeIn, practised, reviewMinutes } from '../src/lib/progress.ts'
 import { grade } from '../src/lib/review.ts'
 import type { AppState } from '../src/lib/store/types.ts'
 
@@ -45,4 +45,12 @@ test('practised lists only answered words, in chapter order', () => {
 })
 test('review time is a rough guess, never zero', () => {
   expect([1, 3, 4, 6].map(reviewMinutes)).toEqual([1, 1, 2, 2])
+})
+test('the place in a step, where one is kept', () => {
+  const at = (position: number, isDone = false) =>
+    state({ steps: { cafe: { phrases: { done: isDone, position, updatedAt: '' } } } })
+  expect(placeIn(at(8), cafe, 'phrases')).toEqual({ at: 9, of: 32 })
+  expect(placeIn(at(0), cafe, 'phrases')).toBeUndefined()
+  expect(placeIn(at(8, true), cafe, 'phrases')).toBeUndefined()
+  expect(placeIn(state(), cafe, 'listen')).toBeUndefined()
 })

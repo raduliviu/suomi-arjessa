@@ -1,0 +1,38 @@
+.card {
+  margin: 0 0 16px;
+  padding: 20px;
+  border-radius: 18px;
+}
+.card h2 {
+  margin: 0 0 4px;
+}
+.card p {
+  margin: 0;
+}
+.main {
+  background: var(--blue);
+  color: var(--on);
+}
+.main h2 {
+  font-size: 28px;
+}
+.main progress {
+  margin-top: 14px;
+  background: var(--night);
+}
+.main progress::-webkit-progress-bar {
+  background: var(--night);
+}
+.main progress::-webkit-progress-value {
+  background: var(--pink);
+}
+.main progress::-moz-progress-bar {
+  background: var(--pink);
+}
+.soft {
+  margin-top: 32px;
+  background: var(--field);
+}
+.soft h2 {
+  font-size: 18px;
+}

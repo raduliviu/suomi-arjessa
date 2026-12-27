@@ -1,5 +1,6 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Main } from '../components/Main.tsx'
+import { Welcome } from '../screens/Welcome.tsx'
 
 export const Route = createFileRoute('/')({
   beforeLoad: ({ context }) => {
@@ -7,12 +8,7 @@ export const Route = createFileRoute('/')({
   },
   component: () => (
     <Main>
-      <div className="page">
-        <h1>Learn Finnish for everyday moments</h1>
-        <Link to="/chapters/$chapterId/$stepId" params={{ chapterId: 'cafe', stepId: 'listen' }}>
-          Try the café
-        </Link>
-      </div>
+      <Welcome />
     </Main>
   ),
 })

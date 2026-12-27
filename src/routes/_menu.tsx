@@ -1,13 +1,12 @@
-import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { Main } from '../components/Main.tsx'
+import { Menu } from '../components/Menu.tsx'
 
 /** Pages with the menu. Adds nothing to the address. */
 export const Route = createFileRoute('/_menu')({
   component: () => (
     <>
-      <nav>
-        <Link to="/today">Today</Link> <Link to="/path">Path</Link> <Link to="/words">Words</Link>
-      </nav>
+      <Menu />
       <Main>
         <Outlet />
       </Main>

@@ -1,0 +1,26 @@
+/* Every colour and shared size. Contrast is checked in tests/contrast.test.ts. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0b1433);
+  --ink: light-dark(#0c1c4a, #eef2ff);
+  --soft: light-dark(#4a5785, #b3bfe8);
+  --blue: light-dark(#1a45c4, #2c55cf);
+  --on: #fff;
+  --link: light-dark(#1a45c4, #a9bdff);
+  --pink: light-dark(#ffb3cb, #ff9dbb);
+  --line: light-dark(#ccd5f2, #33437f);
+  --field: light-dark(#f1f4fd, #152150);
+  --good: light-dark(#0d6b4f, #7be0b8);
+  --bad: light-dark(#b0213f, #ffa3b5);
+  /* The same in both themes. */
+  --night: light-dark(#0c1c4a, #060c22);
+  --on-pink: #0c1c4a;
+  --radius: 12px;
+  --menu-height: 64px;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

@@ -1,6 +1,7 @@
 import { builtChapters, findWord } from '../../content/chapters.ts'
 import { STEP_IDS, type StepId } from '../../content/steps.ts'
 import type { Chapter, Word } from '../../content/types.ts'
+import { lessonFor } from './lesson.ts'
 import { dueIds } from './review.ts'
 import type { AppState } from './store/types.ts'
 
@@ -17,6 +18,14 @@ export function nextStep(
   // Sorting keeps the path's order for chapters that were never opened.
   const [chapter] = built.filter((c) => firstOpen(state, c.id)).sort((a, b) => lastUsed(b) - lastUsed(a))
   return chapter && { chapter, stepId: firstOpen(state, chapter.id)! }
+}
+
+/** Where someone left off, for steps that remember it. */
+export function placeIn(state: AppState, chapter: Chapter, stepId: StepId): { at: number; of: number } | undefined {
+  const step = state.steps[chapter.id]?.[stepId]
+  if (stepId !== 'phrases' || !step || step.done || step.position < 1) return undefined
+  const of = lessonFor(chapter).length
+  return { at: Math.min(step.position + 1, of), of }
 }
 
 export const doneCount = (state: AppState, chapterId: string): number =>

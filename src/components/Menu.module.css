@@ -1,0 +1,85 @@
+.menu {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.menu a {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  height: var(--menu-height);
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.menu a:focus-visible {
+  outline-offset: -4px;
+}
+.menu a:hover {
+  color: var(--link);
+}
+.menu a[aria-current] {
+  color: var(--link);
+  font-weight: 600;
+}
+.menu .settings,
+.name {
+  display: none;
+}
+
+/* Keeps the last line, and whatever has the keyboard's focus, clear of the bottom menu. */
+.menu ~ main {
+  padding-bottom: calc(var(--menu-height) + env(safe-area-inset-bottom));
+}
+:global(html):has(.menu) {
+  scroll-padding-bottom: calc(var(--menu-height) + env(safe-area-inset-bottom) + 12px);
+}
+
+@media (min-width: 1024px) {
+  .menu {
+    inset: 0 auto 0 0;
+    width: 220px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 28px 16px 20px;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  .menu a {
+    flex: none;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 12px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    font-size: 17px;
+  }
+  .menu a[aria-current] {
+    background: var(--field);
+  }
+  .menu .settings {
+    display: grid;
+    margin-top: auto;
+  }
+  .name {
+    display: block;
+    padding: 0 14px 20px;
+    font-size: 20px;
+  }
+  .menu ~ main {
+    margin-left: 220px;
+    padding-bottom: 0;
+  }
+  :global(html):has(.menu) {
+    scroll-padding-bottom: 12px;
+  }
+}

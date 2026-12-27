@@ -1,0 +1,70 @@
+.where {
+  font-size: 15px !important;
+  margin-bottom: 14px !important;
+}
+.where a {
+  display: inline-block;
+  padding: 11px 0;
+}
+.steps {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 18px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+.steps a:hover {
+  border-color: var(--link);
+}
+.steps b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--link);
+  font-weight: 600;
+}
+.state svg {
+  width: 20px;
+}
+.steps .next {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on);
+}
+.next small,
+.next .state {
+  color: inherit;
+}
+.columns {
+  display: grid;
+  gap: 32px;
+  max-width: 1000px;
+}
+.mission {
+  margin-top: 26px;
+}
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}

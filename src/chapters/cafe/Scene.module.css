@@ -1,0 +1,53 @@
+.scene {
+  width: 100%;
+  display: block;
+}
+.lamp {
+  fill: #ffe9ef;
+  opacity: 0.35;
+}
+.line {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.shade {
+  fill: #ffb3cb;
+}
+.steam path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.plate {
+  fill: #c9d6ff;
+}
+.cup {
+  fill: #fff;
+}
+.cupshade {
+  fill: #dbe4ff;
+}
+.handle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 11;
+}
+.coffee {
+  fill: #4a2618;
+}
+.bun {
+  fill: #d58a45;
+}
+.swirl {
+  fill: none;
+  stroke: #8f4d22;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.sugar path {
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}

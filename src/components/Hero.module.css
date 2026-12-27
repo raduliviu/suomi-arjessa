@@ -1,0 +1,49 @@
+.hero {
+  background: var(--blue);
+  border-bottom: 28px solid var(--night);
+  color: var(--on);
+}
+.inner {
+  display: grid;
+  gap: 0 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 20px 0;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+.bar a {
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  color: inherit;
+}
+.text h1 {
+  font-size: clamp(40px, 8vw, 60px);
+}
+.text p {
+  margin: 6px 0 0;
+  font-size: 20px;
+}
+.text a {
+  color: inherit;
+}
+.inner > svg {
+  max-width: 560px;
+}
+@media (min-width: 640px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: end;
+    padding-top: 32px;
+  }
+  .text {
+    padding-bottom: 36px;
+  }
+}

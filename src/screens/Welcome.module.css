@@ -1,0 +1,15 @@
+.wide {
+  max-width: 1000px;
+}
+.wide :global(.button) {
+  max-width: 640px;
+}
+.about {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.note {
+  max-width: 640px;
+  text-align: center;
+  margin-bottom: 28px;
+}
