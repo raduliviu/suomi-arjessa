@@ -10,6 +10,7 @@ export interface Flag {
   id: string
   text: string
   note: string
+  page: string
   createdAt: string
 }
 export interface AppState {

@@ -150,3 +150,20 @@ test('the preview file works from disk', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('button', { name: 'Done! Tap to undo' })).toBeVisible()
 })
+
+test('pages not opened yet still open without a connection', async ({ guest: page }) => {
+  await page.goto('/today')
+  await page.waitForLoadState('networkidle')
+  await page.context().setOffline(true)
+  await page.getByRole('link', { name: 'Words' }).click()
+  await expect(page.getByText('Words you practise will show up here.')).toBeVisible()
+})
+
+test('a page that cannot load says so, and can be tried again', async ({ guest: page }) => {
+  await page.route(/assets\/words-.*\.js/, (r) => r.abort())
+  await page.goto('/words')
+  await expect(page.getByRole('heading', { name: "This page didn't open" })).toBeVisible()
+  await page.unroute(/assets\/words-.*\.js/)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('Words you practise will show up here.')).toBeVisible()
+})

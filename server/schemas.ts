@@ -23,6 +23,7 @@ export const flagSchema = z.object({
   id: z.string().regex(/^[\w-]{1,64}$/),
   text: z.string(),
   note: z.string(),
+  page: z.string(),
   createdAt: z.iso.datetime(),
 })
 

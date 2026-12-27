@@ -7,7 +7,7 @@ import { grade } from './lib/review.ts'
 import { guestStore } from './lib/store/guest.ts'
 import { login, logout, serverStore } from './lib/store/server.ts'
 import type { AppState, SaveStatus, Store } from './lib/store/types.ts'
-import { router } from './router.tsx'
+import { fetchPages, router } from './router.tsx'
 
 /** Even looking at localStorage can throw, when the browser blocks it. */
 function browserStorage() {
@@ -64,7 +64,7 @@ export function App() {
         .then(switchTo)
         .then(() => router.navigate({ to: '/sign-in', search: { returnTo: from } }))
     })
-    void open()
+    void open().then(fetchPages)
     const warn = (e: BeforeUnloadEvent) => {
       if (account.pending() > 0) e.preventDefault()
     }
@@ -94,6 +94,7 @@ export function App() {
       },
       flag(text, note) {
         const flag = {
+          page: router.state.location.pathname,
           id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
           text,
           note,

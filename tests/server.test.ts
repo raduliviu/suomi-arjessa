@@ -31,7 +31,13 @@ const put = async (path: string, body: unknown) => (await app.request(path, json
 
 test('progress comes back as saved', async () => {
   const c = await cookie()
-  const flag = { id: 'f1', text: 'kaksi teetä', note: '', createdAt: '2026-12-26T10:00:00.000Z' }
+  const flag = {
+    id: 'f1',
+    text: 'kaksi teetä',
+    note: '',
+    page: '/chapters/cafe/phrases',
+    createdAt: '2026-12-26T10:00:00.000Z',
+  }
   expect(await put('/api/cards/kahvi', card())).toBe(204)
   expect(await put('/api/chapters/cafe/steps/phrases', { done: false, position: 4 })).toBe(204)
   expect((await app.request('/api/flags', json('POST', flag, c))).status).toBe(204)

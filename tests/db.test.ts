@@ -34,7 +34,7 @@ test('old progress moves into the café chapter', () => {
   expect(state.steps.cafe!.phrases).toMatchObject({ done: false, position: 8 })
   expect(state.steps.cafe!.listen).toMatchObject({ done: true, position: 0 })
   expect(new Date(state.steps.cafe!.phrases!.updatedAt).getTime()).toBeGreaterThan(Date.now() - 60_000)
-  expect(state.flags).toEqual([flag])
+  expect(state.flags).toEqual([{ ...flag, page: '' }])
   db.close()
 })
 test('the old file is copied first', () => {
@@ -63,13 +63,13 @@ test('people are kept apart', () => {
   const now = new Date('2026-12-27T10:00:00Z')
   db.saveCard('a', 'kahvi', { reps: 1 })
   db.saveStep('a', 'cafe', 'listen', { done: true, position: 0 }, now)
-  db.addFlag('a', flag)
+  db.addFlag('a', { ...flag, page: '/words' })
   expect(db.state('b')).toEqual({ cards: {}, steps: {}, flags: [] })
   db.removeFlag('b', 'f1')
   expect(db.state('a')).toEqual({
     cards: { kahvi: { reps: 1 } },
     steps: { cafe: { listen: { done: true, position: 0, updatedAt: now.toISOString() } } },
-    flags: [flag],
+    flags: [{ ...flag, page: '/words' }],
   })
 })
 test('a failed change leaves the database as it was', () => {

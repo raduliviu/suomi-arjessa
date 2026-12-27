@@ -1,0 +1,15 @@
+.title {
+  margin-bottom: 22px;
+}
+.review {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.review a {
+  flex: none;
+}
+.chapter {
+  margin-top: 32px;
+}

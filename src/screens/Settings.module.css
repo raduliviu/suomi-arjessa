@@ -1,0 +1,14 @@
+.settings h1 {
+  margin-bottom: 28px;
+}
+.settings section {
+  margin: 36px 0 0;
+}
+.settings h2 {
+  margin-bottom: 6px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
