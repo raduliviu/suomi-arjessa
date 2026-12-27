@@ -243,3 +243,64 @@ test('a lot of guest progress fits, but not without end', async () => {
   expect(await bring({ cards: many(3000), steps: {} })).toBe(413)
   expect(await put('/api/cards/kahvi', { ...card(), more: 'x'.repeat(17_000) })).toBe(413)
 })
+
+const askCode = async (email: string) => {
+  db.raw.exec('DELETE FROM uses')
+  await app.request('/api/auth/email-otp/send-verification-otp', json('POST', { email, type: 'sign-in' }))
+  return codes[email]!
+}
+const remove = async (code: unknown, email = 'ann@example.com') =>
+  app.request('/api/account/delete', json('POST', { code }, await cookie(email)))
+
+test('the download holds your own data and nothing of anyone else', async () => {
+  for (const [email, word] of [
+    ['ann@example.com', 'kahvi'],
+    ['ben@example.com', 'tee'],
+  ] as const) {
+    const c = await cookie(email)
+    await app.request(`/api/cards/${word}`, json('PUT', card(), c))
+    await app.request('/api/chapters/cafe/steps/listen', json('PUT', { done: true, position: 0 }, c))
+  }
+  const res = await app.request('/api/account/export', { headers: { cookie: await cookie('ann@example.com') } })
+  expect(res.headers.get('content-disposition')).toBe('attachment; filename="suomi-arjessa.json"')
+  expect(await res.json()).toEqual({
+    email: 'ann@example.com',
+    exportedAt: expect.any(String),
+    words: { kahvi: card() },
+    steps: { cafe: { listen: { done: true, position: 0, updatedAt: expect.any(String) } } },
+  })
+  expect((await app.request('/api/account/export')).status).toBe(401)
+})
+test('deleting needs a fresh code for your own address', async () => {
+  await cookie('ann@example.com')
+  expect((await remove(undefined)).status).toBe(400)
+  const others = await askCode('ben@example.com')
+  const own = await askCode('ann@example.com')
+  for (const wrong of [own === '000000' ? '111111' : '000000', ...(others === own ? [] : [others])]) {
+    const res = await remove(wrong)
+    expect([res.status, await res.json()]).toEqual([400, { code: 'INVALID_OTP' }])
+  }
+  expect((await state('ann@example.com')).user.email).toBe('ann@example.com')
+  expect((await remove(own)).status).toBe(204)
+})
+test('nothing is left after deleting, and others keep everything', async () => {
+  const { user } = await state('ann@example.com')
+  for (const email of ['ann@example.com', 'ben@example.com'])
+    await app.request('/api/cards/kahvi', json('PUT', card(), await cookie(email)))
+  expect((await remove(await askCode('ann@example.com'))).status).toBe(204)
+  const tables = db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()
+  const left = tables.map((t) => JSON.stringify(db.raw.prepare(`SELECT * FROM "${String(t.name)}"`).all())).join()
+  expect(left).not.toContain(user.id)
+  expect(left).not.toContain('ann@example.com')
+  const res = await app.request('/api/state', { headers: { cookie: await cookie('ann@example.com') } })
+  expect(res.status).toBe(401)
+  expect((await state('ben@example.com')).cards).toEqual({ kahvi: card() })
+})
+test("signing out everywhere ends the other device's session", async () => {
+  const phone = await signIn('ann@example.com')
+  db.raw.exec('DELETE FROM uses')
+  const laptop = await signIn('ann@example.com')
+  expect((await app.request('/api/auth/revoke-sessions', json('POST', {}, laptop))).status).toBe(200)
+  for (const c of [phone, laptop])
+    expect((await app.request('/api/state', { headers: { cookie: c } })).status).toBe(401)
+})

@@ -41,6 +41,7 @@ export const codeSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
   type: z.literal('sign-in'),
 })
+export const deleteSchema = z.object({ code: z.string() })
 export const enterSchema = z.object({ email: z.string().trim().toLowerCase(), otp: z.string() })
 
 /** A step as a browser saved it, with the time. */

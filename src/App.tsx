@@ -1,7 +1,7 @@
 import { RouterProvider } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { endSession, enterCode } from './lib/auth.ts'
+import { endEverySession, endSession, enterCode, removeAccount } from './lib/auth.ts'
 import { combineGuest } from './lib/combine.ts'
 import { preview } from './lib/preview.ts'
 import { ProgressContext, type Progress } from './lib/progress-context.ts'
@@ -205,10 +205,20 @@ export function App() {
         }
       },
       flush: () => store.flush(),
-      async signOut() {
-        await endSession()
+      async signOut(everywhere) {
+        await (everywhere ? endEverySession() : endSession())
         account.drop()
         await switchTo(await guestSession())
+      },
+      async deleteAccount(code) {
+        const problem = await removeAccount(code)
+        if (problem) return problem
+        account.drop()
+        // What couldn't be moved into the account was this person's too.
+        guest.clear()
+        await switchTo(await guestSession())
+        await router.navigate({ to: '/' })
+        return undefined
       },
       clearGuest() {
         guest.clear()

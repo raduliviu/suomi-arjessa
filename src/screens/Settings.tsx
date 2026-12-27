@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Ask } from '../components/Ask.tsx'
+import { CodeField } from '../components/CodeField.tsx'
+import { sendCode } from '../lib/auth.ts'
 import { preview } from '../lib/preview.ts'
 import { hasProgress } from '../lib/progress.ts'
 import { useProgress } from '../lib/progress-context.ts'
@@ -25,6 +27,7 @@ export function Settings() {
           </Link>
         )}
       </section>
+      {state.user && <Delete email={state.user.email} />}
     </div>
   )
 }
@@ -66,48 +69,151 @@ function Guest() {
 }
 
 function Account() {
-  const { flush, signOut } = useProgress()
+  const { state, flush, signOut } = useProgress()
   const [busy, setBusy] = useState(false)
-  const [asking, setAsking] = useState(false)
+  /** Which way of signing out is waiting for an answer. */
+  const [asking, setAsking] = useState<'here' | 'everywhere'>()
   const [error, setError] = useState('')
-  const leave = async () => {
+  const leave = async (from: 'here' | 'everywhere') => {
     setBusy(true)
     setError('')
     // On success this part of the page is gone.
-    await signOut().catch(() => {
+    await signOut(from === 'everywhere').catch(() => {
       setError("Can't reach the server, so you're still signed in. Check your connection and try again.")
       setBusy(false)
     })
   }
-  const saveAndLeave = async () => {
+  const saveAndLeave = async (from: 'here' | 'everywhere') => {
     setBusy(true)
-    if (await flush()) return leave()
+    if (await flush()) return leave(from)
     setBusy(false)
-    setAsking(true)
+    setAsking(from)
+  }
+  return (
+    <>
+      <section>
+        <h2>Your account</h2>
+        <p className={css.email}>{state.user?.email}</p>
+        <div className={css.buttons}>
+          <button disabled={busy} onClick={() => void saveAndLeave('here')}>
+            Sign out
+          </button>
+          <button disabled={busy} onClick={() => void saveAndLeave('everywhere')}>
+            Sign out everywhere
+          </button>
+          <a className="button" href="/api/account/export" download>
+            Download my data
+          </a>
+        </div>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {asking && (
+          <Ask
+            title="Sign out without saving?"
+            no="Stay signed in"
+            yes="Sign out anyway"
+            onNo={() => setAsking(undefined)}
+            onYes={() => {
+              setAsking(undefined)
+              void leave(asking)
+            }}
+          >
+            Your latest answers aren't saved yet. If you sign out now, they'll be lost.
+          </Ask>
+        )}
+      </section>
+    </>
+  )
+}
+
+function Delete({ email }: { email: string }) {
+  const { deleteAccount } = useProgress()
+  const box = useRef<HTMLInputElement>(null)
+  const [stage, setStage] = useState<'closed' | 'open' | 'sent'>('closed')
+  const [code, setCode] = useState('')
+  const [problem, setProblem] = useState('')
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (stage === 'sent') box.current?.focus()
+  }, [stage])
+  const close = () => {
+    setStage('closed')
+    setCode('')
+    setProblem('')
+  }
+  const send = async () => {
+    setBusy(true)
+    setProblem('')
+    const found = await sendCode(email)
+    setBusy(false)
+    if (found) return setProblem(found.text)
+    setCode('')
+    setStage('sent')
+  }
+  const remove = async () => {
+    setAsking(false)
+    setBusy(true)
+    setProblem('')
+    // On success this page is gone.
+    const found = await deleteAccount(code)
+    setBusy(false)
+    if (found) setProblem(found.text)
   }
   return (
     <section>
-      <h2>Your account</h2>
-      <button disabled={busy} onClick={() => void saveAndLeave()}>
-        Sign out
-      </button>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
+      <h2>Delete your account</h2>
+      {stage === 'closed' && <button onClick={() => setStage('open')}>Delete my account</button>}
+      {stage === 'open' && (
+        <>
+          <p>To be sure it's you, we'll email a code to {email}.</p>
+          {problem && (
+            <p role="alert" className="error">
+              {problem}
+            </p>
+          )}
+          <div className={css.buttons}>
+            <button className="primary" autoFocus disabled={busy} onClick={() => void send()}>
+              Email me a code
+            </button>
+            <button onClick={close}>Cancel</button>
+          </div>
+        </>
+      )}
+      {stage === 'sent' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setAsking(true)
+          }}
+        >
+          <p>We sent a code to {email}. It works for 5 minutes.</p>
+          <CodeField ref={box} value={code} onChange={setCode} problem={problem} />
+          <div className={css.buttons}>
+            <button className="primary" disabled={code.length < 6 || busy}>
+              Continue
+            </button>
+            <button type="button" disabled={busy} onClick={() => void send()}>
+              Send a new code
+            </button>
+            <button type="button" onClick={close}>
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
       {asking && (
         <Ask
-          title="Sign out without saving?"
-          no="Stay signed in"
-          yes="Sign out anyway"
+          title="Delete your account?"
+          no="Keep it"
+          yes="Delete it"
           onNo={() => setAsking(false)}
-          onYes={() => {
-            setAsking(false)
-            void leave()
-          }}
+          onYes={() => void remove()}
         >
-          Your latest answers aren't saved yet. If you sign out now, they'll be lost.
+          Your email, finished steps and practised words will be gone. This can't be undone.
         </Ask>
       )}
     </section>

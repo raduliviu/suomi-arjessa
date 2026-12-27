@@ -182,3 +182,10 @@ const means: Record<string, string> = {
 export async function quickRound(page: Page) {
   for (let k = 0; k < 8; k++) await tap(page, means[await page.locator('h1').innerText()]!)
 }
+/** From a lesson of the café to Settings without reloading, so what waits to be saved stays. */
+export async function toSettings(page: Page) {
+  await page.getByRole('link', { name: 'Close and go back to At the café' }).click()
+  await page.getByRole('link', { name: 'Today' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+}

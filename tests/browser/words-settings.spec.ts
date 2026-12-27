@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { answer, expect, tap, test } from './fixtures.ts'
+import { answer, expect, tap, test, toSettings } from './fixtures.ts'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true })
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name })
@@ -27,13 +27,6 @@ async function visitedBefore(page: Page, cards: object) {
   )
 }
 /** Gets to Settings without reloading, so unsaved changes stay in memory. */
-async function toSettings(page: Page) {
-  await link(page, 'Close and go back to At the café').click()
-  await link(page, 'Today').click()
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click()
-  await expect(heading(page, 'Settings')).toBeVisible()
-}
-
 test('Words is empty at first', async ({ guest: page }) => {
   await page.goto('/words')
   await expect(page.getByText('Words you practise will show up here.')).toBeVisible()
@@ -116,11 +109,11 @@ test('signing out can drop unsaved changes, if asked to', async ({ learner: page
 
 test('signing out without a connection says so', async ({ learner: page }) => {
   await page.goto('/settings')
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
   await page.context().setOffline(true)
   await tap(page, 'Sign out')
   await expect(page.getByRole('alert')).toContainText("Can't reach the server")
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeEnabled()
 })
 
 test('a guest reports Finnish that looks wrong, and the owner finds it', async ({ guest: page, site }) => {
@@ -164,7 +157,7 @@ test('a guest reports Finnish that looks wrong, and the owner finds it', async (
 test('someone else who is signed in has no list of reports', async ({ guest: page, site }) => {
   await page.goto('/sign-in?returnTo=/settings')
   await site.signIn(page, 'ann@example.com')
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
   await expect(link(page, 'Finnish to check')).toHaveCount(0)
   await page.goto('/reports')
   await expect(heading(page, 'Not found')).toBeVisible()

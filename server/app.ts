@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
+import { APIError } from 'better-auth/api'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono, type Context } from 'hono'
@@ -16,6 +17,7 @@ import type { Progress } from './merge.ts'
 import {
   cardSchema,
   codeSchema,
+  deleteSchema,
   enterSchema,
   guestSchema,
   savedStepSchema,
@@ -152,6 +154,25 @@ export function createApp({
       const user = c.get('user')
       if (user.isOwner) db.adoptOld(user.id)
       return c.json({ user, ...db.state(user.id) })
+    })
+    .get('/api/account/export', (c) => {
+      const { id, email } = c.get('user')
+      const { cards, steps } = db.state(id)
+      c.header('content-disposition', 'attachment; filename="suomi-arjessa.json"')
+      return c.json({ email, exportedAt: now().toISOString(), words: cards, steps })
+    })
+    .post('/api/account/delete', body(deleteSchema), async (c) => {
+      const { id, email } = c.get('user')
+      try {
+        // Signing in once more is how Better Auth checks a code, with its tries and time limit.
+        // The session this makes goes with the account.
+        await auth.better.api.signInEmailOTP({ body: { email, otp: c.req.valid('json').code } })
+      } catch (e) {
+        if (!(e instanceof APIError)) throw e
+        return c.json({ code: String(e.body?.code) }, 400)
+      }
+      db.deleteUser(id)
+      return c.body(null, 204)
     })
     .post('/api/progress', body(guestSchema), (c) => {
       db.combine(c.get('user').id, known(c.req.valid('json')))

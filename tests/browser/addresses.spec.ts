@@ -71,7 +71,7 @@ test('signing in returns to the page you came from', async ({ guest: page, site 
   await page.getByRole('link', { name: 'Sign in' }).click()
   await site.signIn(page)
   await expect(heading(page, 'Settings')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
   // Signed in, the sign-in page and the welcome page lead on to Today.
   for (const address of ['/sign-in', '/']) {
     await page.goto(address)

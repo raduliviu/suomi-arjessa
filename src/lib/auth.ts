@@ -1,5 +1,9 @@
 import { createAuthClient } from 'better-auth/client'
 import { emailOTPClient } from 'better-auth/client/plugins'
+import { hc } from 'hono/client'
+import type { Api } from '../../server/app.ts'
+
+const { api } = hc<Api>('/')
 
 /** Something that went wrong, in words for the person reading it. */
 export interface Problem {
@@ -58,3 +62,14 @@ export const enterCode = (email: string, otp: string) => attempt(() => client().
 export async function endSession(): Promise<void> {
   if (await attempt(() => client().signOut())) throw new Error('Could not sign out')
 }
+export async function endEverySession(): Promise<void> {
+  if (await attempt(() => client().revokeSessions())) throw new Error('Could not sign out')
+}
+/** Deletes the account of whoever is signed in. Needs a fresh code. */
+export const removeAccount = (code: string) =>
+  attempt(async () => {
+    const res = await api.account.delete.$post({ json: { code } })
+    if (res.ok) return { error: null }
+    const told = (await res.json().catch(() => ({}))) as { code?: string }
+    return { error: { status: Number(res.status), code: told.code } }
+  })

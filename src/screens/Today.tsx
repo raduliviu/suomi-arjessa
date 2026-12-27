@@ -40,7 +40,7 @@ export function Today() {
               : "This browser can't keep your progress. It will be gone when you close the page."}
           </p>
           {!preview && (
-            <Link to="/sign-in" className="button">
+            <Link to="/sign-in" className={`button ${css.save}`}>
               Save with email
             </Link>
           )}

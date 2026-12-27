@@ -25,7 +25,9 @@ export interface Progress {
   /** Sends what is waiting. True when nothing is left. */
   flush: () => Promise<boolean>
   /** Forgets any changes that are still waiting. */
-  signOut: () => Promise<void>
+  signOut: (everywhere?: boolean) => Promise<void>
+  /** Resolves to a problem, or undefined when everything is gone. */
+  deleteAccount: (code: string) => Promise<Problem | undefined>
   clearGuest: () => void
 }
 export const ProgressContext = createContext<Progress | null>(null)
