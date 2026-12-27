@@ -8,7 +8,7 @@ import { Exercise } from './Exercise.tsx'
 import css from './Pattern.module.css'
 
 export function Pattern({ chapter }: { chapter: Chapter }) {
-  const { state, setStep, gradeWord } = useProgress()
+  const { state, advance, gradeWord } = useProgress()
   const { PatternPractice } = partsOf(chapter.id)
   const [seen, setSeen] = useState(false)
   const count = chapter.gaps.length
@@ -16,8 +16,7 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
   // Saved positions count from 1. 0 is the explanation.
   const [i, setI] = useState(saved && !saved.done ? Math.min(saved.position, count) - 1 : -1)
   const open = (k: number) => {
-    const last = k >= count
-    setStep(chapter.id, 'pattern', { done: last || !!saved?.done, position: last ? 0 : k + 1 })
+    advance(chapter.id, 'pattern', { done: k >= count, position: k + 1 })
     setI(k)
   }
   const gap = chapter.gaps[i]
@@ -54,7 +53,7 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
           </li>
         ))}
       </ul>
-      <Choose c={chapter.noticing.ask} onPick={() => setSeen(true)} />
+      <Choose verdict c={chapter.noticing.ask} onPick={() => setSeen(true)} />
       {seen && (
         <>
           <PatternPractice chapter={chapter} />

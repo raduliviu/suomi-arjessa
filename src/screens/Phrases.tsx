@@ -9,14 +9,14 @@ import css from './Phrases.module.css'
 import { Recorder } from './Recorder.tsx'
 
 export function Phrases({ chapter }: { chapter: Chapter }) {
-  const { state, setStep, gradeWord } = useProgress()
+  const { state, advance, gradeWord } = useProgress()
   const [lesson] = useState(() => lessonFor(chapter))
   const saved = state.steps[chapter.id]?.phrases
   const [i, setI] = useState(saved && !saved.done ? Math.min(saved.position, lesson.length - 1) : 0)
   const item = lesson[i]
   const next = () => {
     const last = i + 1 >= lesson.length
-    setStep(chapter.id, 'phrases', { done: last || !!saved?.done, position: last ? 0 : i + 1 })
+    advance(chapter.id, 'phrases', { done: last, position: i + 1 })
     setI(i + 1)
   }
   if (!item)

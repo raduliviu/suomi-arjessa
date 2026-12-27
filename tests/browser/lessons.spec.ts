@@ -122,3 +122,14 @@ test('the role-play keeps the order in view on wide screens', async ({ learner: 
   expect(left.x + left.width).toBeLessThanOrEqual(right.x)
   expect(Math.abs(left.y - right.y)).toBeLessThan(80)
 })
+
+test('right and wrong are said in words, not only shown in colour', async ({ guest: page }) => {
+  await page.goto('/chapters/cafe/listen')
+  await tap(page, 'One tea')
+  await expect(page.getByText("Not quite. It's: Two coffees and a bun")).toBeVisible()
+  await tap(page, 'By card')
+  await expect(page.getByText('Oikein! Correct.')).toBeVisible()
+  await page.goto('/chapters/cafe/pattern')
+  await tap(page, 'Nothing changes')
+  await expect(page.getByText("Not quite. It's: The word gets a new ending")).toBeVisible()
+})

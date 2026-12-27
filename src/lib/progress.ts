@@ -3,7 +3,7 @@ import { STEP_IDS, type StepId } from '../../content/steps.ts'
 import type { Chapter, Word } from '../../content/types.ts'
 import { lessonFor } from './lesson.ts'
 import { dueIds } from './review.ts'
-import type { AppState } from './store/types.ts'
+import type { AppState, StepState } from './store/types.ts'
 
 const firstOpen = (state: AppState, chapterId: string): StepId | undefined =>
   STEP_IDS.find((id) => !state.steps[chapterId]?.[id]?.done)
@@ -29,6 +29,12 @@ export function placeIn(state: AppState, chapter: Chapter, stepId: StepId): { at
   // Its explanation is position 0, so the exercises count from 1.
   if (stepId === 'pattern') return place(step.position, chapter.gaps.length)
   return undefined
+}
+
+/** A step only moves forward. A tab left open since earlier may be behind what is saved. */
+export function furthest(saved: StepState | undefined, now: { done: boolean; position: number }) {
+  const done = now.done || !!saved?.done
+  return { done, position: done ? 0 : Math.max(now.position, saved?.position ?? 0) }
 }
 
 export const doneCount = (state: AppState, chapterId: string): number =>

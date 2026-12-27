@@ -11,6 +11,9 @@ export interface Progress {
   keeps: boolean
   status: SaveStatus
   gradeWord: (wordId: string, result: Result) => void
+  /** Saves how far someone got in a step. Never moves it back. */
+  advance: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
+  /** Saves a step exactly as given, so it can also be undone. */
   setStep: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
   flag: (text: string, note: string) => void
   unflag: (id: string) => void

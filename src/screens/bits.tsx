@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { STEP_IDS, type StepId } from '../../content/steps.ts'
 import type { Chapter, Choice } from '../../content/types.ts'
+import { Feedback } from '../components/Feedback.tsx'
 import field from '../components/Field.module.css'
 import { useProgress } from '../lib/progress-context.ts'
 import css from './bits.module.css'
@@ -72,7 +73,18 @@ export function NextStep({ chapter, from }: { chapter: Chapter; from: StepId }) 
 }
 
 /** One question with buttons. `onPick` runs once, with whether it was right. */
-export function Choose({ c, lang, onPick }: { c: Choice; lang?: string; onPick: (right: boolean) => void }) {
+export function Choose({
+  c,
+  lang,
+  verdict,
+  onPick,
+}: {
+  c: Choice
+  lang?: string
+  /** Says whether the answer was right. For questions whose page doesn't. */
+  verdict?: boolean
+  onPick: (right: boolean) => void
+}) {
   const [given, setGiven] = useState<string>()
   return (
     <div>
@@ -93,6 +105,16 @@ export function Choose({ c, lang, onPick }: { c: Choice; lang?: string; onPick: 
           </button>
         ))}
       </div>
+      {verdict && (
+        <div aria-live="polite">
+          {given && (
+            <Feedback
+              tone={given === c.answer ? 'good' : 'bad'}
+              title={given === c.answer ? 'Oikein! Correct.' : `Not quite. It's: ${c.answer}`}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 }

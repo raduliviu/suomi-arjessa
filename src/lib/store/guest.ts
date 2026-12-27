@@ -2,7 +2,8 @@ import { STEP_IDS } from '../../../content/steps.ts'
 import { reviveCard, type Card } from '../review.ts'
 import type { AppState, StepState, Store } from './types.ts'
 
-const KEY = 'suomi-guest'
+/** Where a guest's progress is kept in the browser. */
+export const KEY = 'suomi-guest'
 type Saved = Pick<AppState, 'cards' | 'steps'>
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -48,7 +49,7 @@ function parse(text: string | null): Saved {
 export function guestStore(
   storage: Storage | undefined,
   now: () => Date = () => new Date(),
-): Store & { clear: () => void } {
+): Store & { current: () => AppState; clear: () => void } {
   let keeps = false
   // Used only when the browser refuses to keep anything, so this visit still works.
   let memory: Saved = { cards: {}, steps: {} }
@@ -74,12 +75,16 @@ export function guestStore(
     }
   }
 
+  const current = (): AppState => ({ ...structuredClone(read()), flags: [] })
+
   return {
     kind: 'guest',
     get keeps() {
       return keeps
     },
-    load: async () => ({ ...structuredClone(read()), flags: [] }),
+    load: async () => current(),
+    /** What is saved at this moment, including by other tabs. */
+    current,
     saveCard: (wordId, card) =>
       change((s) => {
         s.cards[wordId] = card

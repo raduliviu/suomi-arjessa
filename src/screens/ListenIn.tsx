@@ -57,8 +57,8 @@ export function ListenIn({ chapter }: { chapter: Chapter }) {
         </p>
       )}
       <div className={css.questions}>
-        <Choose c={gist} onPick={() => setStage(1)} />
-        {stage > 0 && <Choose c={detail} onPick={() => setStage(2)} />}
+        <Choose verdict c={gist} onPick={() => setStage(1)} />
+        {stage > 0 && <Choose verdict c={detail} onPick={() => setStage(2)} />}
       </div>
       {stage > 1 && (
         <>

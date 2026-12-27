@@ -1,7 +1,16 @@
 import { expect, test } from 'vite-plus/test'
 import { cafe } from '../content/cafe.ts'
 import { STEP_IDS, type StepId } from '../content/steps.ts'
-import { doneCount, dueWords, hasProgress, nextStep, placeIn, practised, reviewMinutes } from '../src/lib/progress.ts'
+import {
+  doneCount,
+  dueWords,
+  furthest,
+  hasProgress,
+  nextStep,
+  placeIn,
+  practised,
+  reviewMinutes,
+} from '../src/lib/progress.ts'
 import { grade } from '../src/lib/review.ts'
 import type { AppState } from '../src/lib/store/types.ts'
 
@@ -55,4 +64,13 @@ test('the place in a step, where one is kept', () => {
   expect(placeIn(state(), cafe, 'listen')).toBeUndefined()
   const pattern = state({ steps: { cafe: { pattern: { done: false, position: 3, updatedAt: '' } } } })
   expect(placeIn(pattern, cafe, 'pattern')).toEqual({ at: 3, of: 4 })
+})
+
+test('progress in a step only goes forward', () => {
+  const saved = (done: boolean, position: number) => ({ done, position, updatedAt: '' })
+  expect(furthest(undefined, { done: false, position: 1 })).toEqual({ done: false, position: 1 })
+  expect(furthest(saved(false, 5), { done: false, position: 1 })).toEqual({ done: false, position: 5 })
+  expect(furthest(saved(false, 5), { done: false, position: 6 })).toEqual({ done: false, position: 6 })
+  expect(furthest(saved(true, 0), { done: false, position: 3 })).toEqual({ done: true, position: 0 })
+  expect(furthest(saved(false, 5), { done: true, position: 0 })).toEqual({ done: true, position: 0 })
 })

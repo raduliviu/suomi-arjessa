@@ -22,14 +22,15 @@ export function Review() {
       </StepFrame>
     )
   const { word, chapter } = found
+  // Skips words that were reviewed somewhere else in the meantime.
+  const next = () => {
+    const due = dueWords(state, new Date())
+    const k = queue.findIndex((id, j) => j > i && due.includes(id))
+    setI(k < 0 ? queue.length : k)
+  }
   return (
     <StepFrame title="Review" progress={{ at: i + 1, of: queue.length }}>
-      <Exercise
-        key={word.id}
-        e={recallFor(word, chapter)}
-        onResult={(r) => gradeWord(word.id, r)}
-        onNext={() => setI(i + 1)}
-      />
+      <Exercise key={word.id} e={recallFor(word, chapter)} onResult={(r) => gradeWord(word.id, r)} onNext={next} />
     </StepFrame>
   )
 }

@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { preview } from './lib/preview.ts'
 import { ProgressContext, type Progress } from './lib/progress-context.ts'
+import { furthest } from './lib/progress.ts'
 import { grade } from './lib/review.ts'
-import { guestStore } from './lib/store/guest.ts'
+import { KEY, guestStore } from './lib/store/guest.ts'
 import { login, logout, serverStore } from './lib/store/server.ts'
 import type { AppState, SaveStatus, Store } from './lib/store/types.ts'
 import { fetchPages, router } from './router.tsx'
@@ -19,6 +20,8 @@ function browserStorage() {
 }
 const guest = guestStore(browserStorage())
 const account = serverStore()
+/** Counts changes to the account, to notice one made while its progress was being fetched. */
+let changes = 0
 
 /** Whose progress is on screen. */
 interface Session {
@@ -72,26 +75,62 @@ export function App() {
     return () => removeEventListener('beforeunload', warn)
   }, [open, switchTo])
 
+  // Another tab saved something. The browser tells every tab but that one.
+  useEffect(() => {
+    const changed = (e: StorageEvent) => {
+      if (e.key === KEY || e.key === null)
+        setSession((s) => (s?.store === guest ? { store: guest, state: guest.current() } : s))
+    }
+    addEventListener('storage', changed)
+    return () => removeEventListener('storage', changed)
+  }, [])
+
+  // An account can change in another tab or on another device, so look again when someone comes back.
+  const signedIn = session?.store === account
+  useEffect(() => {
+    if (!signedIn) return
+    const refresh = async () => {
+      if (document.visibilityState === 'hidden' || account.pending() > 0) return
+      const before = changes
+      const next = await accountSession().catch(() => undefined)
+      if (next && before === changes) setSession((s) => (s?.store === account ? next : s))
+    }
+    const onReturn = () => void refresh()
+    addEventListener('focus', onReturn)
+    document.addEventListener('visibilitychange', onReturn)
+    return () => {
+      removeEventListener('focus', onReturn)
+      document.removeEventListener('visibilitychange', onReturn)
+    }
+  }, [signedIn])
+
   const progress = useMemo<Progress | null>(() => {
     if (!session) return null
     const { store, state } = session
-    const update = (change: (s: AppState) => AppState) =>
+    // This tab may be behind what another one saved.
+    const latest = () => (store === guest ? guest.current() : state)
+    const update = (change: (s: AppState) => AppState) => {
+      changes++
       setSession((s) => s && (s.store === store ? { store, state: change(s.state) } : s))
+    }
+    const setStep: Progress['setStep'] = (chapterId, stepId, step) => {
+      store.saveStep(chapterId, stepId, step)
+      const saved = { ...step, updatedAt: new Date().toISOString() }
+      update((s) => ({ ...s, steps: { ...s.steps, [chapterId]: { ...s.steps[chapterId], [stepId]: saved } } }))
+    }
     return {
       state,
       status,
       kind: store.kind,
       keeps: store.keeps,
       gradeWord(wordId, result) {
-        const card = grade(state.cards[wordId], result, new Date())
+        const card = grade(latest().cards[wordId], result, new Date())
         store.saveCard(wordId, card)
         update((s) => ({ ...s, cards: { ...s.cards, [wordId]: card } }))
       },
-      setStep(chapterId, stepId, step) {
-        store.saveStep(chapterId, stepId, step)
-        const saved = { ...step, updatedAt: new Date().toISOString() }
-        update((s) => ({ ...s, steps: { ...s.steps, [chapterId]: { ...s.steps[chapterId], [stepId]: saved } } }))
-      },
+      setStep,
+      advance: (chapterId, stepId, step) =>
+        setStep(chapterId, stepId, furthest(latest().steps[chapterId]?.[stepId], step)),
       flag(text, note) {
         const flag = {
           page: router.state.location.pathname,
@@ -145,7 +184,6 @@ export function App() {
         <p>Loading…</p>
       </main>
     )
-  const signedIn = progress.kind === 'account'
   return (
     <ProgressContext value={progress}>
       <RouterProvider router={router} context={{ signedIn, isOwner: signedIn }} />
