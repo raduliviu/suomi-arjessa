@@ -3,12 +3,26 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, expect, test } from 'vite-plus/test'
 import { createApp } from '../server/app.ts'
-import { openDb } from '../server/db.ts'
+import { createAuth } from '../server/auth.ts'
+import { openDb, type Db } from '../server/db.ts'
 import { grade } from '../src/lib/review.ts'
 
+const open = (db: Db, dist?: string) =>
+  createApp({
+    db,
+    auth: createAuth({
+      db: db.raw,
+      secret: 'only-for-these-tests-kJ3v9sQ0xT7bN2mW5y',
+      url: 'http://localhost',
+      production: false,
+      sendCode: async () => {},
+    }),
+    passcode: 'pulla-123',
+    dist,
+  })
 let app: ReturnType<typeof createApp>
 beforeEach(() => {
-  app = createApp({ db: openDb(':memory:'), passcode: 'pulla-123' })
+  app = open(openDb(':memory:'))
 })
 const json = (method: string, body: unknown, cookie = '') => ({
   method,
@@ -86,7 +100,7 @@ test('any page address returns the app, but a missing file does not', async () =
   const dist = mkdtempSync(join(tmpdir(), 'suomi-dist-'))
   writeFileSync(join(dist, 'index.html'), '<title>the app</title>')
   writeFileSync(join(dist, 'real.js'), 'yes')
-  app = createApp({ db: openDb(':memory:'), passcode: 'pulla-123', dist })
+  app = open(openDb(':memory:'), dist)
   for (const path of ['/', '/today', '/chapters/cafe/phrases'])
     expect(await (await app.request(path)).text(), path).toContain('the app')
   expect(await (await app.request('/real.js')).text()).toBe('yes')

@@ -27,4 +27,11 @@ export const flagSchema = z.object({
   createdAt: z.iso.datetime(),
 })
 
+/** Asking for a sign-in code. Better Auth has more types, which this app doesn't use. */
+export const codeSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  type: z.literal('sign-in'),
+})
+export const enterSchema = z.object({ email: z.string().trim().toLowerCase(), otp: z.string() })
+
 export const loginSchema = z.object({ passcode: z.string() })

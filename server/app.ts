@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
+import { getConnInfo } from '@hono/node-server/conninfo'
 import { serveStatic } from '@hono/node-server/serve-static'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { csrf } from 'hono/csrf'
@@ -10,8 +11,10 @@ import { validator } from 'hono/validator'
 import type { ZodType } from 'zod'
 import { findChapter, findWord } from '../content/chapters.ts'
 import { STEP_IDS } from '../content/steps.ts'
+import type { Auth } from './auth.ts'
 import { SHARED, type Db } from './db.ts'
-import { cardSchema, flagSchema, loginSchema, stepSchema, type CardJson } from './schemas.ts'
+import { limits } from './limits.ts'
+import { cardSchema, codeSchema, enterSchema, flagSchema, loginSchema, stepSchema, type CardJson } from './schemas.ts'
 
 /** Answers 400 when the JSON sent doesn't fit the schema. */
 const body = <T>(schema: ZodType<T>) =>
@@ -20,29 +23,70 @@ const body = <T>(schema: ZodType<T>) =>
     return result.success ? result.data : c.json({ error: 'That did not look right.' }, 400)
   })
 
+/** Where a request comes from. Read from the connection, because anyone can write anything in a header. */
+function clientAddress(c: Context): string {
+  try {
+    return getConnInfo(c).remote.address ?? '127.0.0.1'
+  } catch {
+    // No connection, as in tests.
+    return '127.0.0.1'
+  }
+}
+/** The request as Better Auth gets it. */
+function forAuth(c: Context, body: unknown): Request {
+  const headers = new Headers(c.req.raw.headers)
+  headers.delete('content-length')
+  headers.set('content-type', 'application/json')
+  headers.set('x-client-ip', clientAddress(c))
+  return new Request(c.req.url, { method: 'POST', headers, body: JSON.stringify(body) })
+}
+const codeRules = [
+  { max: 1, within: 60 },
+  { max: 5, within: 60 * 60 },
+]
+
 export function createApp({
   db,
+  auth,
   passcode,
   secure = false,
   dist,
+  now = () => new Date(),
 }: {
   db: Db
+  auth: Auth
   passcode: string
   secure?: boolean
   /** The folder with the built app. Leave out to serve only the API. */
   dist?: string
+  now?: () => Date
 }) {
   // The session changes with the passcode, so changing it logs every device out.
   const sign = (s: string) => createHmac('sha256', passcode).update(s).digest()
   const session = sign('session').toString('hex')
   const same = (a: string, b: string) => timingSafeEqual(sign(a), sign(b))
   let failures: number[] = []
+  const { take, giveBack } = limits(db.raw)
 
   const app = new Hono()
   app.use('/api/*', csrf(), bodyLimit({ maxSize: 16 * 1024 }))
 
   // The routes are chained so that the app knows every address and what it takes.
   const routes = app
+    .post('/api/auth/email-otp/send-verification-otp', body(codeSchema), async (c) => {
+      const asked = c.req.valid('json')
+      const key = `code:${asked.email}`
+      const wait = take(key, codeRules, now())
+      if (wait > 0) return c.json({ code: wait > 60 ? 'CODE_TOO_MANY' : 'CODE_TOO_SOON', retryAfter: wait }, 429)
+      const { response, failed } = await auth.requestCode(forAuth(c, asked))
+      if (failed || !response.ok) giveBack(key)
+      return failed ? c.json({ code: 'EMAIL_NOT_SENT' }, 502) : response
+    })
+    .post('/api/auth/sign-in/email-otp', body(enterSchema), (c) => auth.better.handler(forAuth(c, c.req.valid('json'))))
+    .post('/api/auth/sign-out', (c) => auth.better.handler(forAuth(c, {})))
+    .post('/api/auth/revoke-sessions', (c) => auth.better.handler(forAuth(c, {})))
+    // Better Auth can do more, such as passwords. None of it is meant to be reachable.
+    .all('/api/auth/*', (c) => c.notFound())
     .post('/api/login', body(loginSchema), (c) => {
       const now = Date.now()
       failures = failures.filter((t) => now - t < 60_000)

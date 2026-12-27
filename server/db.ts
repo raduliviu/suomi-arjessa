@@ -43,7 +43,23 @@ export function openDb(path: string) {
   )
   const dropFlag = db.prepare('DELETE FROM flags WHERE user_id = ? AND id = ?')
 
+  const old = {
+    session: db.prepare('DELETE FROM session WHERE expiresAt <= ?'),
+    verification: db.prepare('DELETE FROM verification WHERE expiresAt <= ?'),
+    rateLimit: db.prepare('DELETE FROM rateLimit WHERE lastRequest <= ?'),
+    uses: db.prepare('DELETE FROM uses WHERE at <= ?'),
+  }
+
   return {
+    /** For the parts that bring their own queries. */
+    raw: db,
+    /** Removes ended sessions and codes, and counts that no longer matter. */
+    tidy(now: Date) {
+      old.session.run(now.toISOString())
+      old.verification.run(now.toISOString())
+      old.rateLimit.run(+now - 24 * 60 * 60 * 1000)
+      old.uses.run(+now - 60 * 60 * 1000)
+    },
     state(userId: string) {
       const byChapter: Record<string, Record<string, StepRow>> = {}
       for (const r of steps.all(userId) as Record<string, string | number>[]) {

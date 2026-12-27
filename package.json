@@ -15,6 +15,7 @@
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@hono/node-server": "^2.1.13",
     "@tanstack/react-router": "^1.172.1",
+    "better-auth": "1.7.32",
     "hono": "^5.0.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
