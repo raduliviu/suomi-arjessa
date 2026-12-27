@@ -35,6 +35,8 @@ const accountSession = async (): Promise<Session | undefined> => {
   const state = await account.load()
   return state && { store: account, state }
 }
+/** Undefined for a guest. */
+const personIn = (session?: Session) => (session?.store === account ? session.state.user?.id : undefined)
 
 export function App() {
   const [session, setSession] = useState<Session>()
@@ -43,11 +45,19 @@ export function App() {
   const [signedOut, setSignedOut] = useState(false)
   const [left, setLeft] = useState<Progress['left']>()
 
+  /** The only way to put someone's progress on screen. From then on, changes are theirs. */
+  const show = useCallback((next: Session) => {
+    const person = personIn(next)
+    if (person) account.become(person)
+    setSession(next)
+  }, [])
+
   /** The account, with this browser's guest progress moved into it if there is any. */
   const accountWithGuest = useCallback(async (): Promise<Session | undefined> => {
     const now = await accountSession()
-    if (!now) return undefined
-    const result = await combineGuest(guest, account.bring)
+    const person = personIn(now)
+    if (!now || !person) return undefined
+    const result = await combineGuest(guest, (progress) => account.bring(person, progress))
     setLeft(result === 'retry' || result === 'refused' ? result : undefined)
     return result === 'done' ? accountSession() : now
   }, [])
@@ -55,21 +65,51 @@ export function App() {
   const open = useCallback(async () => {
     setFailed(false)
     try {
-      setSession((!preview && (await accountWithGuest())) || (await guestSession()))
+      show((!preview && (await accountWithGuest())) || (await guestSession()))
     } catch {
       setFailed(true)
     }
-  }, [accountWithGuest])
+  }, [accountWithGuest, show])
 
   /** Shows someone's progress, then lets the router check again who may be where. */
-  const switchTo = useCallback(async (next: Session) => {
-    flushSync(() => {
-      setSession(next)
-      setStatus(next.store === account && account.pending() > 0 ? 'retrying' : 'ok')
-      setSignedOut(false)
-    })
-    await router.invalidate()
-  }, [])
+  const switchTo = useCallback(
+    async (next: Session) => {
+      flushSync(() => {
+        show(next)
+        setStatus(next.store === account && account.pending() > 0 ? 'retrying' : 'ok')
+        setSignedOut(false)
+      })
+      await router.invalidate()
+    },
+    [show],
+  )
+
+  /**
+   * Fetches the account again, for the person on screen. By now it may be someone else's, or nobody may be signed in.
+   * Resolves to false when it has to wait.
+   */
+  const lookAgain = useCallback(
+    async (person: string, stopped: () => boolean): Promise<boolean> => {
+      // Answers on their way go first. If they belong to someone who is no longer signed in, the server says so.
+      if (account.pending() > 0) return false
+      const before = changes
+      let next: Session | undefined
+      try {
+        next = await accountSession()
+      } catch {
+        return false
+      }
+      if (stopped() || account.pending() > 0) return false
+      if (personIn(next) !== person) {
+        await switchTo(next ?? (await guestSession()))
+        return true
+      }
+      if (before !== changes) return false
+      show(next!)
+      return true
+    },
+    [show, switchTo],
+  )
 
   useEffect(() => {
     account.onStatus((s) => {
@@ -91,6 +131,7 @@ export function App() {
   }, [open, switchTo])
 
   const signedIn = session?.store === account
+  const person = personIn(session)
   // Another tab saved something. The browser tells every tab but that one.
   useEffect(() => {
     const changed = (e: StorageEvent) => {
@@ -113,43 +154,35 @@ export function App() {
 
   // An account can change in another tab or on another device, so look again when someone comes back.
   useEffect(() => {
-    if (!signedIn) return
-    const refresh = async () => {
-      if (document.visibilityState === 'hidden' || account.pending() > 0) return
-      const before = changes
-      const next = await accountSession().catch(() => undefined)
-      if (next && before === changes) setSession((s) => (s?.store === account ? next : s))
+    if (!person) return
+    let stopped = false
+    const onReturn = () => {
+      if (document.visibilityState !== 'hidden') void lookAgain(person, () => stopped)
     }
-    const onReturn = () => void refresh()
     addEventListener('focus', onReturn)
     document.addEventListener('visibilitychange', onReturn)
     return () => {
+      stopped = true
       removeEventListener('focus', onReturn)
       document.removeEventListener('visibilitychange', onReturn)
     }
-  }, [signedIn])
+  }, [person, lookAgain])
 
   // Keeps trying to move guest progress into the account.
   useEffect(() => {
-    if (!signedIn || left !== 'retry') return
+    if (!person || left !== 'retry') return
     let stopped = false
     let timer: ReturnType<typeof setTimeout>
     const again = async () => {
-      const result = await combineGuest(guest, account.bring)
+      const result = await combineGuest(guest, (progress) => account.bring(person, progress))
       if (stopped) return
       if (result === 'refused') {
         setLeft('refused')
         return
       }
-      const before = changes
-      // Loading would hide answers that are still on their way, so those go first.
-      if (result !== 'retry' && account.pending() === 0) {
-        const next = await accountSession().catch(() => undefined)
-        if (!stopped && next && before === changes) {
-          setSession((s) => (s?.store === account ? next : s))
-          setLeft(undefined)
-          return
-        }
+      if (result !== 'retry' && (await lookAgain(person, () => stopped))) {
+        setLeft(undefined)
+        return
       }
       if (!stopped) timer = setTimeout(() => void again(), 4000)
     }
@@ -158,7 +191,7 @@ export function App() {
       stopped = true
       clearTimeout(timer)
     }
-  }, [signedIn, left])
+  }, [person, left, lookAgain])
 
   const progress = useMemo<Progress | null>(() => {
     if (!session) return null
@@ -193,8 +226,10 @@ export function App() {
         const problem = await enterCode(email, code)
         if (problem) return problem
         try {
-          // Loading first shows who signed in. The store drops what was waiting if it's someone else.
+          // Loading first tells who signed in. What was waiting is dropped if it's someone else's.
           let next = await accountSession()
+          const signedInAs = personIn(next)
+          if (signedInAs) account.become(signedInAs)
           if (next && account.pending() > 0) await account.flush()
           if (next) next = await accountWithGuest()
           if (!next) return { text: 'Could not sign in. Try again.' }

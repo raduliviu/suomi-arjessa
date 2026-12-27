@@ -116,6 +116,13 @@ test('a new code needs 60 seconds, and an hour allows five, also after a restart
     rmSync(folder, { recursive: true, force: true })
   }
 })
+test('after signing in, the next code does not have to wait, but a wrong code changes nothing', async () => {
+  await ask('a@example.com')
+  await enter('a@example.com', code() === '000000' ? '111111' : '000000')
+  expect((await ask('a@example.com')).status).toBe(429)
+  expect((await enter('a@example.com', code())).status).toBe(200)
+  expect((await ask('a@example.com')).status).toBe(200)
+})
 test('a code that could not be sent is reported and does not count', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   sending = async () => {
@@ -183,7 +190,8 @@ test('tidying removes only what has ended', async () => {
   await ask('b@example.com')
   db.tidy(new Date())
   expect(['session', 'verification', 'rateLimit'].map((t) => rows(t).length)).toEqual([1, 1, 2])
-  expect(rows('uses')).toHaveLength(2)
+  // Only b's code: the other was used, so it no longer counts.
+  expect(rows('uses')).toHaveLength(1)
   db.tidy(new Date(Date.now() + 91 * 864e5))
   for (const t of ['session', 'verification', 'rateLimit', 'uses']) expect(rows(t), t).toEqual([])
   expect(rows('user')).toHaveLength(1)

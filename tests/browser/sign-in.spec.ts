@@ -50,9 +50,6 @@ test('every other problem says what to do', async ({ guest: page }) => {
   await answer(502, { code: 'EMAIL_NOT_SENT' })
   await askFor(page, 'ann@example.com')
   await says("The email couldn't be sent. Try again.")
-  await answer(429, { code: 'CODE_TOO_SOON', retryAfter: 40 })
-  await tap(page, 'Email me a code')
-  await says('You can ask for a new code in 40 seconds.')
   await answer(429, { code: 'CODE_TOO_MANY', retryAfter: 1500 })
   await tap(page, 'Email me a code')
   await says("That's a lot of codes. Try again in 25 minutes.")
@@ -117,4 +114,105 @@ test("another tab signed in as someone else never gets this tab's answers", asyn
   await expect
     .poll(async () => (await (await page.request.get('/api/state')).json()).steps.cafe?.mission?.done)
     .toBe(true)
+})
+
+/** Another tab of the same browser, where someone else signs in instead. */
+async function someoneElse(page: Page, site: { signIn: (page: Page, email?: string) => Promise<void> }) {
+  const other = await page.context().newPage()
+  await other.addInitScript(noVoices)
+  await page.context().clearCookies()
+  await other.goto('/sign-in')
+  await site.signIn(other, 'ben@example.com')
+  await expect(heading(other, 'Today')).toBeVisible()
+}
+const saved = async (page: Page) => {
+  const { user, cards, steps } = await (await page.request.get('/api/state')).json()
+  return { email: user.email, cards, steps }
+}
+const nothingOfBen = { email: 'ben@example.com', cards: {}, steps: {} }
+const comeBack = (page: Page) => page.evaluate(() => void dispatchEvent(new Event('focus')))
+/** Opens Phrases and goes on to the third card. */
+async function toThirdCard(page: Page) {
+  await page.goto('/chapters/cafe/phrases')
+  for (const position of [1, 2]) {
+    const done = page.waitForResponse((r) => r.url().endsWith('/steps/phrases') && r.ok())
+    await tap(page, 'Next')
+    await done
+    await expect(page.getByText(`${position + 1} of 32`)).toBeVisible()
+  }
+}
+
+test("coming back to a lesson after someone else signed in doesn't carry the place over", async ({
+  learner: page,
+  site,
+}) => {
+  await toThirdCard(page)
+  await someoneElse(page, site)
+  await comeBack(page)
+  await expect(page.getByText('1 of 32')).toBeVisible()
+  expect(await saved(page)).toEqual(nothingOfBen)
+})
+
+test("an answer given while someone else's account is loading stays with its own person", async ({
+  learner: page,
+  site,
+}) => {
+  await toThirdCard(page)
+  await someoneElse(page, site)
+  let release = () => {}
+  const held = new Promise<void>((r) => (release = r))
+  await page.route('**/api/state', async (r) => {
+    await held
+    await r.continue()
+  })
+  // The first save fails, so the answer is still waiting when the other account arrives.
+  await page.route('**/steps/phrases', (r) => r.fulfill({ status: 503 }), { times: 1 })
+  const asked = page.waitForRequest('**/api/state')
+  await comeBack(page)
+  await asked
+  await tap(page, 'Next')
+  const loaded = page.waitForResponse('**/api/state')
+  release()
+  await loaded
+  await expect(page.getByText("You've been signed out.")).toBeVisible({ timeout: 8000 })
+  expect(await saved(page)).toEqual(nothingOfBen)
+  // The owner of the answer can still save it.
+  await site.signIn(page)
+  await expect.poll(async () => (await saved(page)).steps.cafe?.phrases?.position).toBe(3)
+})
+
+test('after signing out in another tab, this one shows nothing of the account', async ({ learner: page }) => {
+  await page.goto('/reports')
+  await expect(heading(page, 'Finnish to check')).toBeVisible()
+  const other = await page.context().newPage()
+  await other.goto('/settings')
+  await tap(other, 'Sign out')
+  await expect(other.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await comeBack(page)
+  await expect(heading(page, 'Not found')).toBeVisible()
+  await page.goto('/settings')
+  await expect(page.getByText('owner@example.com')).toHaveCount(0)
+})
+
+test('losing the connection does not sign you out', async ({ learner: page }) => {
+  await page.goto('/settings')
+  await expect(page.getByText('owner@example.com')).toBeVisible()
+  await page.route('**/api/state', (r) => r.abort())
+  const failed = page.waitForEvent('requestfailed')
+  await comeBack(page)
+  await failed
+  await expect(page.getByText('owner@example.com')).toBeVisible()
+})
+
+test('a code that was already sent can still be used after a reload', async ({ guest: page, site }) => {
+  await page.goto('/sign-in')
+  await askFor(page, 'ann@example.com')
+  await expect(heading(page, 'Check your email')).toBeVisible()
+  await page.reload()
+  await askFor(page, 'ann@example.com')
+  await expect(heading(page, 'Check your email')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Send a new code in \d+ s$/ })).toBeDisabled()
+  await code(page).fill(await site.code('ann@example.com'))
+  await tap(page, 'Sign in')
+  await expect(heading(page, 'Today')).toBeVisible()
 })

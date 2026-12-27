@@ -8,6 +8,8 @@ const { api } = hc<Api>('/')
 /** Something that went wrong, in words for the person reading it. */
 export interface Problem {
   text: string
+  /** Seconds until a new code can be asked for. The one sent before still works. */
+  wait?: number
 }
 
 const make = () => createAuthClient({ plugins: [emailOTPClient()] })
@@ -46,7 +48,9 @@ function inWords({ status, code, retryAfter = 0 }: Failure): string {
 async function attempt(request: () => Promise<{ error: Failure | null }>): Promise<Problem | undefined> {
   try {
     const { error } = await request()
-    return error ? { text: inWords(error) } : undefined
+    return error
+      ? { text: inWords(error), wait: error.code === 'CODE_TOO_SOON' ? error.retryAfter : undefined }
+      : undefined
   } catch {
     return { text: "Can't reach the server. Check your connection." }
   }

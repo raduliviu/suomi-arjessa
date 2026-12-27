@@ -19,7 +19,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function Root() {
   const router = useRouter()
-  const { status, left } = useProgress()
+  const { state, status, left } = useProgress()
   const missing = useRouterState({ select: (s) => s.matches.some((m) => m.status === 'notFound' || m._notFound) })
   useEffect(() => {
     const leave = router.subscribe('onBeforeNavigate', (e) => {
@@ -57,7 +57,8 @@ function Root() {
             : "Your progress from this browser couldn't be added. It's still saved here."}
         </p>
       )}
-      <Outlet />
+      {/* Pages remember where you are. That must not carry over to someone else. */}
+      <Outlet key={state.user?.id ?? 'guest'} />
     </>
   )
 }

@@ -55,6 +55,22 @@ test('deleting asks for a code, then once more, then leads to Welcome', async ({
   expect(await page.evaluate(() => localStorage.getItem('suomi-guest'))).toBeNull()
 })
 
+test('the code for deleting still works after closing and opening again', async ({ learner: page, site }) => {
+  site.forgetLimits()
+  await page.goto('/settings')
+  await tap(page, 'Delete my account')
+  await tap(page, 'Email me a code')
+  await expect(page.getByLabel('Your code')).toBeVisible()
+  const code = await site.code(OWNER)
+  await tap(page, 'Cancel')
+  await tap(page, 'Delete my account')
+  await tap(page, 'Email me a code')
+  await page.getByLabel('Your code').fill(code)
+  await tap(page, 'Continue')
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete it' }).click()
+  await expect(page.getByRole('link', { name: 'Try the café' })).toBeVisible()
+})
+
 test('sign out everywhere ends other devices, and saves first', async ({ learner: page, browser, site }) => {
   const elsewhere = await browser.newContext({ baseURL: site.url })
   const phone = await elsewhere.newPage()

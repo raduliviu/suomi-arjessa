@@ -124,7 +124,13 @@ export function createApp({
       if (failed || !response.ok) giveBack(key)
       return failed ? c.json({ code: 'EMAIL_NOT_SENT' }, 502) : response
     })
-    .post('/api/auth/sign-in/email-otp', body(enterSchema), (c) => auth.better.handler(forAuth(c, c.req.valid('json'))))
+    .post('/api/auth/sign-in/email-otp', body(enterSchema), async (c) => {
+      const entered = c.req.valid('json')
+      const response = await auth.better.handler(forAuth(c, entered))
+      // That code is used up, so the next one doesn't have to wait.
+      if (response.ok) giveBack(`code:${entered.email}`)
+      return response
+    })
     .post('/api/auth/sign-out', (c) => auth.better.handler(forAuth(c, {})))
     .post('/api/auth/revoke-sessions', (c) => auth.better.handler(forAuth(c, {})))
     // Better Auth can do more, such as passwords. None of it is meant to be reachable.

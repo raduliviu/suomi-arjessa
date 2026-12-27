@@ -150,7 +150,8 @@ function Delete({ email }: { email: string }) {
     setProblem('')
     const found = await sendCode(email)
     setBusy(false)
-    if (found) return setProblem(found.text)
+    // Asked again too soon: the code already sent still works, so there's a box to type it in.
+    if (found && (found.wait === undefined || stage === 'sent')) return setProblem(found.text)
     setCode('')
     setStage('sent')
   }

@@ -14,12 +14,14 @@ const toJson = (card: Card): CardJson => ({
 })
 
 /** Progress kept on the server, for whoever is signed in. */
-export function serverStore(
-  retryMs = 4000,
-): Store & { drop: () => void; bring: (progress: GuestProgress) => Promise<Sent> } {
+export function serverStore(retryMs = 4000): Store & {
+  become: (userId: string) => void
+  drop: () => void
+  bring: (userId: string, progress: GuestProgress) => Promise<Sent>
+} {
   // Only the newest write per item matters, so a retry never overwrites something newer.
   const waiting = new Map<string, () => Promise<Response>>()
-  /** Whose changes these are. */
+  /** Whose progress is on screen, so whose changes these are. */
   let owner: string | undefined
   let sending: Promise<boolean> | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
@@ -64,8 +66,11 @@ export function serverStore(
     refused = false
     clearTimeout(retry)
   }
-  /** Goes with every change, so the server can refuse it if someone else has signed in since. */
-  const from = () => ({ headers: { 'x-user-id': owner ?? '' } })
+  /**
+   * Goes with every change, so the server can refuse it if someone else has signed in since.
+   * Made when the change is made, not when it is sent: by then someone else may be on screen.
+   */
+  const from = (userId = owner ?? '') => ({ headers: { 'x-user-id': userId } })
 
   return {
     kind: 'account',
@@ -75,29 +80,36 @@ export function serverStore(
       if (res.status === 401) return undefined
       if (!res.ok) throw new Error('Could not load')
       const { user, cards, steps } = await res.json()
-      // Someone else signed in, so what was waiting can never be saved.
-      if (owner !== user.id) drop()
-      owner = user.id
       return {
         user,
         cards: Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, reviveCard(c)])),
         steps,
       }
     },
-    saveCard: (wordId, card) =>
-      send(`card/${wordId}`, () => api.cards[':wordId'].$put({ param: { wordId }, json: toJson(card) }, from())),
-    saveStep: (chapterId, stepId, { done, position }) =>
+    /** Call this when someone's progress goes on screen. */
+    become(userId) {
+      // What waits from someone else can never be saved now.
+      if (owner !== userId) drop()
+      owner = userId
+    },
+    saveCard(wordId, card) {
+      const person = from()
+      send(`card/${wordId}`, () => api.cards[':wordId'].$put({ param: { wordId }, json: toJson(card) }, person))
+    },
+    saveStep(chapterId, stepId, { done, position }) {
+      const person = from()
       send(`step/${chapterId}/${stepId}`, () =>
         api.chapters[':chapterId'].steps[':stepId'].$put(
           { param: { chapterId, stepId }, json: { done, position } },
-          from(),
+          person,
         ),
-      ),
+      )
+    },
     /** Adds a guest's progress to the account. */
-    async bring({ cards, steps }) {
+    async bring(userId, { cards, steps }) {
       try {
         const json = { cards: Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, toJson(c)])), steps }
-        const status: number = (await api.progress.$post({ json }, from())).status
+        const status: number = (await api.progress.$post({ json }, from(userId))).status
         if (status < 300) return 'ok'
         return status === 400 || status === 413 ? 'refused' : 'retry'
       } catch {

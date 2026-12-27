@@ -10,15 +10,24 @@ const WAIT = 60
 
 export function SignIn() {
   const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
-  return sent ? (
-    <Code email={email.trim()} onBack={() => setSent(false)} />
+  /** Seconds until another code can be asked for. Undefined before the first. */
+  const [wait, setWait] = useState<number>()
+  return wait !== undefined ? (
+    <Code email={email.trim()} wait={wait} onBack={() => setWait(undefined)} />
   ) : (
-    <Email email={email} onChange={setEmail} onSent={() => setSent(true)} />
+    <Email email={email} onChange={setEmail} onSent={setWait} />
   )
 }
 
-function Email({ email, onChange, onSent }: { email: string; onChange: (email: string) => void; onSent: () => void }) {
+function Email({
+  email,
+  onChange,
+  onSent,
+}: {
+  email: string
+  onChange: (email: string) => void
+  onSent: (wait: number) => void
+}) {
   const { signedOut } = useProgress()
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,8 +45,9 @@ function Email({ email, onChange, onSent }: { email: string; onChange: (email: s
           setProblem('')
           const found = await sendCode(email.trim())
           setBusy(false)
-          if (found) setProblem(found.text)
-          else onSent()
+          // Asked again too soon, perhaps after a reload: the code already sent still works.
+          if (found && found.wait === undefined) setProblem(found.text)
+          else onSent(found?.wait ?? WAIT)
         }}
       >
         <label htmlFor="email">Your email</label>
@@ -64,14 +74,14 @@ function Email({ email, onChange, onSent }: { email: string; onChange: (email: s
   )
 }
 
-function Code({ email, onBack }: { email: string; onBack: () => void }) {
+function Code({ email, wait, onBack }: { email: string; wait: number; onBack: () => void }) {
   const { signIn } = useProgress()
   const box = useRef<HTMLInputElement>(null)
   const [code, setCode] = useState('')
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
   const [resent, setResent] = useState(false)
-  const [until, setUntil] = useState(() => Date.now() + WAIT * 1000)
+  const [until, setUntil] = useState(() => Date.now() + wait * 1000)
   const [now, setNow] = useState(() => Date.now())
   const left = Math.ceil((until - now) / 1000)
   useEffect(() => box.current?.focus(), [])

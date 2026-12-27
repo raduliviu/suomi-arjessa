@@ -153,3 +153,24 @@ test('impossible numbers in saved progress are left out', async () => {
   expect(Object.keys(state.cards)).toEqual(['kahvi'])
   expect(state.steps.cafe).toEqual({})
 })
+
+test('a change keeps the id of the person who made it, also when it is sent later', async () => {
+  const ids: (string | null)[] = []
+  let status = 503
+  vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+    ids.push(new Headers(init.headers).get('x-user-id'))
+    return new Response(null, { status })
+  })
+  const store = serverStore(5)
+  store.become('ann')
+  store.saveCard('kahvi', card)
+  await vi.waitFor(() => expect(ids.length).toBeGreaterThan(0))
+  status = 204
+  await vi.waitFor(() => expect(store.pending()).toBe(0))
+  store.saveCard('tee', card)
+  store.become('ben')
+  store.saveCard('pulla', card)
+  await vi.waitFor(() => expect(store.pending()).toBe(0))
+  expect(ids.slice(0, -1).every((id) => id === 'ann')).toBe(true)
+  expect(ids.at(-1)).toBe('ben')
+})
