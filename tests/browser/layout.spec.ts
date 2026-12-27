@@ -8,7 +8,7 @@ test('no sideways scroll at 360 px', async ({ learner: page }) => {
 
 test('dark mode renders without errors', async ({ learner: page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/')
+  await page.reload()
   await expect(page.getByRole('heading', { name: 'Kahvilassa' })).toBeVisible()
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 20, 51)')
 })

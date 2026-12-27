@@ -25,7 +25,7 @@ export async function logout(): Promise<void> {
 }
 
 /** Progress kept on the server, for whoever is signed in. */
-export function serverStore(retryMs = 4000): Store {
+export function serverStore(retryMs = 4000): Store & { drop: () => void } {
   // Only the newest write per item matters, so a retry never overwrites something newer.
   const waiting = new Map<string, () => Promise<Response>>()
   let sending: Promise<boolean> | undefined
@@ -82,6 +82,11 @@ export function serverStore(retryMs = 4000): Store {
     removeFlag: (id) => send(`flag/${id}`, () => api.flags[':id'].$delete({ param: { id } })),
     pending: () => waiting.size,
     flush,
+    /** Forgets every change that is still waiting. */
+    drop() {
+      waiting.clear()
+      clearTimeout(retry)
+    },
     onStatus: (listener) => {
       tell = listener
     },

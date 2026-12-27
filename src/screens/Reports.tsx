@@ -1,13 +1,11 @@
-import { useApp } from '../lib/context.ts'
-import { Top } from './bits.tsx'
+import { useProgress } from '../lib/progress-context.ts'
 
-export function Flags() {
-  const { state, unflag } = useApp()
+export function Reports() {
+  const { state, unflag } = useProgress()
   return (
     <div className="page">
-      <Top title="To check">
-        <p>Show this list to someone who speaks Finnish.</p>
-      </Top>
+      <h1>To check</h1>
+      <p>Show this list to someone who speaks Finnish.</p>
       {state.flags.length === 0 ? (
         <p>Nothing here yet. Tap "This looks wrong" under any Finnish you're unsure about.</p>
       ) : (

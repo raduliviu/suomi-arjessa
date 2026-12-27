@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test'
-import { reply, start, TASKS, wrapUp, type Visit } from '../src/lib/barista.ts'
+import { reply, start, TASKS, wrapUp, type Visit } from '../src/chapters/cafe/barista.ts'
 
 const talk = (...said: string[]): Visit => said.reduce(reply, start())
 const last = (v: Visit) => v.log.at(-1)!.fi

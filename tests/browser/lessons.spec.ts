@@ -1,4 +1,4 @@
-import { answer, expect, playPhrases, right, say, step, tap, test } from './fixtures.ts'
+import { answer, expect, onward, playPhrases, right, say, step, tap, test } from './fixtures.ts'
 
 test('listen in shows text after the first answer', async ({ learner: page }) => {
   await step(page, /^Listen in/)
@@ -9,14 +9,14 @@ test('listen in shows text after the first answer', async ({ learner: page }) =>
   await tap(page, 'English')
   await expect(page.getByText('Two coffees and one bun, please.')).toBeVisible()
   await tap(page, 'By card')
-  await tap(page, 'Next: phrases')
+  await onward(page, 'Next: phrases')
   await expect(page.getByRole('heading', { name: 'Ordering one thing' })).toBeVisible()
 })
 
 test('phrases, from first card to last', async ({ learner: page }) => {
   await step(page, /^Phrases/)
   await playPhrases(page)
-  await tap(page, 'Next: one coffee, two coffees')
+  await onward(page, 'Next: one coffee, two coffees')
   await expect(page.getByRole('heading', { name: 'One coffee, two coffees' })).toBeVisible()
 })
 
@@ -39,10 +39,10 @@ test('pattern accepts missing dots as almost', async ({ learner: page }) => {
   await page.getByLabel(/What looks wrong/).fill('Is this natural?')
   await tap(page, 'Save')
   await tap(page, 'Next')
-  await tap(page, 'Next: train your ear')
-  await tap(page, 'Next: order from the barista')
-  await page.goto('/')
-  await expect(page.getByText('Your list to check (1)')).toBeVisible()
+  await onward(page, 'Next: train your ear')
+  await onward(page, 'Next: order from the barista')
+  await page.goto('/reports')
+  await expect(page.getByText('Is this natural?')).toBeVisible()
 })
 
 test('the barista repeats, corrects and gives tips', async ({ learner: page }) => {
@@ -62,7 +62,7 @@ test('the barista repeats, corrects and gives tips', async ({ learner: page }) =
   await say(page, 'ei')
   await say(page, 'kortilla')
   await expect(page.getByText('After kaksi, kahvi becomes kahvia')).toBeVisible()
-  await tap(page, 'Next: quick round')
+  await onward(page, 'Next: quick round')
 })
 
 const means: Record<string, string> = {
@@ -82,7 +82,7 @@ test('quick round, twice', async ({ learner: page }) => {
     for (let k = 0; k < 8; k++) await tap(page, means[await page.locator('h1').innerText()]!)
   }
   await expect(page.getByText('Round 2')).toBeVisible()
-  await tap(page, 'Next: order a real coffee')
+  await onward(page, 'Next: order a real coffee')
 })
 
 test('the mission can be ticked', async ({ learner: page }) => {

@@ -1,17 +1,17 @@
-import { cafe } from '../../content/cafe.ts'
-import { useApp } from '../lib/context.ts'
+import type { Chapter } from '../../content/types.ts'
+import { useProgress } from '../lib/progress-context.ts'
 import { Listen, Top } from './bits.tsx'
 
-export function Mission() {
-  const { state, setStep } = useApp()
-  const done = !!state.steps.cafe?.mission?.done
+export function Mission({ chapter }: { chapter: Chapter }) {
+  const { state, setStep } = useProgress()
+  const done = !!state.steps[chapter.id]?.mission?.done
   return (
     <div className="page">
-      <Top title="Your mission">
-        <p>{cafe.mission.task} These three lines are all you need.</p>
+      <Top chapter={chapter} title="Your mission">
+        <p>{chapter.mission.task} These three lines are all you need.</p>
       </Top>
       <ul className="words">
-        {cafe.mission.script.map((l) => (
+        {chapter.mission.script.map((l) => (
           <li key={l.fi}>
             <div>
               <b lang="fi">{l.fi}</b>
@@ -29,17 +29,17 @@ export function Mission() {
       <ul className="words">
         <li>
           <div>
-            <b lang="fi">{cafe.mission.rescue.fi}</b>
-            <span>{cafe.mission.rescue.en}</span>
+            <b lang="fi">{chapter.mission.rescue.fi}</b>
+            <span>{chapter.mission.rescue.en}</span>
           </div>
-          <Listen text={cafe.mission.rescue.fi} />
+          <Listen text={chapter.mission.rescue.fi} />
         </li>
       </ul>
       <p className="tip">
         This week, also try one ten-minute chat with a person: a tutor, a language café or a patient colleague. No app
         replaces that.
       </p>
-      <button className="primary wide" onClick={() => setStep('cafe', 'mission', { done: !done, position: 0 })}>
+      <button className="primary wide" onClick={() => setStep(chapter.id, 'mission', { done: !done, position: 0 })}>
         {done ? 'Done! Tap to undo' : 'I did it'}
       </button>
     </div>

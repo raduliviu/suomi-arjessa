@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import { cafe } from '../../content/cafe.ts'
-import type { SoundSet } from '../../content/types.ts'
+import type { Chapter, SoundSet } from '../../content/types.ts'
 import { useFinnishVoice } from '../lib/speech.ts'
 import { Choose, FlagButton, Listen, NextStep, Top, VoiceMenu } from './bits.tsx'
 
-const ROUNDS = cafe.sounds.length * 2
 const Set = ({ set }: { set: SoundSet[] }) => (
   <ul className="words">
     {set.map((s) => (
@@ -19,11 +17,12 @@ const Set = ({ set }: { set: SoundSet[] }) => (
   </ul>
 )
 
-export function Ear() {
+export function Ear({ chapter }: { chapter: Chapter }) {
+  const rounds = chapter.sounds.length * 2
   const voice = useFinnishVoice()
   const [plan] = useState(() =>
-    Array.from({ length: ROUNDS }, (_, i) => {
-      const set = cafe.sounds[i % cafe.sounds.length]!
+    Array.from({ length: rounds }, (_, i) => {
+      const set = chapter.sounds[i % chapter.sounds.length]!
       return { set, word: set[Math.floor(Math.random() * set.length)]! }
     }),
   )
@@ -35,11 +34,11 @@ export function Ear() {
   if (!voice || i < 0)
     return (
       <div className="page">
-        <Top title="Train your ear">
+        <Top chapter={chapter} title="Train your ear">
           <p>In Finnish, holding a sound longer makes a different word. A double letter means a long sound.</p>
         </Top>
         <VoiceMenu />
-        {cafe.sounds.map((s) => (
+        {chapter.sounds.map((s) => (
           <section key={s[0]!.fi}>
             <Set set={s} />
           </section>
@@ -60,9 +59,9 @@ export function Ear() {
             Test my ear
           </button>
         ) : (
-          <NextStep from="ear" />
+          <NextStep chapter={chapter} from="ear" />
         )}
-        {cafe.sounds.slice(0, 1).map((s) => (
+        {chapter.sounds.slice(0, 1).map((s) => (
           <FlagButton key="f" text={s.map((x) => x.fi).join(' / ')} />
         ))}
       </div>
@@ -70,9 +69,9 @@ export function Ear() {
   if (!round)
     return (
       <div className="page">
-        <Top title="Ear trained" />
+        <Top chapter={chapter} title="Ear trained" />
         <p>
-          You heard {score} of {ROUNDS}. These differences are hard for most learners, so a short go now and then helps
+          You heard {score} of {rounds}. These differences are hard for most learners, so a short go now and then helps
           more than one long one.
         </p>
         <button
@@ -84,13 +83,13 @@ export function Ear() {
         >
           Go again
         </button>
-        <NextStep from="ear" />
+        <NextStep chapter={chapter} from="ear" />
       </div>
     )
   return (
     <div className="page">
-      <Top title="Which did you hear?">
-        <progress value={i} max={ROUNDS} aria-label={`${i + 1} of ${ROUNDS}`} />
+      <Top chapter={chapter} title="Which did you hear?">
+        <progress value={i} max={rounds} aria-label={`${i + 1} of ${rounds}`} />
       </Top>
       <div className="exercise" key={i}>
         <div className="row">

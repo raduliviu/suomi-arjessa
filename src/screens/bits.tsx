@@ -1,17 +1,23 @@
 import { useState, type ReactNode } from 'react'
-import type { StepId } from '../../content/steps.ts'
-import type { Choice } from '../../content/types.ts'
-import { useApp } from '../lib/context.ts'
-import { after } from '../steps.ts'
+import { Link } from '@tanstack/react-router'
+import { STEP_IDS, type StepId } from '../../content/steps.ts'
+import type { Chapter, Choice } from '../../content/types.ts'
+import { useProgress } from '../lib/progress-context.ts'
 import { chooseVoice, speak, useFinnishVoice, useVoices } from '../lib/speech.ts'
 
-export function Top({ title, children }: { title: string; children?: ReactNode }) {
-  const { go } = useApp()
+/** Without a chapter, the way back leads to Words. */
+export function Top({ chapter, title, children }: { chapter?: Chapter; title: string; children?: ReactNode }) {
   return (
     <header className="top">
-      <button className="back" onClick={() => go('home')}>
-        ← Café
-      </button>
+      {chapter ? (
+        <Link to="/chapters/$chapterId" params={{ chapterId: chapter.id }} className="back">
+          ← {chapter.title}
+        </Link>
+      ) : (
+        <Link to="/words" className="back">
+          ← Words
+        </Link>
+      )}
       <h1>{title}</h1>
       {children}
     </header>
@@ -64,19 +70,21 @@ export function VoiceMenu() {
   )
 }
 
-export function NextStep({ from }: { from: StepId }) {
-  const { state, setStep, go } = useApp()
-  const next = after(from)
+/** Finishes a step and opens the one after it. */
+export function NextStep({ chapter, from }: { chapter: Chapter; from: StepId }) {
+  const { state, setStep } = useProgress()
+  const next = STEP_IDS[STEP_IDS.indexOf(from) + 1]!
   return (
-    <button
-      className="primary wide"
+    <Link
+      to="/chapters/$chapterId/$stepId"
+      params={{ chapterId: chapter.id, stepId: next }}
+      className="button primary wide"
       onClick={() => {
-        if (!state.steps.cafe?.[from]?.done) setStep('cafe', from, { done: true, position: 0 })
-        go(next.id)
+        if (!state.steps[chapter.id]?.[from]?.done) setStep(chapter.id, from, { done: true, position: 0 })
       }}
     >
-      Next: {next.name.toLowerCase()}
-    </button>
+      Next: {chapter.steps[next].name.toLowerCase()}
+    </Link>
   )
 }
 
@@ -115,10 +123,12 @@ export const Ending = ({ base, ending }: { base: string; ending: string }) => (
 )
 
 export function FlagButton({ text }: { text: string }) {
-  const { flag } = useApp()
+  const { flag, kind } = useProgress()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const [sent, setSent] = useState(false)
+  // A guest has nowhere to send it yet.
+  if (kind === 'guest') return null
   if (sent)
     return (
       <p className="quiet" role="status">

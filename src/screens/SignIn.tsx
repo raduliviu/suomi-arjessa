@@ -1,19 +1,19 @@
 import { useState } from 'react'
-import { login } from '../lib/store/server.ts'
+import { useProgress } from '../lib/progress-context.ts'
 
-export function Login({ onDone }: { onDone: () => void }) {
+export function SignIn() {
+  const { signIn } = useProgress()
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
   return (
-    <main className="page">
+    <div className="page">
       <h1>Hei!</h1>
       <form
         className="typebox"
         onSubmit={async (e) => {
           e.preventDefault()
-          const problem = await login(code).catch(() => "Can't reach the server. Check your connection.")
+          const problem = await signIn(code).catch(() => "Can't reach the server. Check your connection.")
           if (problem) setError(problem)
-          else onDone()
         }}
       >
         <label htmlFor="passcode">Your passcode</label>
@@ -34,6 +34,6 @@ export function Login({ onDone }: { onDone: () => void }) {
           Open
         </button>
       </form>
-    </main>
+    </div>
   )
 }

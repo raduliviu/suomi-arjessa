@@ -1,3 +1,5 @@
+import type { StepId } from './steps.ts'
+
 export interface Word {
   id: string
   fi: string
@@ -47,6 +49,8 @@ export interface Chapter {
   titleFi: string
   /** What you can do by the end, in one sentence. */
   outcome: string
+  /** What each step is called here. */
+  steps: Record<StepId, { name: string; about: string }>
   conversation: { lines: Line[]; gist: Choice; detail: Choice }
   words: Word[]
   groups: { title: string; ids: string[] }[]

@@ -1,0 +1,26 @@
+import { createContext, useContext } from 'react'
+import type { StepId } from '../../content/steps.ts'
+import type { Result } from './answer.ts'
+import type { AppState, SaveStatus, Store } from './store/types.ts'
+
+/** Everything a page can know and change about the learner's progress. */
+export interface Progress {
+  state: AppState
+  kind: Store['kind']
+  /** False when this browser can't keep a guest's progress. */
+  keeps: boolean
+  status: SaveStatus
+  gradeWord: (wordId: string, result: Result) => void
+  setStep: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
+  flag: (text: string, note: string) => void
+  unflag: (id: string) => void
+  /** Resolves to an error message, or undefined when it worked. */
+  signIn: (passcode: string) => Promise<string | undefined>
+  /** Sends what is waiting. True when nothing is left. */
+  flush: () => Promise<boolean>
+  /** Forgets any changes that are still waiting. */
+  signOut: () => Promise<void>
+  clearGuest: () => void
+}
+export const ProgressContext = createContext<Progress | null>(null)
+export const useProgress = () => useContext(ProgressContext)!

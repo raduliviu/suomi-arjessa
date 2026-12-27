@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { hint, MENU, reply, start, TASKS, wrapUp } from '../lib/barista.ts'
-import { useApp } from '../lib/context.ts'
-import { speak } from '../lib/speech.ts'
-import { FlagButton, Listen, NextStep, Top, TypeBox } from './bits.tsx'
+import { hint, MENU, reply, start, TASKS, wrapUp } from './barista.ts'
+import type { Chapter } from '../../../content/types.ts'
+import { useProgress } from '../../lib/progress-context.ts'
+import { speak } from '../../lib/speech.ts'
+import { FlagButton, Listen, NextStep, Top, TypeBox } from '../../screens/bits.tsx'
 
-export function Barista() {
-  const { state, setStep } = useApp()
+export function RolePlay({ chapter }: { chapter: Chapter }) {
+  const { state, setStep } = useProgress()
   const [t, setT] = useState(0)
   const [visit, setVisit] = useState(start)
   const [help, setHelp] = useState(false)
@@ -23,8 +24,8 @@ export function Barista() {
     setVisit(next)
     setHelp(false)
     speak(next.log.at(-1)!.fi)
-    if (next.stage === 'done' && !state.steps.cafe?.roleplay?.done)
-      setStep('cafe', 'roleplay', { done: true, position: 0 })
+    if (next.stage === 'done' && !state.steps[chapter.id]?.roleplay?.done)
+      setStep(chapter.id, 'roleplay', { done: true, position: 0 })
   }
   const begin = (k: number) => {
     setT(k)
@@ -36,7 +37,7 @@ export function Barista() {
 
   return (
     <div className="page">
-      <Top title="Order from the barista">
+      <Top chapter={chapter} title="Order from the barista">
         <p>
           <b>Your order:</b> {task.text}
         </p>
@@ -101,7 +102,7 @@ export function Barista() {
       {done && (
         <>
           <button onClick={() => begin((t + 1) % TASKS.length)}>Order something else</button>
-          <NextStep from="roleplay" />
+          <NextStep chapter={chapter} from="roleplay" />
         </>
       )}
       <FlagButton key={last.fi} text={last.fi} />

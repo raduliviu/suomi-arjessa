@@ -12,8 +12,7 @@ test('a missed word is due on another device', async ({ learner: page, browser, 
   const laptop = await other.newPage()
   // The missed word is due once its short wait is over.
   await laptop.clock.install({ time: Date.now() + 5 * 60_000 })
-  await laptop.goto('/')
-  await laptop.getByRole('button', { name: /^Review/ }).click()
+  await laptop.goto('/words/review')
   await expect(laptop.getByRole('heading', { name: 'sweet bun' })).toBeVisible()
   await answer(laptop, 'pulla')
   await right(laptop)

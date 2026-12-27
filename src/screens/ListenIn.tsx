@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { cafe } from '../../content/cafe.ts'
+import type { Chapter } from '../../content/types.ts'
 import { speakAll, useFinnishVoice } from '../lib/speech.ts'
 import { Choose, FlagButton, Listen, NextStep, Top, VoiceMenu } from './bits.tsx'
 
-const { lines, gist, detail } = cafe.conversation
-
-export function ListenIn() {
+export function ListenIn({ chapter }: { chapter: Chapter }) {
+  const { lines, gist, detail } = chapter.conversation
   const voice = useFinnishVoice()
   const [stage, setStage] = useState(0)
   const [now, setNow] = useState<number>()
@@ -15,7 +14,7 @@ export function ListenIn() {
   const showText = !voice || stage > 0
   return (
     <div className="page">
-      <Top title="Listen in">
+      <Top chapter={chapter} title="Listen in">
         <p>
           {voice
             ? "You're next in the queue. Listen to the customer in front of you. You won't catch every word, and that's fine."
@@ -69,7 +68,7 @@ export function ListenIn() {
       {stage > 0 && <Choose c={detail} onPick={() => setStage(2)} />}
       {stage > 1 && (
         <>
-          <NextStep from="listen" />
+          <NextStep chapter={chapter} from="listen" />
           <FlagButton text={lines.map((l) => text(l)).join(' / ')} />
         </>
       )}

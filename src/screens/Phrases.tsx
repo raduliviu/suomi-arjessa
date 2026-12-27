@@ -1,38 +1,37 @@
 import { useState } from 'react'
-import { cafe } from '../../content/cafe.ts'
-import { useApp } from '../lib/context.ts'
+import type { Chapter } from '../../content/types.ts'
+import { useProgress } from '../lib/progress-context.ts'
 import { lessonFor } from '../lib/lesson.ts'
 import { FlagButton, Listen, NextStep, Top } from './bits.tsx'
 import { Exercise } from './Exercise.tsx'
 import { Recorder } from './Recorder.tsx'
 
-const lesson = lessonFor(cafe)
-
-export function Phrases() {
-  const { state, setStep, gradeWord } = useApp()
-  const saved = state.steps.cafe?.phrases
+export function Phrases({ chapter }: { chapter: Chapter }) {
+  const { state, setStep, gradeWord } = useProgress()
+  const [lesson] = useState(() => lessonFor(chapter))
+  const saved = state.steps[chapter.id]?.phrases
   const [i, setI] = useState(saved && !saved.done ? Math.min(saved.position, lesson.length - 1) : 0)
   const item = lesson[i]
   const next = () => {
     const last = i + 1 >= lesson.length
-    setStep('cafe', 'phrases', { done: last || !!saved?.done, position: last ? 0 : i + 1 })
+    setStep(chapter.id, 'phrases', { done: last || !!saved?.done, position: last ? 0 : i + 1 })
     setI(i + 1)
   }
   if (!item)
     return (
       <div className="page">
-        <Top title="Phrases done" />
+        <Top chapter={chapter} title="Phrases done" />
         <p>
           Hyvä! You have everything you need to order. Anything you missed comes back in review, soon at first and then
           less and less often.
         </p>
-        <NextStep from="phrases" />
+        <NextStep chapter={chapter} from="phrases" />
       </div>
     )
   const w = item.kind === 'card' ? item.word : undefined
   return (
     <div className="page">
-      <Top title={item.group}>
+      <Top chapter={chapter} title={item.group}>
         <progress value={i} max={lesson.length} aria-label={`${i + 1} of ${lesson.length}`} />
       </Top>
       {w && (

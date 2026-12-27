@@ -6,13 +6,15 @@ import { test as base, expect, type Page } from '@playwright/test'
 
 export { expect }
 export const PASSCODE = 'testcode-1'
+/** The single-file preview. Needs `pnpm run build:preview` first. */
+export const preview = new URL('../../dist-preview/index.html', import.meta.url).href
 
 /** Hides this computer's Finnish voices, so the app shows the text. voices.spec.ts covers sound. */
-const noVoices = () => {
+export const noVoices = () => {
   SpeechSynthesis.prototype.getVoices = () => []
 }
 
-export const test = base.extend<{ site: { url: string }; learner: Page }>({
+export const test = base.extend<{ site: { url: string }; guest: Page; learner: Page }>({
   /** A server of its own, with an empty database, for each test. */
   // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument.
   site: async ({}, use) => {
@@ -42,17 +44,25 @@ export const test = base.extend<{ site: { url: string }; learner: Page }>({
     await use(page)
     expect(errors, 'errors on the page').toEqual([])
   },
+  /** Not signed in, on a phone, with no Finnish voice. */
+  guest: async ({ page }, use) => {
+    await page.addInitScript(noVoices)
+    await use(page)
+  },
   /** Signed in, on a phone, with no Finnish voice. */
   learner: async ({ page }, use) => {
     await page.addInitScript(noVoices)
     await page.request.post('/api/login', { data: { passcode: PASSCODE } })
-    await page.goto('/')
+    await page.goto('/chapters/cafe')
     await use(page)
   },
 })
 
 export const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
-export const step = (page: Page, name: RegExp) => page.getByRole('button', { name }).click()
+/** Opens a step from the chapter page. */
+export const step = (page: Page, name: RegExp) => page.getByRole('link', { name }).click()
+/** Finishes a step and moves on. */
+export const onward = (page: Page, name: string) => page.getByRole('link', { name, exact: true }).click()
 export const right = (page: Page) => expect(page.getByText('Oikein! Correct.')).toBeVisible()
 
 export async function answer(page: Page, text: string) {

@@ -5,6 +5,15 @@ export const cafe: Chapter = {
   title: 'At the café',
   titleFi: 'Kahvilassa',
   outcome: 'Order a drink and a bun, understand what staff ask you, and pay.',
+  steps: {
+    listen: { name: 'Listen in', about: 'A short café conversation' },
+    phrases: { name: 'Phrases', about: 'What you say, and what they ask you' },
+    pattern: { name: 'One coffee, two coffees', about: 'Spot what changes after a number' },
+    ear: { name: 'Train your ear', about: 'Long and short sounds' },
+    roleplay: { name: 'Order from the barista', about: 'Put it all together' },
+    quick: { name: 'Quick round', about: 'The same phrases, a little faster' },
+    mission: { name: 'Order a real coffee', about: 'Your mission in Finland' },
+  },
   conversation: {
     lines: [
       { who: 'staff', fi: 'Hei! Mitä saisi olla?', en: 'Hi! What would you like?', spoken: 'Moi! Mitä sais olla?' },

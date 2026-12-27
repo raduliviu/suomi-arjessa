@@ -1,7 +1,7 @@
 import { expect, firstPhrases, otherPhrases, PASSCODE, say, step, tap, test } from './fixtures.ts'
 
 test('a wrong passcode is refused', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/sign-in?returnTo=/chapters/cafe')
   await page.getByLabel('Your passcode').fill('wrong')
   await tap(page, 'Open')
   await expect(page.getByRole('alert')).toBeVisible()
@@ -15,7 +15,7 @@ test('phrases resume after a reload', async ({ learner: page }) => {
   const saved = page.waitForResponse((r) => r.url().includes('phrases') && r.request().postDataJSON().position === 8)
   await firstPhrases(page)
   await saved
-  await page.reload()
+  await page.goto('/chapters/cafe')
   await expect(page.getByText('Continue at 9 of 32')).toBeVisible()
   await step(page, /^Phrases/)
   await otherPhrases(page)
@@ -31,6 +31,6 @@ test('a dropped connection is reported, then recovers', async ({ learner: page }
   await expect(page.getByText('Not saved yet')).toBeVisible()
   await page.context().setOffline(false)
   await expect(page.getByText('Not saved yet')).toBeHidden({ timeout: 10_000 })
-  await page.goto('/')
-  await expect(page.getByRole('button', { name: /^Order from the barista.*Done/ })).toBeVisible()
+  await page.goto('/chapters/cafe')
+  await expect(page.getByRole('link', { name: /^Order from the barista.*Done/ })).toBeVisible()
 })
