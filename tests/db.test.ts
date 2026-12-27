@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -58,8 +58,27 @@ test('a new database needs no copy', () => {
   expect(existsSync(path)).toBe(true)
   expect(copies()).toEqual([])
 })
+test('passcode progress survives the move to accounts', () => {
+  const before = new DatabaseSync(path)
+  for (const name of ['001-progress-per-chapter.sql', '002-flag-page.sql'])
+    before.exec(readFileSync(new URL(`../server/migrations/${name}`, import.meta.url), 'utf8'))
+  before.exec(`CREATE TABLE migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL) STRICT;
+    INSERT INTO migrations VALUES ('001-progress-per-chapter.sql', ''), ('002-flag-page.sql', '');
+    INSERT INTO cards VALUES ('shared', 'kahvi', '{"reps":2}');
+    INSERT INTO steps VALUES ('shared', 'cafe', 'listen', 1, 0, '2026-12-26T10:00:00.000Z');`)
+  before.close()
+  const db = openDb(path)
+  expect(db.raw.prepare('SELECT word_id, json FROM old_cards').all()).toEqual([
+    { word_id: 'kahvi', json: '{"reps":2}' },
+  ])
+  expect(db.raw.prepare('SELECT step_id, done FROM old_steps').all()).toEqual([{ step_id: 'listen', done: 1 }])
+  expect(copies()).toEqual(['progress.db.before-003'])
+  db.close()
+})
 test('people are kept apart', () => {
   const db = openDb(':memory:')
+  for (const id of ['a', 'b'])
+    db.raw.prepare("INSERT INTO user VALUES (?, '', ?, 1, NULL, '', '')").run(id, `${id}@example.com`)
   const now = new Date('2026-12-27T10:00:00Z')
   db.saveCard('a', 'kahvi', { reps: 1 })
   db.saveStep('a', 'cafe', 'listen', { done: true, position: 0 }, now)

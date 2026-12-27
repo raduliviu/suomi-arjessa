@@ -14,7 +14,7 @@ import { STEP_IDS } from '../content/steps.ts'
 import type { Auth } from './auth.ts'
 import { SHARED, type Db } from './db.ts'
 import { limits } from './limits.ts'
-import { cardSchema, codeSchema, enterSchema, flagSchema, loginSchema, stepSchema, type CardJson } from './schemas.ts'
+import { cardSchema, codeSchema, enterSchema, flagSchema, loginSchema, stepSchema } from './schemas.ts'
 
 /** Answers 400 when the JSON sent doesn't fit the schema. */
 const body = <T>(schema: ZodType<T>) =>
@@ -108,8 +108,7 @@ export function createApp({
       await next()
     })
     .get('/api/state', (c) => {
-      const { cards, steps, flags } = db.state(SHARED)
-      return c.json({ cards: cards as Record<string, CardJson>, steps, flags })
+      return c.json(db.state(SHARED))
     })
     .put('/api/cards/:wordId', body(cardSchema), (c) => {
       const wordId = c.req.param('wordId')
