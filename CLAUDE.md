@@ -11,14 +11,18 @@ Chapter 2 of 12, "At the café", is built. The other chapters exist only by name
 The app is becoming a real site for other people. The design is `docs/superpowers/specs/2026-12-27-real-site-design.md`.
 
 - **Stage 1, structure: built.** Pages with their own addresses, a menu, progress per chapter, and guests who can use everything without signing in. A guest's progress stays in their browser.
-- **Stage 2, accounts: next.** Sign-in with a code sent by email, using Better Auth. Until then one passcode opens the one saved account. Needs its own plan first.
+- **Stage 2, accounts: built.** Sign-in with a six-digit code, using Better Auth. No email service is connected yet, so the code is printed in the terminal. Guest progress moves into the account at sign-in. The address in `OWNER_EMAIL` is the owner, who alone sees the reports of wrong Finnish.
 
 Ideas after that, in no fixed order. Ask which one before starting:
 
 - **Chapter 1, "Hello!"** The first test of adding a second chapter. A few café words are still written into the shared lesson screens, such as the introduction to Listen in and the last page of Pattern. Move those into the chapter first. Nobody outside should be invited before this chapter exists and a Finnish speaker has checked the lessons.
 - **Recorded audio** to replace the browser's voice. The plan is Azure Speech, made once and stored. Fade the end of each clip and add a little silence. Try one clip before making the rest.
 - **Claude as the barista**, behind the same screen as the prepared lines. Needs an API key, kept on the server.
-- **Going public:** hosting, a privacy page, backups. SQLite needs one server with a permanent disk.
+- **Going public:** hosting, a privacy page, backups. SQLite needs one server with a permanent disk. Also:
+  - Connect an email service in `server/mail.ts`. Until then the server refuses to start with `NODE_ENV=production`.
+  - Behind the host's proxy, set which header carries the visitor's address, in `clientAddress` in `server/app.ts`. Otherwise everyone shares one limit.
+  - The privacy page must say that network addresses are kept for up to a day, to limit repeated requests.
+  - The copies made before a database change (`progress.db.before-…`) still hold deleted accounts. Remove old ones.
 - **Feedback on the café chapter** from actually using it. Every later chapter copies its flow, so change it early.
 
 ## How a chapter teaches
@@ -56,10 +60,10 @@ Decisions behind it:
 - `src/chapters/<id>/`: what only one chapter has: its drawing, its pattern practice and its role-play.
 - `src/components/`: shared parts, such as the menu, the lesson frame and speech bubbles
 - `src/lib/`: logic without screens. `answer.ts` marks answers, `review.ts` times reviews, `lesson.ts` builds the phrase lessons, `progress.ts` works out what's next, `speech.ts` handles voices.
-- `src/lib/store/`: saves progress, in the browser for guests and on the server for the account. `App.tsx` picks one.
+- `src/lib/store/`: saves progress, in the browser for guests and on the server for the account. `App.tsx` picks one, and `src/lib/combine.ts` moves a guest's progress into the account.
 - `src/styles/`: colours and sizes in `tokens.css`, shared basics in `base.css`. Everything else is a CSS Module beside its component.
-- `server/`: a Hono server with SQLite. `schemas.ts` checks everything it's sent, and the app uses its types, so a mismatch fails `pnpm check`.
-- `server/migrations/`: numbered database changes, each run once at start. Never edit one that has been used; add the next number.
+- `server/`: a Hono server with SQLite. `settings.ts` reads the environment, `auth.ts` sets up Better Auth, `limits.ts` counts requests, `merge.ts` combines two sets of progress. Whose progress it is always comes from the session, never from the request. `schemas.ts` checks everything it's sent, and the app uses its types, so a mismatch fails `pnpm check`.
+- `server/migrations/`: numbered database changes, each run once at start. Never edit one that has been used; add the next number. After upgrading Better Auth, a failing migration test means its tables changed and need a new migration.
 - Word ids, chapter ids and step ids are saved in people's progress, so don't rename or remove them.
 
 **To add a chapter:** write `content/<id>.ts` like `content/cafe.ts`, add it to its entry in `content/chapters.ts`, make its parts in `src/chapters/<id>/`, and list those in `src/chapters/index.ts`. Word ids must be unique across all chapters.
@@ -75,7 +79,7 @@ Vite+ runs the dev server, build, tests, linting and formatting. Upgrade it with
 - `pnpm check`: formatting, linting and types. `pnpm exec vp check --fix` repairs what it can
 - `pnpm test`: quick logic tests
 - `pnpm run build && pnpm run build:preview && pnpm test:browser`: tests the whole app in a browser, with and without sound. Failures leave a screenshot in `shots/`
-- `pnpm run build && APP_PASSCODE=<at least 8 characters> pnpm start`: run it at http://localhost:8787
+- `pnpm run build && OWNER_EMAIL=you@example.com pnpm start`: run it at http://localhost:8787. The sign-in code appears in the terminal
 
 The browser tests need Playwright's browser. Download it once with `pnpm exec playwright install chromium`, or set `CHROMIUM_PATH` to a Chromium you already have.
 
