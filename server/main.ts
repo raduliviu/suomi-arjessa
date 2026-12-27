@@ -9,6 +9,10 @@ if (!passcode || passcode.length < 8) {
   process.exit(1)
 }
 const port = Number(process.env.PORT ?? 8787)
-const app = createApp({ db: openDb(process.env.DB_PATH ?? 'data/progress.db'), passcode, secure: process.env.NODE_ENV === 'production' })
+const app = createApp({
+  db: openDb(process.env.DB_PATH ?? 'data/progress.db'),
+  passcode,
+  secure: process.env.NODE_ENV === 'production',
+})
 app.use('*', serveStatic({ root: './dist' }))
 serve({ fetch: app.fetch, port }, () => console.log(`Ready on http://localhost:${port}`))

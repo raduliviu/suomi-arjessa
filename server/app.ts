@@ -38,23 +38,34 @@ export function createApp({ db, passcode, secure = false }: { db: Db; passcode: 
 
   app.get('/api/state', (c) => c.json(db.state()))
   app.put('/api/cards/:id', async (c) => {
-    const id = c.req.param('id'), card = await body(c)
+    const id = c.req.param('id'),
+      card = await body(c)
     if (!ID.test(id) || !isObject(card)) return c.json({ error: 'Bad card' }, 400)
     db.save('card', id, card)
     return c.body(null, 204)
   })
   app.put('/api/steps/:id', async (c) => {
-    const id = c.req.param('id'), step = await body(c)
-    if (!STEPS.includes(id) || !isObject(step) || typeof step.done !== 'boolean' || !Number.isInteger(step.position)) return c.json({ error: 'Bad step' }, 400)
+    const id = c.req.param('id'),
+      step = await body(c)
+    if (!STEPS.includes(id) || !isObject(step) || typeof step.done !== 'boolean' || !Number.isInteger(step.position))
+      return c.json({ error: 'Bad step' }, 400)
     db.save('step', id, { done: step.done, position: step.position })
     return c.body(null, 204)
   })
   app.post('/api/flags', async (c) => {
     const f = await body(c)
-    if (!isObject(f) || ![f.id, f.text, f.note, f.createdAt].every((x) => typeof x === 'string') || !ID.test(f.id as string)) return c.json({ error: 'Bad flag' }, 400)
+    if (
+      !isObject(f) ||
+      ![f.id, f.text, f.note, f.createdAt].every((x) => typeof x === 'string') ||
+      !ID.test(f.id as string)
+    )
+      return c.json({ error: 'Bad flag' }, 400)
     db.save('flag', f.id as string, { id: f.id, text: f.text, note: f.note, createdAt: f.createdAt })
     return c.body(null, 204)
   })
-  app.delete('/api/flags/:id', (c) => { db.remove('flag', c.req.param('id')); return c.body(null, 204) })
+  app.delete('/api/flags/:id', (c) => {
+    db.remove('flag', c.req.param('id'))
+    return c.body(null, 204)
+  })
   return app
 }

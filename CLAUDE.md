@@ -21,7 +21,7 @@ Ideas for next, in no fixed order. Ask which one before starting:
 1. **Listen in:** a conversation before any teaching
 2. **Phrases:** groups of about four or five, whole phrases mixed with words, recalled straight after each group
 3. **Pattern:** notice it, then a short rule, then a few tries
-4. **Ear:** long and short sounds, such as *tuli / tuuli / tulli*
+4. **Ear:** long and short sounds, such as _tuli / tuuli / tulli_
 5. **Role-play:** the centre of the chapter
 6. **Quick round:** only phrases already taught, against your own time
 7. **Mission:** do it in real life

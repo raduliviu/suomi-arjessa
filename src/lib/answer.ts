@@ -1,6 +1,12 @@
 export type Result = 'correct' | 'almost' | 'wrong'
 
-const tidy = (s: string) => s.normalize('NFC').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim()
+const tidy = (s: string) =>
+  s
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[.,!?]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 const withoutDots = (s: string) => s.replace(/ä/g, 'a').replace(/ö/g, 'o')
 
 /** Case, spacing and punctuation don't matter. Missing ä/ö dots count as "almost". */

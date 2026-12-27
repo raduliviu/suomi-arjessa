@@ -10,10 +10,22 @@ export interface Word {
   /** Something staff say to you: only needs to be understood, not produced. */
   receptive?: boolean
 }
-export interface Choice { question: string; options: string[]; answer: string }
-export interface Line { who: 'staff' | 'you'; fi: string; en: string; spoken?: string }
+export interface Choice {
+  question: string
+  options: string[]
+  answer: string
+}
+export interface Line {
+  who: 'staff' | 'you'
+  fi: string
+  en: string
+  spoken?: string
+}
 
-interface ExerciseBase { id: string; wordId: string }
+interface ExerciseBase {
+  id: string
+  wordId: string
+}
 export type Exercise =
   | (ExerciseBase & { kind: 'choose'; say: string; options: string[]; answer: string })
   | (ExerciseBase & { kind: 'gap'; before: string; base: string; answers: string[]; en: string; why: string })
@@ -21,8 +33,15 @@ export type Exercise =
   | (ExerciseBase & { kind: 'build'; prompt: string; tiles: string[]; answers: string[] })
 
 /** `ending` is what gets added to `base` after a number above one. */
-export interface CountingExample { base: string; ending: string; en: string }
-export interface SoundSet { fi: string; en: string }
+export interface CountingExample {
+  base: string
+  ending: string
+  en: string
+}
+export interface SoundSet {
+  fi: string
+  en: string
+}
 
 export interface Chapter {
   id: string

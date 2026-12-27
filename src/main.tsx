@@ -5,4 +5,6 @@ import { browserStore, serverStore } from './lib/store.ts'
 import './styles.css'
 
 const preview = import.meta.env.MODE === 'demo'
-createRoot(document.getElementById('root')!).render(<App store={preview ? browserStore() : serverStore()} preview={preview} />)
+createRoot(document.getElementById('root')!).render(
+  <App store={preview ? browserStore() : serverStore()} preview={preview} />,
+)

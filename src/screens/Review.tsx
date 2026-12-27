@@ -11,9 +11,27 @@ export function Review() {
   const [queue] = useState(() => dueIds(state.cards, new Date()).filter((id) => cafe.words.some((w) => w.id === id)))
   const [i, setI] = useState(0)
   const word = cafe.words.find((w) => w.id === queue[i])
-  if (!word) return <div className="page"><Top title="Review" /><p>{queue.length ? 'All caught up. Hyvää työtä!' : 'Nothing to review right now.'}</p><button className="primary wide" onClick={() => go('home')}>Back to the café</button></div>
-  return <div className="page">
-    <Top title="Review"><progress value={i} max={queue.length} aria-label={`Word ${i + 1} of ${queue.length}`} /></Top>
-    <Exercise key={word.id} e={recallFor(word, cafe)} onResult={(r) => gradeWord(word.id, r)} onNext={() => setI(i + 1)} />
-  </div>
+  if (!word)
+    return (
+      <div className="page">
+        <Top title="Review" />
+        <p>{queue.length ? 'All caught up. Hyvää työtä!' : 'Nothing to review right now.'}</p>
+        <button className="primary wide" onClick={() => go('home')}>
+          Back to the café
+        </button>
+      </div>
+    )
+  return (
+    <div className="page">
+      <Top title="Review">
+        <progress value={i} max={queue.length} aria-label={`Word ${i + 1} of ${queue.length}`} />
+      </Top>
+      <Exercise
+        key={word.id}
+        e={recallFor(word, cafe)}
+        onResult={(r) => gradeWord(word.id, r)}
+        onNext={() => setI(i + 1)}
+      />
+    </div>
+  )
 }
