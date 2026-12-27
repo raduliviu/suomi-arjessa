@@ -1,0 +1,38 @@
+import type { StepId } from '../../../content/steps.ts'
+import type { Card } from '../review.ts'
+
+export interface StepState {
+  done: boolean
+  position: number
+  updatedAt: string
+}
+export interface Flag {
+  id: string
+  text: string
+  note: string
+  createdAt: string
+}
+export interface AppState {
+  cards: Record<string, Card>
+  /** By chapter, then by step. */
+  steps: Record<string, Partial<Record<StepId, StepState>>>
+  flags: Flag[]
+}
+
+export type SaveStatus = 'ok' | 'retrying' | 'locked'
+export interface Store {
+  kind: 'guest' | 'account'
+  /** False when this browser refuses to keep anything. */
+  readonly keeps: boolean
+  /** undefined means not signed in. */
+  load: () => Promise<AppState | undefined>
+  saveCard: (wordId: string, card: Card) => void
+  saveStep: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
+  addFlag: (flag: Flag) => void
+  removeFlag: (id: string) => void
+  /** How many changes are not yet confirmed. */
+  pending: () => number
+  /** Tries to send everything now. True when nothing is left. */
+  flush: () => Promise<boolean>
+  onStatus: (listener: (s: SaveStatus) => void) => void
+}

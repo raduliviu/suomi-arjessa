@@ -71,7 +71,7 @@ export function NextStep({ from }: { from: StepId }) {
     <button
       className="primary wide"
       onClick={() => {
-        if (!state.steps[from]?.done) setStep(from, { done: true, position: 0 })
+        if (!state.steps.cafe?.[from]?.done) setStep('cafe', from, { done: true, position: 0 })
         go(next.id)
       }}
     >

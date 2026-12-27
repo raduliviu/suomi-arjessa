@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { cafe } from '../../content/cafe.ts'
 import { useApp } from '../lib/context.ts'
 import { recallFor } from '../lib/lesson.ts'
-import { dueIds } from '../lib/review.ts'
+import { dueWords } from '../lib/progress.ts'
 import { Top } from './bits.tsx'
 import { Exercise } from './Exercise.tsx'
 
 export function Review() {
   const { state, gradeWord, go } = useApp()
-  const [queue] = useState(() => dueIds(state.cards, new Date()).filter((id) => cafe.words.some((w) => w.id === id)))
+  const [queue] = useState(() => dueWords(state, new Date()))
   const [i, setI] = useState(0)
   const word = cafe.words.find((w) => w.id === queue[i])
   if (!word)

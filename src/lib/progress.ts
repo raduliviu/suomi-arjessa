@@ -1,0 +1,38 @@
+import { builtChapters, findWord } from '../../content/chapters.ts'
+import { STEP_IDS, type StepId } from '../../content/steps.ts'
+import type { Chapter, Word } from '../../content/types.ts'
+import { dueIds } from './review.ts'
+import type { AppState } from './store/types.ts'
+
+const firstOpen = (state: AppState, chapterId: string): StepId | undefined =>
+  STEP_IDS.find((id) => !state.steps[chapterId]?.[id]?.done)
+
+/** Where to go on: the unfinished chapter used last, or else the earliest unfinished one. */
+export function nextStep(
+  state: AppState,
+  built: Chapter[] = builtChapters,
+): { chapter: Chapter; stepId: StepId } | undefined {
+  const lastUsed = (c: Chapter) =>
+    Math.max(0, ...Object.values(state.steps[c.id] ?? {}).map((s) => Date.parse(s.updatedAt) || 0))
+  // Sorting keeps the path's order for chapters that were never opened.
+  const [chapter] = built.filter((c) => firstOpen(state, c.id)).sort((a, b) => lastUsed(b) - lastUsed(a))
+  return chapter && { chapter, stepId: firstOpen(state, chapter.id)! }
+}
+
+export const doneCount = (state: AppState, chapterId: string): number =>
+  STEP_IDS.filter((id) => state.steps[chapterId]?.[id]?.done).length
+
+export const hasProgress = (state: AppState): boolean =>
+  Object.keys(state.cards).length > 0 || Object.values(state.steps).some((s) => Object.keys(s).length > 0)
+
+/** Words ready for review. Skips saved words that are no longer in any chapter. */
+export const dueWords = (state: AppState, now: Date): string[] => dueIds(state.cards, now).filter(findWord)
+
+/** Every word answered at least once, by chapter. */
+export const practised = (state: AppState): { chapter: Chapter; words: Word[] }[] =>
+  builtChapters
+    .map((chapter) => ({ chapter, words: chapter.words.filter((w) => Object.hasOwn(state.cards, w.id)) }))
+    .filter((c) => c.words.length > 0)
+
+/** About three words a minute. */
+export const reviewMinutes = (count: number): number => Math.max(1, Math.ceil(count / 3))

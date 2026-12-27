@@ -1,6 +1,6 @@
 import { cafe } from '../../content/cafe.ts'
 import { useApp } from '../lib/context.ts'
-import { dueIds } from '../lib/review.ts'
+import { dueWords } from '../lib/progress.ts'
 import { lessonFor } from '../lib/lesson.ts'
 import { steps } from '../steps.ts'
 import { VoiceMenu } from './bits.tsx'
@@ -38,9 +38,9 @@ function Counter() {
 
 export function Home({ preview }: { preview: boolean }) {
   const { state, go } = useApp()
-  const due = dueIds(state.cards, new Date()).length
-  const next = steps.find((s) => !state.steps[s.id]?.done)?.id
-  const position = state.steps.phrases?.position ?? 0
+  const due = dueWords(state, new Date()).length
+  const next = steps.find((s) => !state.steps.cafe?.[s.id]?.done)?.id
+  const position = state.steps.cafe?.phrases?.position ?? 0
   return (
     <>
       <div className="hero">
@@ -58,7 +58,7 @@ export function Home({ preview }: { preview: boolean }) {
       <div className="page">
         <ol className="steps">
           {steps.map((s) => {
-            const done = state.steps[s.id]?.done
+            const done = state.steps.cafe?.[s.id]?.done
             const resume = s.id === 'phrases' && position > 0 && !done
             return (
               <li key={s.id}>

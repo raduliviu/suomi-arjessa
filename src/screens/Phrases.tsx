@@ -10,12 +10,12 @@ const lesson = lessonFor(cafe)
 
 export function Phrases() {
   const { state, setStep, gradeWord } = useApp()
-  const saved = state.steps.phrases
+  const saved = state.steps.cafe?.phrases
   const [i, setI] = useState(saved && !saved.done ? Math.min(saved.position, lesson.length - 1) : 0)
   const item = lesson[i]
   const next = () => {
     const last = i + 1 >= lesson.length
-    setStep('phrases', { done: last || !!saved?.done, position: last ? 0 : i + 1 })
+    setStep('cafe', 'phrases', { done: last || !!saved?.done, position: last ? 0 : i + 1 })
     setI(i + 1)
   }
   if (!item)

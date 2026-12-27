@@ -23,7 +23,8 @@ export function Barista() {
     setVisit(next)
     setHelp(false)
     speak(next.log.at(-1)!.fi)
-    if (next.stage === 'done' && !state.steps.roleplay?.done) setStep('roleplay', { done: true, position: 0 })
+    if (next.stage === 'done' && !state.steps.cafe?.roleplay?.done)
+      setStep('cafe', 'roleplay', { done: true, position: 0 })
   }
   const begin = (k: number) => {
     setT(k)

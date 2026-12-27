@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppContext, type AppApi, type Screen } from './lib/context.ts'
 import { grade } from './lib/review.ts'
 import { hush } from './lib/speech.ts'
-import type { AppState, SaveStatus, Store } from './lib/store.ts'
+import type { AppState, SaveStatus, Store } from './lib/store/types.ts'
 import { Barista } from './screens/Barista.tsx'
 import { Ear } from './screens/Ear.tsx'
 import { Flags } from './screens/Flags.tsx'
@@ -40,6 +40,11 @@ export function App({ store, preview }: { store: Store; preview: boolean }) {
     void load()
   }, [store, load])
 
+  const signedIn = async () => {
+    await store.flush()
+    await load()
+  }
+
   const api = useMemo<AppApi | null>(
     () =>
       state
@@ -56,9 +61,13 @@ export function App({ store, preview }: { store: Store; preview: boolean }) {
               store.saveCard(id, card)
               setState((s) => ({ ...s!, cards: { ...s!.cards, [id]: card } }))
             },
-            setStep(id, step) {
-              store.saveStep(id, step)
-              setState((s) => ({ ...s!, steps: { ...s!.steps, [id]: step } }))
+            setStep(chapterId, stepId, step) {
+              store.saveStep(chapterId, stepId, step)
+              const saved = { ...step, updatedAt: new Date().toISOString() }
+              setState((s) => ({
+                ...s!,
+                steps: { ...s!.steps, [chapterId]: { ...s!.steps[chapterId], [stepId]: saved } },
+              }))
             },
             flag(text, note) {
               const flag = {
@@ -79,7 +88,7 @@ export function App({ store, preview }: { store: Store; preview: boolean }) {
     [state, store],
   )
 
-  if (phase === 'locked') return <Login store={store} onDone={load} />
+  if (phase === 'locked') return <Login onDone={signedIn} />
   if (phase === 'failed')
     return (
       <main className="page">

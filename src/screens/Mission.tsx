@@ -4,7 +4,7 @@ import { Listen, Top } from './bits.tsx'
 
 export function Mission() {
   const { state, setStep } = useApp()
-  const done = !!state.steps.mission?.done
+  const done = !!state.steps.cafe?.mission?.done
   return (
     <div className="page">
       <Top title="Your mission">
@@ -39,7 +39,7 @@ export function Mission() {
         This week, also try one ten-minute chat with a person: a tutor, a language café or a patient colleague. No app
         replaces that.
       </p>
-      <button className="primary wide" onClick={() => setStep('mission', { done: !done, position: 0 })}>
+      <button className="primary wide" onClick={() => setStep('cafe', 'mission', { done: !done, position: 0 })}>
         {done ? 'Done! Tap to undo' : 'I did it'}
       </button>
     </div>

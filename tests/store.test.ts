@@ -1,0 +1,130 @@
+import { afterEach, expect, test, vi } from 'vite-plus/test'
+import { grade } from '../src/lib/review.ts'
+import { guestStore } from '../src/lib/store/guest.ts'
+import { serverStore } from '../src/lib/store/server.ts'
+
+const now = new Date('2026-12-27T10:00:00Z')
+const card = grade(undefined, 'wrong', now)
+
+function memory(start: Record<string, string> = {}): Storage {
+  const m = new Map(Object.entries(start))
+  return {
+    get length() {
+      return m.size
+    },
+    clear: () => m.clear(),
+    getItem: (k) => m.get(k) ?? null,
+    key: (n) => [...m.keys()][n] ?? null,
+    removeItem: (k) => void m.delete(k),
+    setItem: (k, v) => void m.set(k, v),
+  }
+}
+const empty = { cards: {}, steps: {}, flags: [] }
+
+test("a guest's progress comes back, with real dates", async () => {
+  const storage = memory()
+  const store = guestStore(storage, () => now)
+  store.saveCard('kahvi', card)
+  store.saveStep('cafe', 'phrases', { done: false, position: 4 })
+  const again = await guestStore(storage).load()
+  expect(again).toEqual({
+    cards: { kahvi: card },
+    steps: { cafe: { phrases: { done: false, position: 4, updatedAt: now.toISOString() } } },
+    flags: [],
+  })
+  expect(again!.cards.kahvi!.due).toBeInstanceOf(Date)
+})
+test("two tabs keep each other's work", async () => {
+  const storage = memory()
+  const [a, b] = [guestStore(storage), guestStore(storage)]
+  await Promise.all([a.load(), b.load()])
+  a.saveCard('kahvi', card)
+  b.saveCard('tee', card)
+  a.saveStep('cafe', 'listen', { done: true, position: 0 })
+  b.saveStep('cafe', 'phrases', { done: false, position: 2 })
+  const all = (await guestStore(storage).load())!
+  expect(Object.keys(all.cards)).toEqual(['kahvi', 'tee'])
+  expect(Object.keys(all.steps.cafe!)).toEqual(['listen', 'phrases'])
+})
+test('damaged or unknown saved data starts fresh', async () => {
+  for (const saved of ['{oops', 'null', '[]', '{"version":99}', '{"version":1}', '{"version":1,"cards":3,"steps":{}}'])
+    expect(await guestStore(memory({ 'suomi-guest': saved })).load(), saved).toEqual(empty)
+})
+test('one damaged word or step does not lose the rest', async () => {
+  const saved = {
+    version: 1,
+    cards: { kahvi: card, tee: { due: 'never' }, pulla: null },
+    steps: { cafe: { listen: { done: true, position: 0, updatedAt: now.toISOString() }, ear: 7 }, home: null },
+  }
+  const state = (await guestStore(memory({ 'suomi-guest': JSON.stringify(saved) })).load())!
+  expect(Object.keys(state.cards)).toEqual(['kahvi'])
+  expect(state.steps).toEqual({ cafe: { listen: saved.steps.cafe.listen } })
+})
+test('blocked storage still works for this visit', async () => {
+  const blocked = memory()
+  blocked.setItem = () => {
+    throw new Error('blocked')
+  }
+  for (const storage of [blocked, undefined]) {
+    const store = guestStore(storage)
+    expect(store.keeps).toBe(false)
+    store.saveCard('kahvi', card)
+    expect((await store.load())!.cards).toEqual({ kahvi: card })
+  }
+  expect(guestStore(memory()).keeps).toBe(true)
+})
+test('clear removes everything', async () => {
+  const storage = memory()
+  const store = guestStore(storage)
+  store.saveCard('kahvi', card)
+  store.clear()
+  expect(await store.load()).toEqual(empty)
+  expect(storage.length).toBe(0)
+})
+
+afterEach(() => vi.unstubAllGlobals())
+const answers = (...list: (number | Error)[]) => {
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => {
+    const next = list.shift() ?? 204
+    if (next instanceof Error) throw next
+    return new Response(null, { status: next })
+  })
+  vi.stubGlobal('fetch', fetch)
+  return fetch
+}
+
+test('the server store resends after a failure and pending falls to 0', async () => {
+  const fetch = answers(new Error('offline'))
+  const store = serverStore(5)
+  const status = vi.fn()
+  store.onStatus(status)
+  store.saveStep('cafe', 'phrases', { done: false, position: 1 })
+  expect(store.pending()).toBe(1)
+  await vi.waitFor(() => expect(store.pending()).toBe(0))
+  expect(status.mock.calls.flat()).toEqual(['retrying', 'ok'])
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(Array(2).fill('/api/chapters/cafe/steps/phrases'))
+})
+test('only the newest write of a step is resent, per chapter', async () => {
+  const fetch = answers(new Error('offline'))
+  const store = serverStore(5)
+  for (const position of [1, 2, 3]) store.saveStep('cafe', 'phrases', { done: false, position })
+  store.saveStep('hello', 'phrases', { done: false, position: 9 })
+  await vi.waitFor(() => expect(store.pending()).toBe(0))
+  const sent = fetch.mock.calls.slice(1).map(([url, init]) => [url, JSON.parse(init.body as string).position])
+  expect(sent).toEqual([
+    ['/api/chapters/cafe/steps/phrases', 3],
+    ['/api/chapters/hello/steps/phrases', 9],
+  ])
+})
+test('a 401 reports locked and keeps the change waiting', async () => {
+  answers(401)
+  const store = serverStore(5)
+  const status = vi.fn()
+  store.onStatus(status)
+  store.removeFlag('f1')
+  expect(await store.flush()).toBe(false)
+  expect(status.mock.calls.flat()).toContain('locked')
+  expect(store.pending()).toBe(1)
+  expect(await store.flush()).toBe(true)
+  expect(store.pending()).toBe(0)
+})

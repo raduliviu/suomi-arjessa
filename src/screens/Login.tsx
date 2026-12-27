@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { Store } from '../lib/store.ts'
+import { login } from '../lib/store/server.ts'
 
-export function Login({ store, onDone }: { store: Store; onDone: () => void }) {
+export function Login({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
   return (
@@ -11,7 +11,7 @@ export function Login({ store, onDone }: { store: Store; onDone: () => void }) {
         className="typebox"
         onSubmit={async (e) => {
           e.preventDefault()
-          const problem = await store.login(code).catch(() => "Can't reach the server. Check your connection.")
+          const problem = await login(code).catch(() => "Can't reach the server. Check your connection.")
           if (problem) setError(problem)
           else onDone()
         }}
