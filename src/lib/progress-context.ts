@@ -13,6 +13,8 @@ export interface Progress {
   status: SaveStatus
   /** The session ended by itself, with changes still waiting. */
   signedOut: boolean
+  /** A guest's progress that couldn't be moved into the account, so far or at all. */
+  left?: 'retry' | 'refused'
   gradeWord: (wordId: string, result: Result) => void
   /** Saves how far someone got in a step. Never moves it back. */
   advance: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void

@@ -81,8 +81,8 @@ test('the guest card appears only with progress', async ({ guest: page }) => {
   await visitedBefore(page, done(['listen']))
   await page.reload()
   await expect(page.getByText('Keep your progress')).toBeVisible()
-  await expect(page.getByText("It's only in this browser, and may be cleared.")).toBeVisible()
-  await expect(page.getByText(/email/i)).toHaveCount(0)
+  await expect(page.getByText("It's only in this browser for now, and may be cleared.")).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Save with email' })).toBeVisible()
 })
 
 test('someone signed in sees no guest card', async ({ learner: page }) => {

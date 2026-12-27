@@ -112,22 +112,6 @@ test('a session that ends mid-lesson loses nothing', async ({ learner: page, sit
   expect(state.steps.cafe.phrases.position).toBe(4)
 })
 
-test('guest progress is untouched by signing in and out', async ({ guest: page, site }) => {
-  await page.goto('/chapters/cafe/mission')
-  await tap(page, 'I did it')
-  const mission = page.getByRole('link', { name: /^Order a real coffee/ })
-  await page.goto('/chapters/cafe')
-  await expect(mission).toContainText('Done')
-  await page.goto('/sign-in?returnTo=/chapters/cafe')
-  await site.signIn(page)
-  await expect(mission).not.toContainText('Done')
-  await page.goto('/settings')
-  await tap(page, 'Sign out')
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
-  await page.goto('/chapters/cafe')
-  await expect(mission).toContainText('Done')
-})
-
 test('focus moves to the new page, unless it puts the cursor somewhere itself', async ({ guest: page }) => {
   await page.goto('/today')
   await page.getByRole('link', { name: 'Words' }).press('Enter')

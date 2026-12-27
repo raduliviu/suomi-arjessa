@@ -2,23 +2,11 @@ import { afterEach, expect, test, vi } from 'vite-plus/test'
 import { grade } from '../src/lib/review.ts'
 import { guestStore } from '../src/lib/store/guest.ts'
 import { serverStore } from '../src/lib/store/server.ts'
+import { memoryStorage as memory } from './memory-storage.ts'
 
 const now = new Date('2026-12-27T10:00:00Z')
 const card = grade(undefined, 'wrong', now)
 
-function memory(start: Record<string, string> = {}): Storage {
-  const m = new Map(Object.entries(start))
-  return {
-    get length() {
-      return m.size
-    },
-    clear: () => m.clear(),
-    getItem: (k) => m.get(k) ?? null,
-    key: (n) => [...m.keys()][n] ?? null,
-    removeItem: (k) => void m.delete(k),
-    setItem: (k, v) => void m.set(k, v),
-  }
-}
 const empty = { cards: {}, steps: {} }
 
 test("a guest's progress comes back, with real dates", async () => {

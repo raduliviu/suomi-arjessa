@@ -40,7 +40,7 @@ function Guest() {
       <div className={css.buttons}>
         {!preview && (
           <Link to="/sign-in" search={{ returnTo: '/settings' }} className="button">
-            Sign in
+            {hasProgress(state) ? 'Save with email' : 'Sign in'}
           </Link>
         )}
         {hasProgress(state) && <button onClick={() => setAsking(true)}>Clear progress on this device</button>}

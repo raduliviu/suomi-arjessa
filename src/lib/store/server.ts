@@ -1,6 +1,7 @@
 import { hc } from 'hono/client'
 import type { Api } from '../../../server/app.ts'
 import type { CardJson } from '../../../server/schemas.ts'
+import type { GuestProgress, Sent } from '../combine.ts'
 import { reviveCard, type Card } from '../review.ts'
 import type { SaveStatus, Store } from './types.ts'
 
@@ -13,7 +14,9 @@ const toJson = (card: Card): CardJson => ({
 })
 
 /** Progress kept on the server, for whoever is signed in. */
-export function serverStore(retryMs = 4000): Store & { drop: () => void } {
+export function serverStore(
+  retryMs = 4000,
+): Store & { drop: () => void; bring: (progress: GuestProgress) => Promise<Sent> } {
   // Only the newest write per item matters, so a retry never overwrites something newer.
   const waiting = new Map<string, () => Promise<Response>>()
   /** Whose changes these are. */
@@ -90,6 +93,17 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
           from(),
         ),
       ),
+    /** Adds a guest's progress to the account. */
+    async bring({ cards, steps }) {
+      try {
+        const json = { cards: Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, toJson(c)])), steps }
+        const status: number = (await api.progress.$post({ json }, from())).status
+        if (status < 300) return 'ok'
+        return status === 400 || status === 413 ? 'refused' : 'retry'
+      } catch {
+        return 'retry'
+      }
+    },
     pending: () => waiting.size,
     flush,
     /** Forgets every change that is still waiting. */

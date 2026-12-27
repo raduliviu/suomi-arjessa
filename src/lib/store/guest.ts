@@ -1,4 +1,5 @@
 import { STEP_IDS } from '../../../content/steps.ts'
+import type { GuestProgress } from '../combine.ts'
 import { reviveCard, type Card } from '../review.ts'
 import type { AppState, StepState, Store } from './types.ts'
 
@@ -56,7 +57,12 @@ function parse(text: string | null): Saved {
 export function guestStore(
   storage: Storage | undefined,
   now: () => Date = () => new Date(),
-): Store & { current: () => AppState; clear: () => void } {
+): Store & {
+  current: () => AppState
+  clear: () => void
+  copy: () => { text: string; progress: GuestProgress } | undefined
+  clearIf: (text: string) => boolean
+} {
   let keeps = false
   // Used only when the browser refuses to keep anything, so this visit still works.
   let memory: Saved = { cards: {}, steps: {} }
@@ -82,6 +88,16 @@ export function guestStore(
     }
   }
 
+  /** What is saved, as text, to notice any change to it. */
+  const text = () => (keeps ? (storage!.getItem(KEY) ?? '') : JSON.stringify(memory))
+  const clear = () => {
+    memory = { cards: {}, steps: {} }
+    try {
+      storage?.removeItem(KEY)
+    } catch {
+      /* nothing was kept */
+    }
+  }
   const current = (): AppState => structuredClone(read())
 
   return {
@@ -103,13 +119,18 @@ export function guestStore(
     pending: () => 0,
     flush: async () => true,
     onStatus: () => {},
-    clear() {
-      memory = { cards: {}, steps: {} }
-      try {
-        storage?.removeItem(KEY)
-      } catch {
-        /* nothing was kept */
-      }
+    clear,
+    /** Everything there is to bring to an account. Undefined when there is nothing. */
+    copy() {
+      const progress = read()
+      const some = [progress.cards, ...Object.values(progress.steps)].some((v) => Object.keys(v).length > 0)
+      return some ? { text: text(), progress: structuredClone(progress) } : undefined
+    },
+    /** Clears a copy that was brought along. Does nothing if something was added since. */
+    clearIf(copied) {
+      if (text() !== copied) return false
+      clear()
+      return true
     },
   }
 }

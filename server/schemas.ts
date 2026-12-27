@@ -5,8 +5,9 @@ const count = z.number().int().min(0)
 /** A review card, as ts-fsrs makes it, with dates as text. */
 export const cardSchema = z.object({
   due: z.iso.datetime(),
-  stability: z.number(),
-  difficulty: z.number(),
+  // Other values can't come from a review, and get a word stuck.
+  stability: z.number().positive(),
+  difficulty: z.number().min(1).max(10),
   elapsed_days: z.number(),
   scheduled_days: z.number(),
   learning_steps: count,
@@ -17,6 +18,11 @@ export const cardSchema = z.object({
 })
 export type CardJson = z.infer<typeof cardSchema>
 
+/** A guest's progress. Each word and step is checked by itself, so one bad one doesn't stop the rest. */
+export const guestSchema = z.object({
+  cards: z.record(z.string(), z.unknown()),
+  steps: z.record(z.string(), z.unknown()),
+})
 export const stepSchema = z.object({ done: z.boolean(), position: count.max(1000) })
 
 export const reportSchema = z.object({
@@ -36,3 +42,6 @@ export const codeSchema = z.object({
   type: z.literal('sign-in'),
 })
 export const enterSchema = z.object({ email: z.string().trim().toLowerCase(), otp: z.string() })
+
+/** A step as a browser saved it, with the time. */
+export const savedStepSchema = stepSchema.extend({ updatedAt: z.iso.datetime() })

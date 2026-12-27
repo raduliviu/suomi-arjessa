@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { builtChapters } from '../../content/chapters.ts'
 import { Card } from '../components/Card.tsx'
 import { ArrowIcon, SettingsIcon } from '../components/icons.tsx'
+import { preview } from '../lib/preview.ts'
 import { dueWords, hasProgress, nextStep, placeIn } from '../lib/progress.ts'
 import { useProgress } from '../lib/progress-context.ts'
 import css from './Today.module.css'
@@ -35,9 +36,14 @@ export function Today() {
           <h2>Keep your progress</h2>
           <p className="quiet">
             {keeps
-              ? "It's only in this browser, and may be cleared."
+              ? `It's only in this browser for now, and may be cleared.${preview ? '' : ' Add your email to save it.'}`
               : "This browser can't keep your progress. It will be gone when you close the page."}
           </p>
+          {!preview && (
+            <Link to="/sign-in" className="button">
+              Save with email
+            </Link>
+          )}
         </Card>
       )}
     </div>

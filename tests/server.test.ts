@@ -192,3 +192,54 @@ test('any page address returns the app, but a missing file does not', async () =
   expect((await app.request('/api/nope', { headers: { cookie: await cookie() } })).status).toBe(404)
   rmSync(dist, { recursive: true })
 })
+
+const bring = async (body: object, email = 'ann@example.com') =>
+  (await app.request('/api/progress', json('POST', body, await cookie(email)))).status
+const at = '2026-12-20T10:00:00.000Z'
+
+test('guest progress joins an account that already has some, by the same rules', async () => {
+  const c = await cookie('ann@example.com')
+  await app.request('/api/cards/kahvi', json('PUT', { ...card(), reps: 5 }, c))
+  await app.request('/api/chapters/cafe/steps/listen', json('PUT', { done: true, position: 0 }, c))
+  await app.request('/api/chapters/cafe/steps/phrases', json('PUT', { done: false, position: 9 }, c))
+  const guest = {
+    cards: { kahvi: { ...card(), last_review: at, reps: 9 }, tee: card() },
+    steps: {
+      cafe: {
+        listen: { done: false, position: 1, updatedAt: at },
+        phrases: { done: false, position: 4, updatedAt: at },
+        mission: { done: true, position: 0, updatedAt: at },
+      },
+    },
+  }
+  const joined = {
+    cards: { kahvi: { ...card(), reps: 5 }, tee: card() },
+    steps: { cafe: { listen: { done: true }, phrases: { position: 9 }, mission: { done: true } } },
+  }
+  for (let k = 0; k < 2; k++) {
+    expect(await bring(guest)).toBe(204)
+    expect(await state('ann@example.com')).toMatchObject(joined)
+  }
+  expect(await state('ben@example.com')).toMatchObject({ cards: {}, steps: {} })
+})
+test('unknown or damaged parts of guest progress are left out, and the rest is kept', async () => {
+  const good = { done: true, position: 0, updatedAt: at }
+  const sent = {
+    cards: { kahvi: card(), tee: { ...card(), stability: 0 }, pulla: null, nope: card(), constructor: card() },
+    steps: { cafe: { listen: good, ear: { done: 'yes' }, dance: good }, hello: { listen: good }, home: 7 },
+  }
+  expect(await bring(sent)).toBe(204)
+  const { cards, steps } = await state('ann@example.com')
+  expect([cards, steps]).toEqual([{ kahvi: card() }, { cafe: { listen: good } }])
+})
+test('guest progress needs a signed-in person and the right shape', async () => {
+  expect((await app.request('/api/progress', json('POST', { cards: {}, steps: {} }))).status).toBe(401)
+  expect(await bring({ cards: 3, steps: {} })).toBe(400)
+})
+test('a lot of guest progress fits, but not without end', async () => {
+  const many = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, k) => [`word-${k}`, card()]))
+  expect(await bring({ cards: { ...many(600), kahvi: card() }, steps: {} })).toBe(204)
+  expect((await state('ann@example.com')).cards).toEqual({ kahvi: card() })
+  expect(await bring({ cards: many(3000), steps: {} })).toBe(413)
+  expect(await put('/api/cards/kahvi', { ...card(), more: 'x'.repeat(17_000) })).toBe(413)
+})

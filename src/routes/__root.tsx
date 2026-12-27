@@ -19,7 +19,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function Root() {
   const router = useRouter()
-  const { status } = useProgress()
+  const { status, left } = useProgress()
   const missing = useRouterState({ select: (s) => s.matches.some((m) => m.status === 'notFound' || m._notFound) })
   useEffect(() => {
     const leave = router.subscribe('onBeforeNavigate', (e) => {
@@ -48,6 +48,13 @@ function Root() {
       {status === 'refused' && (
         <p className="notice" role="status">
           Something couldn't be saved. Reload the page to see what was.
+        </p>
+      )}
+      {left && (
+        <p className="notice" role="status">
+          {left === 'retry'
+            ? "Your progress from this browser isn't in your account yet. I'll keep trying."
+            : "Your progress from this browser couldn't be added. It's still saved here."}
         </p>
       )}
       <Outlet />

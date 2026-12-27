@@ -6,13 +6,22 @@ import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { csrf } from 'hono/csrf'
 import { validator } from 'hono/validator'
-import type { ZodType } from 'zod'
+import type { z, ZodType } from 'zod'
 import { findChapter, findWord } from '../content/chapters.ts'
 import { STEP_IDS } from '../content/steps.ts'
 import type { Auth } from './auth.ts'
 import type { Db } from './db.ts'
 import { limits } from './limits.ts'
-import { cardSchema, codeSchema, enterSchema, reportSchema, stepSchema } from './schemas.ts'
+import type { Progress } from './merge.ts'
+import {
+  cardSchema,
+  codeSchema,
+  enterSchema,
+  guestSchema,
+  savedStepSchema,
+  reportSchema,
+  stepSchema,
+} from './schemas.ts'
 
 /** Answers 400 when the JSON sent doesn't fit the schema. */
 const body = <T>(schema: ZodType<T>) =>
@@ -44,6 +53,25 @@ const codeRules = [
 ]
 
 const reportRules = [{ max: 10, within: 60 * 60 }]
+
+/** Keeps the words and steps that exist and make sense. */
+function known({ cards, steps }: z.infer<typeof guestSchema>): Progress {
+  const result: Progress = { cards: {}, steps: {} }
+  for (const [wordId, value] of Object.entries(cards)) {
+    const card = cardSchema.safeParse(value)
+    if (card.success && findWord(wordId)) result.cards[wordId] = card.data
+  }
+  for (const [chapterId, value] of Object.entries(steps)) {
+    if (!findChapter(chapterId) || typeof value !== 'object' || value === null) continue
+    const chapter: Progress['steps'][string] = {}
+    for (const stepId of STEP_IDS) {
+      const step = savedStepSchema.safeParse((value as Record<string, unknown>)[stepId])
+      if (step.success) chapter[stepId] = step.data
+    }
+    result.steps[chapterId] = chapter
+  }
+  return result
+}
 
 /** Who is asking. Always taken from the session. */
 interface Person {
@@ -79,7 +107,9 @@ export function createApp({
   }
 
   const app = new Hono<{ Variables: { user: Person } }>()
-  app.use('/api/*', csrf(), bodyLimit({ maxSize: 16 * 1024 }))
+  const [small, large] = [bodyLimit({ maxSize: 16 * 1024 }), bodyLimit({ maxSize: 256 * 1024 })]
+  // Only a guest's whole progress is ever large.
+  app.use('/api/*', csrf(), (c, next) => (c.req.path === '/api/progress' ? large : small)(c, next))
 
   // The routes are chained so that the app knows every address and what it takes.
   const routes = app
@@ -122,6 +152,10 @@ export function createApp({
       const user = c.get('user')
       if (user.isOwner) db.adoptOld(user.id)
       return c.json({ user, ...db.state(user.id) })
+    })
+    .post('/api/progress', body(guestSchema), (c) => {
+      db.combine(c.get('user').id, known(c.req.valid('json')))
+      return c.body(null, 204)
     })
     .put('/api/cards/:wordId', body(cardSchema), (c) => {
       const wordId = c.req.param('wordId')
