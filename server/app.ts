@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { getCookie, setCookie } from 'hono/cookie'
-import type { Db } from './db.ts'
+import { SHARED, type Db, type Flag } from './db.ts'
 
 const STEPS = ['listen', 'phrases', 'pattern', 'ear', 'roleplay', 'quick', 'mission']
 const ID = /^[\w-]{1,64}$/
@@ -36,12 +36,15 @@ export function createApp({ db, passcode, secure = false }: { db: Db; passcode: 
     await next()
   })
 
-  app.get('/api/state', (c) => c.json(db.state()))
+  app.get('/api/state', (c) => {
+    const { cards, steps, flags } = db.state(SHARED)
+    return c.json({ cards, steps: steps.cafe ?? {}, flags })
+  })
   app.put('/api/cards/:id', async (c) => {
     const id = c.req.param('id'),
       card = await body(c)
     if (!ID.test(id) || !isObject(card)) return c.json({ error: 'Bad card' }, 400)
-    db.save('card', id, card)
+    db.saveCard(SHARED, id, card)
     return c.body(null, 204)
   })
   app.put('/api/steps/:id', async (c) => {
@@ -49,7 +52,7 @@ export function createApp({ db, passcode, secure = false }: { db: Db; passcode: 
       step = await body(c)
     if (!STEPS.includes(id) || !isObject(step) || typeof step.done !== 'boolean' || !Number.isInteger(step.position))
       return c.json({ error: 'Bad step' }, 400)
-    db.save('step', id, { done: step.done, position: step.position })
+    db.saveStep(SHARED, 'cafe', id, { done: step.done, position: step.position as number }, new Date())
     return c.body(null, 204)
   })
   app.post('/api/flags', async (c) => {
@@ -60,11 +63,11 @@ export function createApp({ db, passcode, secure = false }: { db: Db; passcode: 
       !ID.test(f.id as string)
     )
       return c.json({ error: 'Bad flag' }, 400)
-    db.save('flag', f.id as string, { id: f.id, text: f.text, note: f.note, createdAt: f.createdAt })
+    db.addFlag(SHARED, { id: f.id, text: f.text, note: f.note, createdAt: f.createdAt } as Flag)
     return c.body(null, 204)
   })
   app.delete('/api/flags/:id', (c) => {
-    db.remove('flag', c.req.param('id'))
+    db.removeFlag(SHARED, c.req.param('id'))
     return c.body(null, 204)
   })
   return app

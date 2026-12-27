@@ -1,6 +1,10 @@
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { migrate } from './migrate.ts'
+
+/** The passcode holder, until people have accounts. */
+export const SHARED = 'shared'
 
 export interface Flag {
   id: string
@@ -8,28 +12,66 @@ export interface Flag {
   note: string
   createdAt: string
 }
+export interface StepRow {
+  done: boolean
+  position: number
+  updatedAt: string
+}
 
 export function openDb(path: string) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const db = new DatabaseSync(path)
-  db.exec('CREATE TABLE IF NOT EXISTS items (kind TEXT, id TEXT, json TEXT NOT NULL, PRIMARY KEY (kind, id))')
-  const put = db.prepare('INSERT INTO items VALUES (?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET json = excluded.json')
-  const all = db.prepare('SELECT id, json FROM items WHERE kind = ? ORDER BY rowid')
-  const del = db.prepare('DELETE FROM items WHERE kind = ? AND id = ?')
-  const read = (kind: string) =>
-    (all.all(kind) as { id: string; json: string }[]).map((r) => [r.id, JSON.parse(r.json)] as const)
+  migrate(db, path)
+
+  const cards = db.prepare('SELECT word_id, json FROM cards WHERE user_id = ? ORDER BY rowid')
+  const steps = db.prepare('SELECT * FROM steps WHERE user_id = ? ORDER BY rowid')
+  const flags = db.prepare(
+    'SELECT id, text, note, created_at AS createdAt FROM flags WHERE user_id = ? ORDER BY created_at, rowid',
+  )
+  const putCard = db.prepare(
+    'INSERT INTO cards VALUES (?, ?, ?) ON CONFLICT (user_id, word_id) DO UPDATE SET json = excluded.json',
+  )
+  const putStep = db.prepare(
+    `INSERT INTO steps VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, chapter_id, step_id)
+     DO UPDATE SET done = excluded.done, position = excluded.position, updated_at = excluded.updated_at`,
+  )
+  const putFlag = db.prepare(
+    `INSERT INTO flags (user_id, id, text, note, created_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (user_id, id) DO UPDATE SET text = excluded.text, note = excluded.note`,
+  )
+  const dropFlag = db.prepare('DELETE FROM flags WHERE user_id = ? AND id = ?')
+
   return {
-    save: (kind: 'card' | 'step' | 'flag', id: string, value: unknown) => {
-      put.run(kind, id, JSON.stringify(value))
+    state(userId: string) {
+      const byChapter: Record<string, Record<string, StepRow>> = {}
+      for (const r of steps.all(userId) as Record<string, string | number>[]) {
+        const chapter = (byChapter[r.chapter_id!] ??= {})
+        chapter[r.step_id!] = {
+          done: r.done === 1,
+          position: Number(r.position),
+          updatedAt: String(r.updated_at),
+        }
+      }
+      const words = cards.all(userId) as { word_id: string; json: string }[]
+      return {
+        cards: Object.fromEntries(words.map((r) => [r.word_id, JSON.parse(r.json) as unknown])),
+        steps: byChapter,
+        flags: flags.all(userId).map((f) => ({ ...f }) as unknown as Flag),
+      }
     },
-    remove: (kind: 'flag', id: string) => {
-      del.run(kind, id)
+    saveCard(userId: string, wordId: string, card: unknown) {
+      putCard.run(userId, wordId, JSON.stringify(card))
     },
-    state: () => ({
-      cards: Object.fromEntries(read('card')),
-      steps: Object.fromEntries(read('step')),
-      flags: read('flag').map(([, f]) => f as Flag),
-    }),
+    saveStep(userId: string, chapterId: string, stepId: string, step: { done: boolean; position: number }, now: Date) {
+      putStep.run(userId, chapterId, stepId, step.done ? 1 : 0, step.position, now.toISOString())
+    },
+    addFlag(userId: string, flag: Flag) {
+      putFlag.run(userId, flag.id, flag.text, flag.note, flag.createdAt)
+    },
+    removeFlag(userId: string, id: string) {
+      dropFlag.run(userId, id)
+    },
+    close: () => db.close(),
   }
 }
 export type Db = ReturnType<typeof openDb>

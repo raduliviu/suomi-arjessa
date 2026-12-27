@@ -29,7 +29,7 @@ test('progress comes back as saved', async () => {
   const flag = { id: 'f1', text: 'kaksi teetä', note: '', createdAt: '2026-12-26' }
   expect((await app.request('/api/flags', json('POST', flag, c))).status).toBe(204)
   const read = async () => (await app.request('/api/state', { headers: { cookie: c } })).json()
-  expect(await read()).toEqual({
+  expect(await read()).toMatchObject({
     cards: { kahvi: { due: '2026-12-27' } },
     steps: { phrases: { done: false, position: 4 } },
     flags: [flag],

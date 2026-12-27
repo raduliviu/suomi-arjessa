@@ -1,0 +1,89 @@
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, expect, test } from 'vite-plus/test'
+import { openDb, SHARED } from '../server/db.ts'
+import { migrate } from '../server/migrate.ts'
+
+let folder: string, path: string
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), 'suomi-db-'))
+  path = join(folder, 'progress.db')
+})
+afterEach(() => rmSync(folder, { recursive: true, force: true }))
+
+const flag = { id: 'f1', text: 'kaksi teetä', note: 'hm', createdAt: '2026-12-26T10:00:00.000Z' }
+function oldDatabase() {
+  const db = new DatabaseSync(path)
+  db.exec('CREATE TABLE items (kind TEXT, id TEXT, json TEXT NOT NULL, PRIMARY KEY (kind, id))')
+  const put = db.prepare('INSERT INTO items VALUES (?, ?, ?)')
+  put.run('card', 'kahvi', JSON.stringify({ due: '2026-12-27', reps: 2 }))
+  put.run('step', 'listen', JSON.stringify({ done: true, position: 0 }))
+  put.run('step', 'phrases', JSON.stringify({ done: false, position: 8 }))
+  put.run('flag', 'f1', JSON.stringify(flag))
+  db.close()
+}
+const copies = () => readdirSync(folder).filter((f) => f.includes('before'))
+
+test('old progress moves into the café chapter', () => {
+  oldDatabase()
+  const db = openDb(path)
+  const state = db.state(SHARED)
+  expect(state.cards).toEqual({ kahvi: { due: '2026-12-27', reps: 2 } })
+  expect(state.steps.cafe!.phrases).toMatchObject({ done: false, position: 8 })
+  expect(state.steps.cafe!.listen).toMatchObject({ done: true, position: 0 })
+  expect(new Date(state.steps.cafe!.phrases!.updatedAt).getTime()).toBeGreaterThan(Date.now() - 60_000)
+  expect(state.flags).toEqual([flag])
+  db.close()
+})
+test('the old file is copied first', () => {
+  oldDatabase()
+  openDb(path).close()
+  const copy = new DatabaseSync(join(folder, 'progress.db.before-001'), { readOnly: true })
+  expect(copy.prepare('SELECT count(*) AS n FROM items').get()).toEqual({ n: 4 })
+  copy.close()
+})
+test('opening twice changes nothing', () => {
+  oldDatabase()
+  openDb(path).close()
+  const before = copies()
+  const again = new DatabaseSync(path)
+  expect(migrate(again, path)).toEqual([])
+  again.close()
+  expect(copies()).toEqual(before)
+})
+test('a new database needs no copy', () => {
+  openDb(path).close()
+  expect(existsSync(path)).toBe(true)
+  expect(copies()).toEqual([])
+})
+test('people are kept apart', () => {
+  const db = openDb(':memory:')
+  const now = new Date('2026-12-27T10:00:00Z')
+  db.saveCard('a', 'kahvi', { reps: 1 })
+  db.saveStep('a', 'cafe', 'listen', { done: true, position: 0 }, now)
+  db.addFlag('a', flag)
+  expect(db.state('b')).toEqual({ cards: {}, steps: {}, flags: [] })
+  db.removeFlag('b', 'f1')
+  expect(db.state('a')).toEqual({
+    cards: { kahvi: { reps: 1 } },
+    steps: { cafe: { listen: { done: true, position: 0, updatedAt: now.toISOString() } } },
+    flags: [flag],
+  })
+})
+test('a failed change leaves the database as it was', () => {
+  const db = new DatabaseSync(path)
+  // An old table with unreadable contents, so copying it fails partway.
+  db.exec(
+    "CREATE TABLE items (kind TEXT, id TEXT, json TEXT NOT NULL); INSERT INTO items VALUES ('card', 'kahvi', '{}'), ('step', 'phrases', '{oops')",
+  )
+  expect(() => migrate(db, path)).toThrow()
+  const tables = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+    .all()
+    .map((t) => t.name)
+  expect(tables.filter((t) => t !== 'migrations')).toEqual(['items'])
+  expect(db.prepare('SELECT count(*) AS n FROM items').get()).toEqual({ n: 2 })
+  db.close()
+})
