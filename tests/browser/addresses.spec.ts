@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { answer, expect, noVoices, PASSCODE, preview, tap, test } from './fixtures.ts'
+import { answer, expect, noVoices, preview, tap, test } from './fixtures.ts'
 
 const pages: [address: string, heading: string, title: string][] = [
   ['/today', 'Today', 'Today · Suomi arjessa'],
@@ -15,13 +15,9 @@ const pages: [address: string, heading: string, title: string][] = [
   ['/chapters/cafe/quick', 'Quick round', 'Quick round · At the café · Suomi arjessa'],
   ['/chapters/cafe/mission', 'Your mission', 'Order a real coffee · At the café · Suomi arjessa'],
   ['/words/review', 'Review', 'Review · Suomi arjessa'],
-  ['/sign-in', 'Hei!', 'Sign in · Suomi arjessa'],
+  ['/sign-in', 'Sign in', 'Sign in · Suomi arjessa'],
 ]
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true })
-const signIn = async (page: Page) => {
-  await page.getByLabel('Your passcode').fill(PASSCODE)
-  await tap(page, 'Open')
-}
 
 test('every page opens from its address and survives a reload', async ({ guest: page }) => {
   for (const [address, name, title] of pages) {
@@ -70,10 +66,10 @@ test('unknown chapters, steps and pages say not found, with a link to Today', as
   }
 })
 
-test('signing in returns to the page you came from', async ({ guest: page }) => {
+test('signing in returns to the page you came from', async ({ guest: page, site }) => {
   await page.goto('/settings')
   await page.getByRole('link', { name: 'Sign in' }).click()
-  await signIn(page)
+  await site.signIn(page)
   await expect(heading(page, 'Settings')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
   // Signed in, the sign-in page and the welcome page lead on to Today.
@@ -86,29 +82,29 @@ test('signing in returns to the page you came from', async ({ guest: page }) => 
 test('a foreign return address leads to Today', async ({ guest: page, site }) => {
   for (const evil of ['https://evil.example', '//evil.example', '/\\evil.example']) {
     await page.goto(`/sign-in?returnTo=${encodeURIComponent(evil)}`)
-    await signIn(page)
+    await site.signIn(page)
     await expect(heading(page, 'Today')).toBeVisible()
     expect(page.url()).toBe(`${site.url}/today`)
     await page.context().clearCookies()
   }
 })
 
-test('/reports is not found for a guest, and works with the passcode', async ({ guest: page }) => {
+test('/reports is not found for a guest, and works for the owner', async ({ guest: page, site }) => {
   await page.goto('/reports')
   await expect(heading(page, 'Not found')).toBeVisible()
   await expect(page).toHaveTitle('Not found · Suomi arjessa')
   await page.goto('/sign-in?returnTo=/reports')
-  await signIn(page)
+  await site.signIn(page)
   await expect(page.getByText('Nothing here yet.')).toBeVisible()
 })
 
-test('a session that ends mid-lesson loses nothing', async ({ learner: page }) => {
+test('a session that ends mid-lesson loses nothing', async ({ learner: page, site }) => {
   await page.goto('/chapters/cafe/phrases')
   for (let k = 0; k < 4; k++) await tap(page, 'Next')
   await page.context().clearCookies()
   await answer(page, 'kahvi')
-  await expect(heading(page, 'Hei!')).toBeVisible()
-  await signIn(page)
+  await expect(heading(page, 'Sign in')).toBeVisible()
+  await site.signIn(page)
   await expect(heading(page, 'Ordering one thing')).toBeVisible()
   expect(new URL(page.url()).pathname).toBe('/chapters/cafe/phrases')
   const state = await (await page.request.get('/api/state')).json()
@@ -116,14 +112,14 @@ test('a session that ends mid-lesson loses nothing', async ({ learner: page }) =
   expect(state.steps.cafe.phrases.position).toBe(4)
 })
 
-test('guest progress is untouched by signing in and out', async ({ guest: page }) => {
+test('guest progress is untouched by signing in and out', async ({ guest: page, site }) => {
   await page.goto('/chapters/cafe/mission')
   await tap(page, 'I did it')
   const mission = page.getByRole('link', { name: /^Order a real coffee/ })
   await page.goto('/chapters/cafe')
   await expect(mission).toContainText('Done')
   await page.goto('/sign-in?returnTo=/chapters/cafe')
-  await signIn(page)
+  await site.signIn(page)
   await expect(mission).not.toContainText('Done')
   await page.goto('/settings')
   await tap(page, 'Sign out')

@@ -85,7 +85,7 @@ test('a guest can clear progress, after a question', async ({ guest: page }) => 
   await expect(page.getByText('Words you practise will show up here.')).toBeVisible()
 })
 
-test('signing out waits for unsaved changes', async ({ learner: page }) => {
+test('signing out waits for unsaved changes', async ({ learner: page, site }) => {
   await page.route('**/api/chapters/**', (r) => r.abort())
   await page.goto('/chapters/cafe/mission')
   await tap(page, 'I did it')
@@ -99,8 +99,7 @@ test('signing out waits for unsaved changes', async ({ learner: page }) => {
   await expect(link(page, 'Sign in')).toBeVisible()
   // It was sent before signing out.
   await page.goto('/sign-in?returnTo=/path')
-  await page.getByLabel('Your passcode').fill('testcode-1')
-  await tap(page, 'Open')
+  await site.signIn(page)
   await expect(link(page, /At the café/)).toContainText('1 of 7')
 })
 
@@ -124,13 +123,13 @@ test('signing out without a connection says so', async ({ learner: page }) => {
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeEnabled()
 })
 
-test('"This looks wrong" shows for the passcode holder and not for guests', async ({ guest: page, site }) => {
+test('"This looks wrong" shows for the owner and not for guests', async ({ guest: page, site }) => {
   const wrong = page.getByRole('button', { name: 'This looks wrong' })
   await page.goto('/chapters/cafe/phrases')
   await expect(heading(page, 'Ordering one thing')).toBeVisible()
   await expect(wrong).toHaveCount(0)
-  await page.request.post(`${site.url}/api/login`, { data: { passcode: 'testcode-1' } })
-  await page.reload()
+  await page.goto('/sign-in?returnTo=/chapters/cafe/phrases')
+  await site.signIn(page)
   await expect(wrong).toBeVisible()
 })
 

@@ -33,5 +33,3 @@ export const codeSchema = z.object({
   type: z.literal('sign-in'),
 })
 export const enterSchema = z.object({ email: z.string().trim().toLowerCase(), otp: z.string() })
-
-export const loginSchema = z.object({ passcode: z.string() })

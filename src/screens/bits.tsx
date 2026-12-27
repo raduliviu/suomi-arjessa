@@ -128,12 +128,12 @@ export const Ending = ({ base, ending }: { base: string; ending: string }) => (
 )
 
 export function FlagButton({ text }: { text: string }) {
-  const { flag, kind } = useProgress()
+  const { flag, state } = useProgress()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const [sent, setSent] = useState(false)
-  // A guest has nowhere to send it yet.
-  if (kind === 'guest') return null
+  // Only the owner has a list to add to so far.
+  if (!state.user?.isOwner) return null
   if (sent)
     return (
       <p className="quiet" role="status">

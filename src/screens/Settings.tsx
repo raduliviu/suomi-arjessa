@@ -8,7 +8,8 @@ import { VoiceMenu } from './bits.tsx'
 import css from './Settings.module.css'
 
 export function Settings() {
-  const { kind } = useProgress()
+  const { kind, state } = useProgress()
+  const isOwner = state.user?.isOwner
   return (
     <div className={`page ${css.settings}`}>
       <h1>Settings</h1>
@@ -17,8 +18,8 @@ export function Settings() {
       <section>
         <h2>About the Finnish</h2>
         <p>The Finnish here has not yet been checked by a Finnish speaker.</p>
-        {kind === 'account' && <p>Use "This looks wrong" in a lesson whenever you're unsure.</p>}
-        {kind === 'account' && <ReportsLink />}
+        {isOwner && <p>Use "This looks wrong" in a lesson whenever you're unsure.</p>}
+        {isOwner && <ReportsLink />}
       </section>
     </div>
   )

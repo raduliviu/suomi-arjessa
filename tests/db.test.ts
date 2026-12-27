@@ -29,12 +29,14 @@ const copies = () => readdirSync(folder).filter((f) => f.includes('before'))
 test('old progress moves into the café chapter', () => {
   oldDatabase()
   const db = openDb(path)
-  const state = db.state(SHARED)
+  expect(db.flags(SHARED)).toEqual([{ ...flag, page: '' }])
+  db.raw.exec("INSERT INTO user VALUES ('me', '', 'me@example.com', 1, NULL, '', '')")
+  db.adoptOld('me')
+  const state = db.state('me')
   expect(state.cards).toEqual({ kahvi: { due: '2026-12-27', reps: 2 } })
   expect(state.steps.cafe!.phrases).toMatchObject({ done: false, position: 8 })
   expect(state.steps.cafe!.listen).toMatchObject({ done: true, position: 0 })
   expect(new Date(state.steps.cafe!.phrases!.updatedAt).getTime()).toBeGreaterThan(Date.now() - 60_000)
-  expect(state.flags).toEqual([{ ...flag, page: '' }])
   db.close()
 })
 test('the old file is copied first', () => {
@@ -83,13 +85,13 @@ test('people are kept apart', () => {
   db.saveCard('a', 'kahvi', { reps: 1 })
   db.saveStep('a', 'cafe', 'listen', { done: true, position: 0 }, now)
   db.addFlag('a', { ...flag, page: '/words' })
-  expect(db.state('b')).toEqual({ cards: {}, steps: {}, flags: [] })
+  expect(db.state('b')).toEqual({ cards: {}, steps: {} })
   db.removeFlag('b', 'f1')
   expect(db.state('a')).toEqual({
     cards: { kahvi: { reps: 1 } },
     steps: { cafe: { listen: { done: true, position: 0, updatedAt: now.toISOString() } } },
-    flags: [{ ...flag, page: '/words' }],
   })
+  expect(db.flags('a')).toEqual([{ ...flag, page: '/words' }])
 })
 test('a failed change leaves the database as it was', () => {
   const db = new DatabaseSync(path)

@@ -5,7 +5,7 @@ import { merge, type Progress } from './merge.ts'
 import { migrate } from './migrate.ts'
 import type { CardJson } from './schemas.ts'
 
-/** The passcode holder, until people have accounts. */
+/** Whose name is on everything saved before there were accounts. */
 export const SHARED = 'shared'
 
 export interface Flag {
@@ -27,21 +27,18 @@ export function openDb(path: string) {
   const db = new DatabaseSync(path)
   migrate(db, path)
 
-  /** The queries for one pair of tables: `old_` ones hold what the passcode holder saved. */
-  const tables = (prefix: '' | 'old_') => ({
+  const reads = (prefix: '' | 'old_') => ({
     cards: db.prepare(`SELECT word_id, json FROM ${prefix}cards WHERE user_id = ? ORDER BY rowid`),
     steps: db.prepare(`SELECT * FROM ${prefix}steps WHERE user_id = ? ORDER BY rowid`),
-    putCard: db.prepare(
-      `INSERT INTO ${prefix}cards VALUES (?, ?, ?) ON CONFLICT (user_id, word_id) DO UPDATE SET json = excluded.json`,
-    ),
-    putStep: db.prepare(
-      `INSERT INTO ${prefix}steps VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, chapter_id, step_id)
-       DO UPDATE SET done = excluded.done, position = excluded.position, updated_at = excluded.updated_at`,
-    ),
   })
-  const [own, old] = [tables(''), tables('old_')]
-  const of = (userId: string) => (userId === SHARED ? old : own)
-
+  const [own, old] = [reads(''), reads('old_')]
+  const putCard = db.prepare(
+    'INSERT INTO cards VALUES (?, ?, ?) ON CONFLICT (user_id, word_id) DO UPDATE SET json = excluded.json',
+  )
+  const putStepRow = db.prepare(
+    `INSERT INTO steps VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, chapter_id, step_id)
+     DO UPDATE SET done = excluded.done, position = excluded.position, updated_at = excluded.updated_at`,
+  )
   const flags = db.prepare(
     'SELECT id, text, note, page, created_at AS createdAt FROM flags WHERE user_id = ? ORDER BY created_at, rowid',
   )
@@ -75,20 +72,20 @@ export function openDb(path: string) {
       throw e
     }
   }
-  const progress = (userId: string): Progress => {
+  const progress = (from: typeof own, userId: string): Progress => {
     const steps: Progress['steps'] = {}
-    for (const r of of(userId).steps.all(userId) as Record<string, string | number>[]) {
+    for (const r of from.steps.all(userId) as Record<string, string | number>[]) {
       const chapter = (steps[r.chapter_id!] ??= {})
       chapter[r.step_id!] = { done: r.done === 1, position: Number(r.position), updatedAt: String(r.updated_at) }
     }
-    const words = of(userId).cards.all(userId) as { word_id: string; json: string }[]
+    const words = from.cards.all(userId) as { word_id: string; json: string }[]
     return { cards: Object.fromEntries(words.map((r) => [r.word_id, JSON.parse(r.json) as CardJson])), steps }
   }
   const putStep = (userId: string, chapterId: string, stepId: string, s: StepRow) =>
-    of(userId).putStep.run(userId, chapterId, stepId, s.done ? 1 : 0, s.position, s.updatedAt)
+    putStepRow.run(userId, chapterId, stepId, s.done ? 1 : 0, s.position, s.updatedAt)
   const combine = (userId: string, other: Progress): Progress => {
-    const result = merge(progress(userId), other)
-    for (const [wordId, card] of Object.entries(result.cards)) own.putCard.run(userId, wordId, JSON.stringify(card))
+    const result = merge(progress(own, userId), other)
+    for (const [wordId, card] of Object.entries(result.cards)) putCard.run(userId, wordId, JSON.stringify(card))
     for (const [chapterId, steps] of Object.entries(result.steps))
       for (const [stepId, step] of Object.entries(steps)) putStep(userId, chapterId, stepId, step)
     return result
@@ -104,11 +101,10 @@ export function openDb(path: string) {
       ended.rateLimit.run(+now - 24 * 60 * 60 * 1000)
       ended.uses.run(+now - 60 * 60 * 1000)
     },
-    state(userId: string) {
-      return { ...progress(userId), flags: flags.all(userId).map((f) => ({ ...f }) as unknown as Flag) }
-    },
+    state: (userId: string): Progress => progress(own, userId),
+    flags: (userId: string) => flags.all(userId).map((f) => ({ ...f }) as unknown as Flag),
     saveCard(userId: string, wordId: string, card: unknown) {
-      of(userId).putCard.run(userId, wordId, JSON.stringify(card))
+      putCard.run(userId, wordId, JSON.stringify(card))
     },
     saveStep(userId: string, chapterId: string, stepId: string, step: { done: boolean; position: number }, now: Date) {
       putStep(userId, chapterId, stepId, { ...step, updatedAt: now.toISOString() })
@@ -118,7 +114,7 @@ export function openDb(path: string) {
     /** Gives someone what the passcode holder saved. There is nothing left to give the second time. */
     adoptOld(userId: string) {
       together(() => {
-        combine(userId, progress(SHARED))
+        combine(userId, progress(old, SHARED))
         db.exec('DELETE FROM old_cards; DELETE FROM old_steps')
       })
     },

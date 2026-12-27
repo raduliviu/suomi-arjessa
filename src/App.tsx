@@ -1,12 +1,13 @@
 import { RouterProvider } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { endSession, enterCode } from './lib/auth.ts'
 import { preview } from './lib/preview.ts'
 import { ProgressContext, type Progress } from './lib/progress-context.ts'
 import { furthest } from './lib/progress.ts'
 import { grade } from './lib/review.ts'
 import { KEY, guestStore } from './lib/store/guest.ts'
-import { login, logout, serverStore } from './lib/store/server.ts'
+import { serverStore } from './lib/store/server.ts'
 import type { AppState, SaveStatus, Store } from './lib/store/types.ts'
 import { fetchPages, router } from './router.tsx'
 
@@ -150,18 +151,23 @@ export function App() {
         store.removeFlag(id)
         update((s) => ({ ...s, flags: s.flags.filter((f) => f.id !== id) }))
       },
-      async signIn(passcode) {
-        const problem = await login(passcode)
+      async signIn(email, code) {
+        const problem = await enterCode(email, code)
         if (problem) return problem
-        await account.flush()
-        const next = await accountSession()
-        if (!next) return 'Could not sign in. Try again.'
-        await switchTo(next)
-        return undefined
+        try {
+          // Loading first shows who signed in. The store drops what was waiting if it's someone else.
+          let next = await accountSession()
+          if (account.pending() > 0 && (await account.flush())) next = await accountSession()
+          if (!next) return { text: 'Could not sign in. Try again.' }
+          await switchTo(next)
+          return undefined
+        } catch {
+          return { text: "Can't reach the server. Check your connection, then reload the page." }
+        }
       },
       flush: () => store.flush(),
       async signOut() {
-        await logout()
+        await endSession()
         account.drop()
         await switchTo(await guestSession())
       },
@@ -190,7 +196,7 @@ export function App() {
     )
   return (
     <ProgressContext value={progress}>
-      <RouterProvider router={router} context={{ signedIn, isOwner: signedIn }} />
+      <RouterProvider router={router} context={{ signedIn, isOwner: !!progress.state.user?.isOwner }} />
     </ProgressContext>
   )
 }

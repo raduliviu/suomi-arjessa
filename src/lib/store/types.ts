@@ -13,7 +13,15 @@ export interface Flag {
   page: string
   createdAt: string
 }
+export interface User {
+  id: string
+  email: string
+  /** May open the list of Finnish to check. */
+  isOwner: boolean
+}
 export interface AppState {
+  /** Undefined for a guest. */
+  user?: User
   cards: Record<string, Card>
   /** By chapter, then by step. */
   steps: Record<string, Partial<Record<StepId, StepState>>>

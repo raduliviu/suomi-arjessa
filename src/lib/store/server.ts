@@ -12,22 +12,12 @@ const toJson = (card: Card): CardJson => ({
   last_review: card.last_review?.toISOString(),
 })
 
-/** Resolves to an error message, or undefined when it worked. */
-export async function login(passcode: string): Promise<string | undefined> {
-  const res = await api.login.$post({ json: { passcode } })
-  if (res.ok) return undefined
-  const told = (await res.json().catch(() => ({}))) as { error?: string }
-  return told.error ?? 'Could not sign in. Try again.'
-}
-export async function logout(): Promise<void> {
-  const res = await api.logout.$post()
-  if (!res.ok) throw new Error('Could not sign out')
-}
-
 /** Progress kept on the server, for whoever is signed in. */
 export function serverStore(retryMs = 4000): Store & { drop: () => void } {
   // Only the newest write per item matters, so a retry never overwrites something newer.
   const waiting = new Map<string, () => Promise<Response>>()
+  /** Whose changes these are. */
+  let owner: string | undefined
   let sending: Promise<boolean> | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
   let refused = false
@@ -66,6 +56,14 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
     void flush()
   }
 
+  const drop = () => {
+    waiting.clear()
+    refused = false
+    clearTimeout(retry)
+  }
+  /** Goes with every change, so the server can refuse it if someone else has signed in since. */
+  const from = () => ({ headers: { 'x-user-id': owner ?? '' } })
+
   return {
     kind: 'account',
     keeps: true,
@@ -73,25 +71,32 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
       const res = await api.state.$get()
       if (res.status === 401) return undefined
       if (!res.ok) throw new Error('Could not load')
-      const { cards, steps, flags } = await res.json()
-      return { cards: Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, reviveCard(c)])), steps, flags }
+      const { user, cards, steps, flags } = await res.json()
+      // Someone else signed in, so what was waiting can never be saved.
+      if (owner !== user.id) drop()
+      owner = user.id
+      return {
+        user,
+        cards: Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, reviveCard(c)])),
+        steps,
+        flags,
+      }
     },
     saveCard: (wordId, card) =>
-      send(`card/${wordId}`, () => api.cards[':wordId'].$put({ param: { wordId }, json: toJson(card) })),
+      send(`card/${wordId}`, () => api.cards[':wordId'].$put({ param: { wordId }, json: toJson(card) }, from())),
     saveStep: (chapterId, stepId, { done, position }) =>
       send(`step/${chapterId}/${stepId}`, () =>
-        api.chapters[':chapterId'].steps[':stepId'].$put({ param: { chapterId, stepId }, json: { done, position } }),
+        api.chapters[':chapterId'].steps[':stepId'].$put(
+          { param: { chapterId, stepId }, json: { done, position } },
+          from(),
+        ),
       ),
-    addFlag: (flag) => send(`flag/${flag.id}`, () => api.flags.$post({ json: flag })),
-    removeFlag: (id) => send(`flag/${id}`, () => api.flags[':id'].$delete({ param: { id } })),
+    addFlag: (flag) => send(`flag/${flag.id}`, () => api.flags.$post({ json: flag }, from())),
+    removeFlag: (id) => send(`flag/${id}`, () => api.flags[':id'].$delete({ param: { id } }, from())),
     pending: () => waiting.size,
     flush,
     /** Forgets every change that is still waiting. */
-    drop() {
-      waiting.clear()
-      refused = false
-      clearTimeout(retry)
-    },
+    drop,
     onStatus: (listener) => {
       tell = listener
     },

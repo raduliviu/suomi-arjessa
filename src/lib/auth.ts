@@ -1,0 +1,60 @@
+import { createAuthClient } from 'better-auth/client'
+import { emailOTPClient } from 'better-auth/client/plugins'
+
+/** Something that went wrong, in words for the person reading it. */
+export interface Problem {
+  text: string
+}
+
+const make = () => createAuthClient({ plugins: [emailOTPClient()] })
+let made: ReturnType<typeof make> | undefined
+/** Made when first needed, because the single-file preview has no server to talk to. */
+const client = () => (made ??= make())
+
+interface Failure {
+  status: number
+  code?: string
+  /** Seconds. */
+  retryAfter?: number
+}
+const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`
+
+function inWords({ status, code, retryAfter = 0 }: Failure): string {
+  switch (code) {
+    case 'INVALID_OTP':
+      return "That code isn't right. Check the newest email, or ask for a new code."
+    case 'OTP_EXPIRED':
+      return 'That code has expired. Ask for a new one.'
+    case 'TOO_MANY_ATTEMPTS':
+      return 'Too many tries with that code. Ask for a new one.'
+    case 'CODE_TOO_SOON':
+      return `You can ask for a new code in ${count(retryAfter, 'second')}.`
+    case 'CODE_TOO_MANY':
+      return `That's a lot of codes. Try again in ${count(Math.ceil(retryAfter / 60), 'minute')}.`
+    case 'EMAIL_NOT_SENT':
+      return "The email couldn't be sent. Try again."
+  }
+  if (status === 429) return "That's a lot of tries. Wait a minute, then try again."
+  return 'Something went wrong. Try again.'
+}
+
+/** Resolves to a problem, or undefined when it worked. */
+async function attempt(request: () => Promise<{ error: Failure | null }>): Promise<Problem | undefined> {
+  try {
+    const { error } = await request()
+    return error ? { text: inWords(error) } : undefined
+  } catch {
+    return { text: "Can't reach the server. Check your connection." }
+  }
+}
+
+export async function sendCode(email: string): Promise<Problem | undefined> {
+  // Only a rough check. The server decides.
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { text: "That doesn't look like an email address." }
+  return attempt(() => client().emailOtp.sendVerificationOtp({ email, type: 'sign-in' }))
+}
+export const enterCode = (email: string, otp: string) => attempt(() => client().signIn.emailOtp({ email, otp }))
+
+export async function endSession(): Promise<void> {
+  if (await attempt(() => client().signOut())) throw new Error('Could not sign out')
+}

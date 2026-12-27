@@ -1,14 +1,4 @@
-import { expect, firstPhrases, otherPhrases, PASSCODE, say, step, tap, test } from './fixtures.ts'
-
-test('a wrong passcode is refused', async ({ page }) => {
-  await page.goto('/sign-in?returnTo=/chapters/cafe')
-  await page.getByLabel('Your passcode').fill('wrong')
-  await tap(page, 'Open')
-  await expect(page.getByRole('alert')).toBeVisible()
-  await page.getByLabel('Your passcode').fill(PASSCODE)
-  await tap(page, 'Open')
-  await expect(page.getByRole('heading', { name: 'Kahvilassa' })).toBeVisible()
-})
+import { expect, firstPhrases, otherPhrases, say, step, tap, test } from './fixtures.ts'
 
 test('phrases resume after a reload', async ({ learner: page }) => {
   await step(page, /^Phrases/)
@@ -37,6 +27,7 @@ test('a dropped connection is reported, then recovers', async ({ learner: page }
 
 test('when a session ends, the sign-in page says why, and what waits is still shown as unsaved', async ({
   learner: page,
+  site,
 }) => {
   await step(page, /^Phrases/)
   await page.context().clearCookies()
@@ -44,8 +35,7 @@ test('when a session ends, the sign-in page says why, and what waits is still sh
   const why = page.getByText("You've been signed out. Sign in again to save your latest answers.")
   await expect(why).toBeVisible()
   await page.route('**/api/chapters/**', (r) => r.abort())
-  await page.getByLabel('Your passcode').fill(PASSCODE)
-  await tap(page, 'Open')
+  await site.signIn(page)
   await expect(page.getByRole('heading', { name: 'Ordering one thing' })).toBeVisible()
   // Sooner than the next try, which would bring the notice back by itself.
   await expect(page.getByText('Not saved yet')).toBeVisible({ timeout: 1500 })
@@ -55,7 +45,7 @@ test('when a session ends, the sign-in page says why, and what waits is still sh
 
 test('an ordinary sign-in says nothing about being signed out', async ({ guest: page }) => {
   await page.goto('/sign-in')
-  await expect(page.getByLabel('Your passcode')).toBeVisible()
+  await expect(page.getByLabel('Your email')).toBeVisible()
   await expect(page.getByText("You've been signed out")).toHaveCount(0)
 })
 

@@ -26,7 +26,7 @@ const open = (path = ':memory:') => {
       sent.push({ to, code })
     },
   })
-  app = createApp({ db, auth, passcode: 'pulla-123', now: () => now })
+  app = createApp({ db, auth, now: () => now })
   return auth
 }
 beforeEach(() => {

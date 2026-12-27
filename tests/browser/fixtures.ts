@@ -2,10 +2,12 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { test as base, expect, type Page } from '@playwright/test'
 
 export { expect }
-export const PASSCODE = 'testcode-1'
+/** Whose account may open the reports. */
+export const OWNER = 'owner@example.com'
 /** The single-file preview. Needs `pnpm run build:preview` first. */
 export const preview = new URL('../../dist-preview/index.html', import.meta.url).href
 
@@ -14,15 +16,46 @@ export const noVoices = () => {
   SpeechSynthesis.prototype.getVoices = () => []
 }
 
-export const test = base.extend<{ site: { url: string }; guest: Page; learner: Page }>({
+interface Site {
+  url: string
+  /** The newest code sent to an address, once it's there. */
+  code: (email: string) => Promise<string>
+  /** Lets the same address ask for a code again straight away. */
+  forgetLimits: () => void
+  /** Fills in the sign-in page. */
+  signIn: (page: Page, email?: string) => Promise<void>
+}
+
+export const test = base.extend<{ site: Site; guest: Page; learner: Page }>({
   /** A server of its own, with an empty database, for each test. */
   // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument.
   site: async ({}, use) => {
     const folder = mkdtempSync(join(tmpdir(), 'suomi-'))
     const server = spawn('node', ['server/main.ts'], {
-      env: { ...process.env, PORT: '0', APP_PASSCODE: PASSCODE, DB_PATH: join(folder, 'progress.db') },
+      env: { ...process.env, PORT: '0', OWNER_EMAIL: OWNER, DB_PATH: join(folder, 'progress.db') },
       stdio: ['ignore', 'pipe', 'inherit'],
     })
+    let printed = ''
+    server.stdout.on('data', (d: Buffer) => (printed += d.toString()))
+    const code = async (email: string) => {
+      const found = () => printed.split(`Code for ${email}: `).slice(1).at(-1)?.slice(0, 6)
+      await expect.poll(found).toMatch(/^\d{6}$/)
+      return found()!
+    }
+    const forgetLimits = () => {
+      const db = new DatabaseSync(join(folder, 'progress.db'))
+      db.exec('DELETE FROM uses')
+      db.close()
+    }
+    const signIn = async (page: Page, email = OWNER) => {
+      forgetLimits()
+      await page.getByLabel('Your email').fill(email)
+      await tap(page, 'Email me a code')
+      await expect(page.getByLabel('Your code')).toBeVisible()
+      await page.getByLabel('Your code').fill(await code(email))
+      await tap(page, 'Sign in')
+      await expect(page.getByLabel('Your code')).toBeHidden()
+    }
     try {
       const url = await new Promise<string>((ready, fail) => {
         server.stdout.on('data', (d: Buffer) => {
@@ -31,7 +64,7 @@ export const test = base.extend<{ site: { url: string }; guest: Page; learner: P
         })
         server.once('exit', (code) => fail(new Error(`The server stopped with code ${code}`)))
       })
-      await use({ url })
+      await use({ url, code, forgetLimits, signIn })
     } finally {
       server.kill()
       rmSync(folder, { recursive: true, force: true })
@@ -49,10 +82,14 @@ export const test = base.extend<{ site: { url: string }; guest: Page; learner: P
     await page.addInitScript(noVoices)
     await use(page)
   },
-  /** Signed in, on a phone, with no Finnish voice. */
-  learner: async ({ page }, use) => {
+  /** Signed in as the owner, on a phone, with no Finnish voice. */
+  learner: async ({ page, site }, use) => {
     await page.addInitScript(noVoices)
-    await page.request.post('/api/login', { data: { passcode: PASSCODE } })
+    const headers = { origin: site.url }
+    const asked = { email: OWNER, type: 'sign-in' }
+    await page.request.post('/api/auth/email-otp/send-verification-otp', { data: asked, headers })
+    const entered = { email: OWNER, otp: await site.code(OWNER) }
+    expect((await page.request.post('/api/auth/sign-in/email-otp', { data: entered, headers })).ok()).toBe(true)
     await page.goto('/chapters/cafe')
     await use(page)
   },

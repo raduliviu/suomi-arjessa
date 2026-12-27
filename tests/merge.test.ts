@@ -53,10 +53,7 @@ test('merging twice changes nothing', () => {
 let db: Db
 const person = (id: string) =>
   db.raw.prepare('INSERT INTO user VALUES (?, ?, ?, 1, NULL, ?, ?)').run(id, '', `${id}@example.com`, day(1), day(1))
-const progress = (id: string) => {
-  const { cards, steps } = db.state(id)
-  return { cards, steps }
-}
+const progress = (id: string) => db.state(id)
 beforeEach(() => {
   db = openDb(':memory:')
   person('ann')
