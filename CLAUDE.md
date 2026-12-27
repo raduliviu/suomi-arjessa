@@ -62,11 +62,10 @@ Vite+ runs the dev server, build, tests, linting and formatting. Upgrade it with
 
 - `pnpm check`: formatting, linting and types. `pnpm exec vp check --fix` repairs what it can
 - `pnpm test`: quick logic tests
-- `pnpm run build && node tests/e2e.mjs`: walks through the whole app in a browser
-- `pnpm run build:preview && node tests/voices.mjs`: the same for sound, with stand-in voices
+- `pnpm run build && pnpm run build:preview && pnpm test:browser`: walks through the whole app in a browser, with and without sound
 - `pnpm run build && APP_PASSCODE=<at least 8 characters> pnpm start`: run it at http://localhost:8787
 
-The two browser tests need Playwright's browser. Download it once with `pnpm exec playwright install chromium`.
+The browser tests need Playwright's browser. Download it once with `pnpm exec playwright install chromium`, or set `CHROMIUM_PATH` to a Chromium you already have.
 
 Write tests first for logic. For screens, look at them at phone size before calling them done.
 

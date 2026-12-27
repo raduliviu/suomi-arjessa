@@ -22,3 +22,11 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm run build
+      - run: pnpm run build:preview
+      - run: pnpm exec playwright install --with-deps chromium-headless-shell
+      - run: pnpm test:browser
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: screenshots
+          path: shots

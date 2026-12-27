@@ -15,4 +15,4 @@ const app = createApp({
   secure: process.env.NODE_ENV === 'production',
 })
 app.use('*', serveStatic({ root: './dist' }))
-serve({ fetch: app.fetch, port }, () => console.log(`Ready on http://localhost:${port}`))
+serve({ fetch: app.fetch, port }, (info) => console.log(`Ready on http://localhost:${info.port}`))
