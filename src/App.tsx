@@ -38,6 +38,7 @@ export function App() {
   const [session, setSession] = useState<Session>()
   const [failed, setFailed] = useState(false)
   const [status, setStatus] = useState<SaveStatus>('ok')
+  const [signedOut, setSignedOut] = useState(false)
 
   const open = useCallback(async () => {
     setFailed(false)
@@ -52,7 +53,8 @@ export function App() {
   const switchTo = useCallback(async (next: Session) => {
     flushSync(() => {
       setSession(next)
-      setStatus('ok')
+      setStatus(next.store === account && account.pending() > 0 ? 'retrying' : 'ok')
+      setSignedOut(false)
     })
     await router.invalidate()
   }, [])
@@ -65,6 +67,7 @@ export function App() {
       const from = router.state.location.pathname
       void guestSession()
         .then(switchTo)
+        .then(() => setSignedOut(true))
         .then(() => router.navigate({ to: '/sign-in', search: { returnTo: from } }))
     })
     void open().then(fetchPages)
@@ -121,6 +124,7 @@ export function App() {
     return {
       state,
       status,
+      signedOut,
       kind: store.kind,
       keeps: store.keeps,
       gradeWord(wordId, result) {
@@ -166,7 +170,7 @@ export function App() {
         update(() => ({ cards: {}, steps: {}, flags: [] }))
       },
     }
-  }, [session, status, switchTo])
+  }, [session, status, signedOut, switchTo])
 
   if (failed)
     return (

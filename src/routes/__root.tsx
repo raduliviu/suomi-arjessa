@@ -1,4 +1,4 @@
-import { createRootRouteWithContext, HeadContent, Outlet, useRouter } from '@tanstack/react-router'
+import { createRootRouteWithContext, HeadContent, Outlet, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { Main } from '../components/Main.tsx'
 import { NotFound } from '../components/NotFound.tsx'
@@ -20,6 +20,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function Root() {
   const router = useRouter()
   const { status } = useProgress()
+  const missing = useRouterState({ select: (s) => s.matches.some((m) => m.status === 'notFound' || m._notFound) })
   useEffect(() => {
     const leave = router.subscribe('onBeforeNavigate', (e) => {
       if (e.pathChanged) hush()
@@ -37,10 +38,16 @@ function Root() {
   }, [router])
   return (
     <>
-      <HeadContent />
+      {/* A page that isn't found has no title of its own. */}
+      {missing ? <title>Not found · Suomi arjessa</title> : <HeadContent />}
       {status === 'retrying' && (
         <p className="notice" role="status">
           Not saved yet. Keep going, I'll keep trying.
+        </p>
+      )}
+      {status === 'refused' && (
+        <p className="notice" role="status">
+          Something couldn't be saved. Reload the page to see what was.
         </p>
       )}
       <Outlet />

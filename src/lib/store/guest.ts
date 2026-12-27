@@ -11,11 +11,18 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const readCard = (v: unknown): Card | undefined => {
   if (!isObject(v) || typeof v.due !== 'string') return undefined
   const card = reviveCard(v as unknown as Parameters<typeof reviveCard>[0])
-  const numbers = [+card.due, card.stability, card.difficulty, card.reps, card.lapses, card.state]
-  return numbers.every(Number.isFinite) ? card : undefined
+  const dates = [card.due, card.last_review].every((d) => Number.isFinite(d?.getTime()))
+  const counts = [card.reps, card.lapses, card.learning_steps].every((n) => Number.isInteger(n) && n >= 0)
+  const memory = card.stability > 0 && card.difficulty >= 1 && card.difficulty <= 10
+  // Saved words have all been answered, so none is in state 0, "new".
+  return dates && counts && memory && [1, 2, 3].includes(card.state) ? card : undefined
 }
 const readStep = (v: unknown): StepState | undefined =>
-  isObject(v) && typeof v.done === 'boolean' && Number.isInteger(v.position) && typeof v.updatedAt === 'string'
+  isObject(v) &&
+  typeof v.done === 'boolean' &&
+  Number.isInteger(v.position) &&
+  +(v.position as number) >= 0 &&
+  typeof v.updatedAt === 'string'
     ? { done: v.done, position: v.position as number, updatedAt: v.updatedAt }
     : undefined
 

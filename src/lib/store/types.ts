@@ -20,7 +20,8 @@ export interface AppState {
   flags: Flag[]
 }
 
-export type SaveStatus = 'ok' | 'retrying' | 'locked'
+/** `locked`: the session ended. `refused`: the server turned a change down, and it was dropped. */
+export type SaveStatus = 'ok' | 'retrying' | 'refused' | 'locked'
 export interface Store {
   kind: 'guest' | 'account'
   /** False when this browser refuses to keep anything. */

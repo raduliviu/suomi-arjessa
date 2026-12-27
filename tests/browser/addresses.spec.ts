@@ -63,8 +63,10 @@ test('unknown chapters, steps and pages say not found, with a link to Today', as
   for (const address of ['/chapters/hello', '/chapters/cafe/dance', '/chapters/hello/listen', '/nope', '/a/b/c/d']) {
     await page.goto(address)
     await expect(heading(page, 'Not found'), address).toBeVisible()
+    await expect(page, address).toHaveTitle('Not found · Suomi arjessa')
     await page.getByRole('link', { name: 'Go to Today' }).click()
     await expect(heading(page, 'Today')).toBeVisible()
+    await expect(page).toHaveTitle('Today · Suomi arjessa')
   }
 })
 
@@ -94,6 +96,7 @@ test('a foreign return address leads to Today', async ({ guest: page, site }) =>
 test('/reports is not found for a guest, and works with the passcode', async ({ guest: page }) => {
   await page.goto('/reports')
   await expect(heading(page, 'Not found')).toBeVisible()
+  await expect(page).toHaveTitle('Not found · Suomi arjessa')
   await page.goto('/sign-in?returnTo=/reports')
   await signIn(page)
   await expect(page.getByText('Nothing here yet.')).toBeVisible()

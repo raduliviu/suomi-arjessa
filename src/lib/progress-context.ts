@@ -10,6 +10,8 @@ export interface Progress {
   /** False when this browser can't keep a guest's progress. */
   keeps: boolean
   status: SaveStatus
+  /** The session ended by itself, with changes still waiting. */
+  signedOut: boolean
   gradeWord: (wordId: string, result: Result) => void
   /** Saves how far someone got in a step. Never moves it back. */
   advance: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void

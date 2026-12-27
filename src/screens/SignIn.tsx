@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import field from '../components/Field.module.css'
 import { useProgress } from '../lib/progress-context.ts'
-
 import css from './SignIn.module.css'
 
 export function SignIn() {
-  const { signIn } = useProgress()
+  const { signIn, signedOut } = useProgress()
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
   return (
     <div className="page">
       <h1 className={css.title}>Hei!</h1>
+      {signedOut && <p role="status">You've been signed out. Sign in again to save your latest answers.</p>}
       <form
         className={field.field}
         onSubmit={async (e) => {

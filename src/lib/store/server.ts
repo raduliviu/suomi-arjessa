@@ -30,6 +30,7 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
   const waiting = new Map<string, () => Promise<Response>>()
   let sending: Promise<boolean> | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
+  let refused = false
   let tell: (s: SaveStatus) => void = () => {}
 
   const sendAll = async (): Promise<boolean> => {
@@ -41,10 +42,13 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
           tell('locked')
           return false
         }
-        if (res.status >= 500) throw new Error(String(res.status))
+        // 408 and 429 mean "not now". Any other 4xx would be refused again.
+        if (res.status >= 500 || res.status === 408 || res.status === 429) throw new Error(String(res.status))
+        if (!res.ok) refused = true
         if (waiting.get(key) === request) waiting.delete(key)
       }
-      tell('ok')
+      tell(refused ? 'refused' : 'ok')
+      refused = false
       return true
     } catch {
       tell('retrying')
@@ -85,6 +89,7 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
     /** Forgets every change that is still waiting. */
     drop() {
       waiting.clear()
+      refused = false
       clearTimeout(retry)
     },
     onStatus: (listener) => {

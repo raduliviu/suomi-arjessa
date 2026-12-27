@@ -128,3 +128,41 @@ test('a 401 reports locked and keeps the change waiting', async () => {
   expect(await store.flush()).toBe(true)
   expect(store.pending()).toBe(0)
 })
+
+test('a refused change is reported and not resent, and the rest still goes', async () => {
+  const fetch = answers(403)
+  const store = serverStore(5)
+  const status = vi.fn()
+  store.onStatus(status)
+  store.saveStep('cafe', 'listen', { done: true, position: 0 })
+  store.saveStep('cafe', 'ear', { done: true, position: 0 })
+  await vi.waitFor(() => expect(store.pending()).toBe(0))
+  await vi.waitFor(() => expect(status.mock.calls.flat()).toEqual(['refused']))
+  expect(fetch).toHaveBeenCalledTimes(2)
+  store.saveStep('cafe', 'quick', { done: true, position: 0 })
+  await vi.waitFor(() => expect(status.mock.calls.flat()).toEqual(['refused', 'ok']))
+})
+test.each([408, 429])('a %i is tried again', async (code) => {
+  const fetch = answers(code)
+  const store = serverStore(5)
+  store.saveStep('cafe', 'listen', { done: true, position: 0 })
+  await vi.waitFor(() => expect(store.pending()).toBe(0))
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+test('impossible numbers in saved progress are left out', async () => {
+  const bad = {
+    a: { ...card, stability: 0 },
+    b: { ...card, difficulty: 0 },
+    c: { ...card, reps: -1 },
+    d: { ...card, state: 9 },
+    e: { ...card, last_review: undefined },
+    f: { ...card, last_review: 'never' },
+    g: { ...card, learning_steps: 'x' },
+  }
+  const at = now.toISOString()
+  const steps = { cafe: { phrases: { done: false, position: -3, updatedAt: at } } }
+  const saved = JSON.stringify({ version: 1, cards: { ...bad, kahvi: card }, steps })
+  const state = (await guestStore(memory({ 'suomi-guest': saved })).load())!
+  expect(Object.keys(state.cards)).toEqual(['kahvi'])
+  expect(state.steps.cafe).toEqual({})
+})
