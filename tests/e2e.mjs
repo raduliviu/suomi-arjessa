@@ -15,6 +15,8 @@ const browser = await chromium.launch()
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
   ctx.setDefaultTimeout(6000)
+  // Hide this computer's Finnish voices, so the app shows the text. voices.mjs covers sound.
+  await ctx.addInitScript(() => { SpeechSynthesis.prototype.getVoices = () => [] })
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))

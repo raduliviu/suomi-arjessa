@@ -1,0 +1,10 @@
+# Only install package versions published at least 3 days ago (in minutes).
+# Bad releases are often caught and pulled within that time.
+minimumReleaseAge: 4320
+# Fail instead of quietly falling back to a newer version.
+minimumReleaseAgeStrict: true
+# Fail if a package's publish date is unknown.
+minimumReleaseAgeIgnoreMissingTime: false
+
+# Refuse to install on a Node version older than package.json asks for.
+engineStrict: true

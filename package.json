@@ -2,8 +2,9 @@
   "name": "finnish-app",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "vite",
@@ -13,18 +14,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/familjen-grotesk": "^6.0.0",
-    "@hono/node-server": "^2.2.0",
-    "hono": "^5.0.6",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

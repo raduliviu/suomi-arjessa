@@ -54,14 +54,16 @@ Decisions behind it:
 
 ## Commands
 
-Needs Node 22.18 or newer.
+Needs Node 24 or newer, and pnpm. Don't use npm here.
 
-- `npm test`: quick logic tests
-- `npm run build && node tests/e2e.mjs`: walks through the whole app in a browser
-- `npm run build:preview && node tests/voices.mjs`: the same for sound, with stand-in voices
-- `npm run build && APP_PASSCODE=<at least 8 characters> npm start`: run it at http://localhost:8787
+Packages must be at least 3 days old to install, set in `pnpm-workspace.yaml`. If a version is refused, use an older one or wait; don't add an exception without asking. The same goes for the pnpm version pinned in `package.json`.
 
-The two browser tests need Playwright, which is not in `package.json`. Install it once with `npm install --no-save playwright && npx playwright install chromium`.
+- `pnpm test`: quick logic tests
+- `pnpm run build && node tests/e2e.mjs`: walks through the whole app in a browser
+- `pnpm run build:preview && node tests/voices.mjs`: the same for sound, with stand-in voices
+- `pnpm run build && APP_PASSCODE=<at least 8 characters> pnpm start`: run it at http://localhost:8787
+
+The two browser tests need Playwright's browser. Download it once with `pnpm exec playwright install chromium`.
 
 Write tests first for logic. For screens, look at them at phone size before calling them done.
 
