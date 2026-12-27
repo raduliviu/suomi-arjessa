@@ -19,7 +19,7 @@ const fake = (list) => {
     cancel() {},
     speak(u) {
       window.spoken.push([u.voice.name, u.text])
-      if (u.onend) setTimeout(u.onend, 5)
+      if (u.onend) setTimeout(() => u.onend(), 5)
     },
   })
   Object.defineProperty(window, 'speechSynthesis', { value: s })

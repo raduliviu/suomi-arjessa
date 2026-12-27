@@ -80,7 +80,7 @@ export function NextStep({ from }: { from: StepId }) {
 }
 
 /** One question with buttons. `onPick` runs once, with whether it was right. */
-export function Choose({ c, lang, onPick }: { c: Choice; lang?: string; onPick(right: boolean): void }) {
+export function Choose({ c, lang, onPick }: { c: Choice; lang?: string; onPick: (right: boolean) => void }) {
   const [given, setGiven] = useState<string>()
   return (
     <div>
@@ -154,7 +154,7 @@ export function TypeBox({
   label,
   button = 'Check',
 }: {
-  onAnswer(v: string): void
+  onAnswer: (v: string) => void
   label: string
   button?: string
 }) {

@@ -20,14 +20,14 @@ export interface AppState {
 export type SaveStatus = 'ok' | 'retrying' | 'locked'
 export interface Store {
   /** undefined means a passcode is needed. */
-  load(): Promise<AppState | undefined>
+  load: () => Promise<AppState | undefined>
   /** Resolves to an error message, or undefined when it worked. */
-  login(passcode: string): Promise<string | undefined>
-  saveCard(id: string, card: Card): void
-  saveStep(id: StepId, step: StepState): void
-  addFlag(flag: Flag): void
-  removeFlag(id: string): void
-  onStatus(listener: (s: SaveStatus) => void): void
+  login: (passcode: string) => Promise<string | undefined>
+  saveCard: (id: string, card: Card) => void
+  saveStep: (id: StepId, step: StepState) => void
+  addFlag: (flag: Flag) => void
+  removeFlag: (id: string) => void
+  onStatus: (listener: (s: SaveStatus) => void) => void
 }
 
 const revive = (s: AppState): AppState => ({

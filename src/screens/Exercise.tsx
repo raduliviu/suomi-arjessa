@@ -12,7 +12,7 @@ const verdict: Record<Result, string> = {
 const solution = (e: E) =>
   e.kind === 'choose' ? e.say : e.kind === 'gap' ? `${e.before} ${e.answers[0]}` : e.answers[0]!
 
-function Build({ tiles, onAnswer }: { tiles: string[]; onAnswer(v: string): void }) {
+function Build({ tiles, onAnswer }: { tiles: string[]; onAnswer: (v: string) => void }) {
   const [used, setUsed] = useState<number[]>([])
   return (
     <div>
@@ -41,7 +41,7 @@ function Build({ tiles, onAnswer }: { tiles: string[]; onAnswer(v: string): void
   )
 }
 
-export function Exercise({ e, onResult, onNext }: { e: E; onResult(r: Result): void; onNext(): void }) {
+export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) => void; onNext: () => void }) {
   const voice = useFinnishVoice()
   const [result, setResult] = useState<Result>()
   const [given, setGiven] = useState('')

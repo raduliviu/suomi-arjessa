@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Store } from '../lib/store.ts'
 
-export function Login({ store, onDone }: { store: Store; onDone(): void }) {
+export function Login({ store, onDone }: { store: Store; onDone: () => void }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
   return (

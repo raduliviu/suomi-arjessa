@@ -54,10 +54,13 @@ Decisions behind it:
 
 ## Commands
 
-Needs Node 24 or newer, and pnpm. Don't use npm here.
+Needs Node 24.11 or newer (not 25), and pnpm. Don't use npm here.
 
 Packages must be at least 3 days old to install, set in `pnpm-workspace.yaml`. If a version is refused, use an older one or wait; don't add an exception without asking. The same goes for the pnpm version pinned in `package.json`.
 
+Vite+ runs the dev server, build, tests, linting and formatting. Upgrade it with `pnpm exec vp migrate`. After every upgrade, check that it hasn't added `minimumReleaseAgeExclude` to `pnpm-workspace.yaml` again: it did the first time, and that switches off the 3-day rule for its own tools.
+
+- `pnpm check`: formatting, linting and types. `pnpm exec vp check --fix` repairs what it can
 - `pnpm test`: quick logic tests
 - `pnpm run build && node tests/e2e.mjs`: walks through the whole app in a browser
 - `pnpm run build:preview && node tests/voices.mjs`: the same for sound, with stand-in voices
