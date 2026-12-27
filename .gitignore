@@ -4,3 +4,4 @@ dist-preview
 data
 .env
 shots
+.vitest/

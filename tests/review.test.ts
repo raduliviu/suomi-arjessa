@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 import { dueIds, grade, reviveCard } from '../src/lib/review.ts'
 
 const now = new Date('2026-12-26T10:00:00Z')

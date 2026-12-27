@@ -2,16 +2,13 @@
   "name": "finnish-app",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "build:preview": "vite build --mode demo --outDir dist-preview && node scripts/inline.mjs",
+    "dev": "vp dev",
+    "build": "tsc --noEmit && vp build",
+    "build:preview": "vp build --mode demo --outDir dist-preview && node scripts/inline.mjs",
     "start": "node server/main.ts",
-    "test": "vitest run"
+    "test": "vp test run",
+    "check": "vp check"
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
@@ -28,7 +25,11 @@
     "@vitejs/plugin-react": "^6.4.0",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6",
-    "vitest": "^5.1.2"
-  }
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

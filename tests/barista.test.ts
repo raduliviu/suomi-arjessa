@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 import { reply, start, TASKS, wrapUp, type Visit } from '../src/lib/barista.ts'
 
 const talk = (...said: string[]): Visit => said.reduce(reply, start())
@@ -29,11 +29,15 @@ test('a wrong ending is understood, repeated correctly, and explained at the end
   expect(last(v)).toContain('Kaksi kahvia.')
   expect(wrapUp(v)[0]).toContain('kaksi kahvia')
 })
-test('"Saisinko kahvi" gets a tip about -n', () => expect(wrapUp(talk('Saisinko kahvi, kiitos'))[0]).toContain('Saisinko kahvin'))
-test('things can be added after "anything else?"', () => expect(talk('kahvi', 'yksi pulla').cart).toEqual({ kahvi: 1, pulla: 1 }))
+test('"Saisinko kahvi" gets a tip about -n', () =>
+  expect(wrapUp(talk('Saisinko kahvi, kiitos'))[0]).toContain('Saisinko kahvin'))
+test('things can be added after "anything else?"', () =>
+  expect(talk('kahvi', 'yksi pulla').cart).toEqual({ kahvi: 1, pulla: 1 }))
 test('something not understood changes nothing', () => {
   const v = talk('one coffee please')
-  expect(v.stage).toBe('order'); expect(v.cart).toEqual({}); expect(last(v)).toBe('Anteeksi, mitä saisi olla?')
+  expect(v.stage).toBe('order')
+  expect(v.cart).toEqual({})
+  expect(last(v)).toBe('Anteeksi, mitä saisi olla?')
   expect(talk('ei kahvia').cart).toEqual({})
 })
 test('asking again repeats the question', () => {
@@ -41,11 +45,15 @@ test('asking again repeats the question', () => {
   expect(last(talk('kahvi', 'anteeksi, uudestaan?'))).toBe('Tuleeko muuta?')
   expect(last(talk('kahvi', 'ei', 'paljonko se maksaa?'))).toBe('Kaksi euroa. Kortilla vai käteisellä?')
 })
-test('asking the price means you have finished ordering', () => expect(talk('kahvi', 'Paljonko se maksaa?').stage).toBe('pay'))
-test('at most three tips', () => expect(wrapUp(talk('kaksi kahvi', 'kaksi tee', 'kaksi pulla', 'kaksi mehu')).length).toBe(3))
+test('asking the price means you have finished ordering', () =>
+  expect(talk('kahvi', 'Paljonko se maksaa?').stage).toBe('pay'))
+test('at most three tips', () =>
+  expect(wrapUp(talk('kaksi kahvi', 'kaksi tee', 'kaksi pulla', 'kaksi mehu')).length).toBe(3))
 test('every task can be completed as written', () => {
   for (const t of TASKS) {
     const v = talk(t.example, 'ei', t.pay === 'card' ? 'kortilla' : 'käteisellä')
-    expect(v.cart).toEqual(t.cart); expect(v.paid).toBe(t.pay); expect(v.slips).toEqual([])
+    expect(v.cart).toEqual(t.cart)
+    expect(v.paid).toBe(t.pay)
+    expect(v.slips).toEqual([])
   }
 })
