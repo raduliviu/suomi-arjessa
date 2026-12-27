@@ -1,0 +1,34 @@
+.talk {
+  --listen-size: 44px;
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+.talk li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 92%;
+}
+.talk li > div {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--field);
+}
+.talk .you {
+  justify-self: end;
+}
+.talk .you > div {
+  background: var(--blue);
+  color: var(--on);
+}
+.talk .now > div {
+  outline: 3px solid var(--pink);
+}
+.talk b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.3;
+}

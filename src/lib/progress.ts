@@ -23,9 +23,12 @@ export function nextStep(
 /** Where someone left off, for steps that remember it. */
 export function placeIn(state: AppState, chapter: Chapter, stepId: StepId): { at: number; of: number } | undefined {
   const step = state.steps[chapter.id]?.[stepId]
-  if (stepId !== 'phrases' || !step || step.done || step.position < 1) return undefined
-  const of = lessonFor(chapter).length
-  return { at: Math.min(step.position + 1, of), of }
+  if (!step || step.done || step.position < 1) return undefined
+  const place = (at: number, of: number) => ({ at: Math.min(at, of), of })
+  if (stepId === 'phrases') return place(step.position + 1, lessonFor(chapter).length)
+  // Its explanation is position 0, so the exercises count from 1.
+  if (stepId === 'pattern') return place(step.position, chapter.gaps.length)
+  return undefined
 }
 
 export const doneCount = (state: AppState, chapterId: string): number =>

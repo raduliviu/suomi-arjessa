@@ -10,6 +10,7 @@
   margin: 0;
 }
 .main {
+  --focus: var(--focus-on-blue);
   background: var(--blue);
   color: var(--on);
 }

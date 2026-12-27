@@ -1,0 +1,27 @@
+.gap {
+  border-bottom: 4px solid var(--pink);
+  color: var(--soft);
+}
+.built {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 0;
+  margin-bottom: 16px;
+  border-bottom: 4px solid var(--pink);
+}
+.built button {
+  background: var(--field);
+  font-size: 20px;
+}
+.solution {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.answer {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 600;
+}

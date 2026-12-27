@@ -1,4 +1,5 @@
 .hero {
+  --focus: var(--focus-on-blue);
   background: var(--blue);
   border-bottom: 28px solid var(--night);
   color: var(--on);

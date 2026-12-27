@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import field from '../components/Field.module.css'
 import { useProgress } from '../lib/progress-context.ts'
+
+import css from './SignIn.module.css'
 
 export function SignIn() {
   const { signIn } = useProgress()
@@ -7,9 +10,9 @@ export function SignIn() {
   const [error, setError] = useState<string>()
   return (
     <div className="page">
-      <h1>Hei!</h1>
+      <h1 className={css.title}>Hei!</h1>
       <form
-        className="typebox"
+        className={field.field}
         onSubmit={async (e) => {
           e.preventDefault()
           const problem = await signIn(code).catch(() => "Can't reach the server. Check your connection.")

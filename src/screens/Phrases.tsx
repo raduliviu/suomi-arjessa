@@ -2,8 +2,10 @@ import { useState } from 'react'
 import type { Chapter } from '../../content/types.ts'
 import { useProgress } from '../lib/progress-context.ts'
 import { lessonFor } from '../lib/lesson.ts'
-import { FlagButton, Listen, NextStep, Top } from './bits.tsx'
+import { StepFrame } from '../components/StepFrame.tsx'
+import { FlagButton, Listen, NextStep } from './bits.tsx'
 import { Exercise } from './Exercise.tsx'
+import css from './Phrases.module.css'
 import { Recorder } from './Recorder.tsx'
 
 export function Phrases({ chapter }: { chapter: Chapter }) {
@@ -19,25 +21,21 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
   }
   if (!item)
     return (
-      <div className="page">
-        <Top chapter={chapter} title="Phrases done" />
+      <StepFrame chapter={chapter} title="Phrases done">
         <p>
           Hyvä! You have everything you need to order. Anything you missed comes back in review, soon at first and then
           less and less often.
         </p>
         <NextStep chapter={chapter} from="phrases" />
-      </div>
+      </StepFrame>
     )
   const w = item.kind === 'card' ? item.word : undefined
   return (
-    <div className="page">
-      <Top chapter={chapter} title={item.group}>
-        <progress value={i} max={lesson.length} aria-label={`${i + 1} of ${lesson.length}`} />
-      </Top>
+    <StepFrame chapter={chapter} title={item.group} progress={{ at: i + 1, of: lesson.length }}>
       {w && (
-        <div className="card" key={w.id}>
+        <div key={w.id}>
           <p className="quiet">{w.receptive ? "You'll hear this" : 'Say it aloud, twice'}</p>
-          <div className="row">
+          <div className={css.word}>
             <p className="big" lang="fi">
               {w.fi}
             </p>
@@ -67,6 +65,6 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
           }}
         />
       )}
-    </div>
+    </StepFrame>
   )
 }

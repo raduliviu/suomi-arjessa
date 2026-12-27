@@ -1,21 +1,10 @@
 import { useState } from 'react'
-import type { Chapter, SoundSet } from '../../content/types.ts'
+import type { Chapter } from '../../content/types.ts'
+import { Feedback } from '../components/Feedback.tsx'
+import { StepFrame } from '../components/StepFrame.tsx'
+import { WordList } from '../components/WordList.tsx'
 import { useFinnishVoice } from '../lib/speech.ts'
-import { Choose, FlagButton, Listen, NextStep, Top, VoiceMenu } from './bits.tsx'
-
-const Set = ({ set }: { set: SoundSet[] }) => (
-  <ul className="words">
-    {set.map((s) => (
-      <li key={s.fi}>
-        <div>
-          <b lang="fi">{s.fi}</b>
-          <span>{s.en}</span>
-        </div>
-        <Listen text={s.fi} />
-      </li>
-    ))}
-  </ul>
-)
+import { Choose, FlagButton, Listen, NextStep, VoiceMenu } from './bits.tsx'
 
 export function Ear({ chapter }: { chapter: Chapter }) {
   const rounds = chapter.sounds.length * 2
@@ -33,14 +22,15 @@ export function Ear({ chapter }: { chapter: Chapter }) {
 
   if (!voice || i < 0)
     return (
-      <div className="page">
-        <Top chapter={chapter} title="Train your ear">
-          <p>In Finnish, holding a sound longer makes a different word. A double letter means a long sound.</p>
-        </Top>
+      <StepFrame
+        chapter={chapter}
+        title="Train your ear"
+        intro="In Finnish, holding a sound longer makes a different word. A double letter means a long sound."
+      >
         <VoiceMenu />
         {chapter.sounds.map((s) => (
           <section key={s[0]!.fi}>
-            <Set set={s} />
+            <WordList words={s} />
           </section>
         ))}
         <p className="tip">
@@ -64,12 +54,11 @@ export function Ear({ chapter }: { chapter: Chapter }) {
         {chapter.sounds.slice(0, 1).map((s) => (
           <FlagButton key="f" text={s.map((x) => x.fi).join(' / ')} />
         ))}
-      </div>
+      </StepFrame>
     )
   if (!round)
     return (
-      <div className="page">
-        <Top chapter={chapter} title="Ear trained" />
+      <StepFrame chapter={chapter} title="Ear trained">
         <p>
           You heard {score} of {rounds}. These differences are hard for most learners, so a short go now and then helps
           more than one long one.
@@ -84,14 +73,11 @@ export function Ear({ chapter }: { chapter: Chapter }) {
           Go again
         </button>
         <NextStep chapter={chapter} from="ear" />
-      </div>
+      </StepFrame>
     )
   return (
-    <div className="page">
-      <Top chapter={chapter} title="Which did you hear?">
-        <progress value={i} max={rounds} aria-label={`${i + 1} of ${rounds}`} />
-      </Top>
-      <div className="exercise" key={i}>
+    <StepFrame chapter={chapter} title="Which did you hear?" progress={{ at: i + 1, of: rounds }}>
+      <div key={i}>
         <div className="row">
           <Listen
             text={round.word.fi}
@@ -109,11 +95,14 @@ export function Ear({ chapter }: { chapter: Chapter }) {
         />
         {right !== undefined && (
           <>
-            <div className={`feedback ${right ? 'correct' : 'wrong'}`} role="status">
-              <b>{right ? 'Oikein! Correct.' : `It was ${round.word.fi}, ${round.word.en}.`}</b>
+            <Feedback
+              live
+              tone={right ? 'good' : 'bad'}
+              title={right ? 'Oikein! Correct.' : `It was ${round.word.fi}, ${round.word.en}.`}
+            >
               <p>Play them side by side:</p>
-              <Set set={round.set} />
-            </div>
+              <WordList words={round.set} />
+            </Feedback>
             <button
               className="primary wide"
               autoFocus
@@ -127,6 +116,6 @@ export function Ear({ chapter }: { chapter: Chapter }) {
           </>
         )}
       </div>
-    </div>
+    </StepFrame>
   )
 }

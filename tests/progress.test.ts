@@ -53,4 +53,6 @@ test('the place in a step, where one is kept', () => {
   expect(placeIn(at(0), cafe, 'phrases')).toBeUndefined()
   expect(placeIn(at(8, true), cafe, 'phrases')).toBeUndefined()
   expect(placeIn(state(), cafe, 'listen')).toBeUndefined()
+  const pattern = state({ steps: { cafe: { pattern: { done: false, position: 3, updatedAt: '' } } } })
+  expect(placeIn(pattern, cafe, 'pattern')).toEqual({ at: 3, of: 4 })
 })

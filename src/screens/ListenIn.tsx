@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import type { Chapter } from '../../content/types.ts'
+import { StepFrame } from '../components/StepFrame.tsx'
+import { Talk } from '../components/Talk.tsx'
 import { speakAll, useFinnishVoice } from '../lib/speech.ts'
-import { Choose, FlagButton, Listen, NextStep, Top, VoiceMenu } from './bits.tsx'
+import css from './ListenIn.module.css'
+import { Choose, FlagButton, NextStep, VoiceMenu } from './bits.tsx'
 
 export function ListenIn({ chapter }: { chapter: Chapter }) {
   const { lines, gist, detail } = chapter.conversation
@@ -13,14 +16,15 @@ export function ListenIn({ chapter }: { chapter: Chapter }) {
   const text = (l: (typeof lines)[number]) => (everyday && l.spoken) || l.fi
   const showText = !voice || stage > 0
   return (
-    <div className="page">
-      <Top chapter={chapter} title="Listen in">
-        <p>
-          {voice
-            ? "You're next in the queue. Listen to the customer in front of you. You won't catch every word, and that's fine."
-            : "This device has no Finnish voice, so read along instead. You won't know every word, and that's fine."}
-        </p>
-      </Top>
+    <StepFrame
+      chapter={chapter}
+      title="Listen in"
+      intro={
+        voice
+          ? "You're next in the queue. Listen to the customer in front of you. You won't catch every word, and that's fine."
+          : "This device has no Finnish voice, so read along instead. You won't know every word, and that's fine."
+      }
+    >
       <VoiceMenu />
       {voice && (
         <button
@@ -35,19 +39,7 @@ export function ListenIn({ chapter }: { chapter: Chapter }) {
           {stage > 0 ? 'Play it again' : 'Play the conversation'}
         </button>
       )}
-      {showText && (
-        <ol className="talk">
-          {lines.map((l, i) => (
-            <li key={l.fi} className={`${l.who}${i === now ? ' now' : ''}`}>
-              <div>
-                <b lang="fi">{text(l)}</b>
-                {english && <span>{l.en}</span>}
-              </div>
-              <Listen text={text(l)} />
-            </li>
-          ))}
-        </ol>
-      )}
+      {showText && <Talk lines={lines.map((l) => ({ ...l, fi: text(l) }))} english={english} now={now} />}
       {stage > 0 && (
         <div className="row chips">
           <button aria-pressed={english} onClick={() => setEnglish(!english)}>
@@ -64,14 +56,16 @@ export function ListenIn({ chapter }: { chapter: Chapter }) {
           understood everywhere.
         </p>
       )}
-      <Choose c={gist} onPick={() => setStage(1)} />
-      {stage > 0 && <Choose c={detail} onPick={() => setStage(2)} />}
+      <div className={css.questions}>
+        <Choose c={gist} onPick={() => setStage(1)} />
+        {stage > 0 && <Choose c={detail} onPick={() => setStage(2)} />}
+      </div>
       {stage > 1 && (
         <>
           <NextStep chapter={chapter} from="listen" />
           <FlagButton text={lines.map((l) => text(l)).join(' / ')} />
         </>
       )}
-    </div>
+    </StepFrame>
   )
 }

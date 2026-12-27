@@ -130,3 +130,18 @@ export async function playPhrases(page: Page) {
   await firstPhrases(page)
   await otherPhrases(page)
 }
+
+const means: Record<string, string> = {
+  'Could I have a coffee?': 'Saisinko kahvin?',
+  'Anything else?': 'Tuleeko muuta?',
+  'Nothing else, thanks.': 'Ei muuta, kiitos.',
+  'Two coffees, please.': 'Kaksi kahvia, kiitos.',
+  'By card or in cash?': 'Kortilla vai käteisellä?',
+  'By card, please.': 'Kortilla, kiitos.',
+  'How much is it?': 'Paljonko se maksaa?',
+  'What would you like?': 'Mitä saisi olla?',
+}
+/** One quick round, without a mistake. */
+export async function quickRound(page: Page) {
+  for (let k = 0; k < 8; k++) await tap(page, means[await page.locator('h1').innerText()]!)
+}

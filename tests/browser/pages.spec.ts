@@ -88,7 +88,7 @@ test('the guest card appears only with progress', async ({ guest: page }) => {
 test('someone signed in sees no guest card', async ({ learner: page }) => {
   await page.goto('/chapters/cafe/mission')
   await tap(page, 'I did it')
-  await link(page, '← At the café').click()
+  await link(page, 'Close and go back to At the café').click()
   await link(page, 'Today').click()
   await expect(heading(page, 'Today')).toBeVisible()
   await expect(page.getByText('Keep your progress')).toHaveCount(0)
@@ -105,7 +105,7 @@ test('with blocked storage, lessons work and the card says so', async ({ page })
   })
   await page.goto('/chapters/cafe/mission')
   await tap(page, 'I did it')
-  await link(page, '← At the café').click()
+  await link(page, 'Close and go back to At the café').click()
   await link(page, 'Today').click()
   await expect(page.getByText("This browser can't keep your progress.")).toBeVisible()
   await link(page, 'Path').click()
@@ -180,4 +180,9 @@ test('nothing hides behind the bottom menu', async ({ guest: page }) => {
     })
     expect(gap, address).toBeGreaterThanOrEqual(0)
   }
+})
+
+test('the chapter page says the Finnish is unchecked', async ({ guest: page }) => {
+  await page.goto('/chapters/cafe')
+  await expect(page.getByText(/checked by a Finnish speaker/)).toBeVisible()
 })

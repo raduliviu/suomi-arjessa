@@ -1,0 +1,23 @@
+.feedback {
+  /* Round sound buttons stand out against the box. */
+  --listen: var(--bg);
+  margin: 8px 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--field);
+}
+.feedback p {
+  margin: 6px 0 0;
+}
+.feedback ul {
+  margin: 10px 0 0;
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--bad);
+}
+.plain {
+  color: inherit;
+}

@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { hint, MENU, reply, start, TASKS, wrapUp } from './barista.ts'
 import type { Chapter } from '../../../content/types.ts'
+import { Feedback } from '../../components/Feedback.tsx'
+import { StepFrame } from '../../components/StepFrame.tsx'
+import { Talk } from '../../components/Talk.tsx'
 import { useProgress } from '../../lib/progress-context.ts'
 import { speak } from '../../lib/speech.ts'
-import { FlagButton, Listen, NextStep, Top, TypeBox } from '../../screens/bits.tsx'
+import { FlagButton, NextStep, TypeBox } from '../../screens/bits.tsx'
+import css from './RolePlay.module.css'
 
 export function RolePlay({ chapter }: { chapter: Chapter }) {
   const { state, setStep } = useProgress()
@@ -36,77 +40,74 @@ export function RolePlay({ chapter }: { chapter: Chapter }) {
   const tips = wrapUp(visit)
 
   return (
-    <div className="page">
-      <Top chapter={chapter} title="Order from the barista">
-        <p>
-          <b>Your order:</b> {task.text}
-        </p>
-      </Top>
-      <p className="menu" lang="fi">
-        {MENU.map((m) => (
-          <span key={m.base}>
-            {m.base} <b>{m.price} €</b>
-          </span>
-        ))}
-      </p>
-      <ol className="talk" aria-live="polite">
-        {visit.log.map((l, i) => (
-          <li key={i} className={l.who}>
-            <div>
-              <b lang="fi">{l.fi}</b>
-              {english && l.en && <span>{l.en}</span>}
-            </div>
-            {l.who === 'staff' && <Listen text={l.fi} />}
-          </li>
-        ))}
-      </ol>
-      {!done && (
-        <>
-          <TypeBox key={visit.log.length} label="Say it aloud, then type it" button="Say it" onAnswer={answer} />
-          <div className="row chips">
-            <button aria-pressed={help} onClick={() => setHelp(!help)}>
-              Help me
-            </button>
-            <button aria-pressed={english} onClick={() => setEnglish(!english)}>
-              English
-            </button>
-          </div>
-          {help && (
-            <p className="tip">
-              You could say: <b lang="fi">{hint(visit, task.example)}</b>
-            </p>
-          )}
-        </>
-      )}
-      {done && (
-        <div className="feedback correct" role="status">
-          <b>
-            {asPlanned
-              ? 'You got exactly what you wanted.'
-              : "You ordered and paid in Finnish. It wasn't quite the order above, but that happens in cafés too."}
-          </b>
-          {tips.length > 0 ? (
-            <>
-              <p>For next time:</p>
-              <ul>
-                {tips.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>Nothing to fix. Hyvää työtä!</p>
-          )}
+    <StepFrame chapter={chapter} title="Order from the barista" wide>
+      <div className={css.columns}>
+        <div className={css.order}>
+          <p>
+            <b>Your order:</b> {task.text}
+          </p>
+          <p className={css.menu} lang="fi">
+            {MENU.map((m) => (
+              <span key={m.base}>
+                {m.base} <b>{m.price} €</b>
+              </span>
+            ))}
+          </p>
         </div>
-      )}
-      {done && (
-        <>
-          <button onClick={() => begin((t + 1) % TASKS.length)}>Order something else</button>
-          <NextStep chapter={chapter} from="roleplay" />
-        </>
-      )}
-      <FlagButton key={last.fi} text={last.fi} />
-      <div ref={end} />
-    </div>
+        <div>
+          <Talk live english={english} lines={visit.log.map((l) => ({ ...l, silent: l.who === 'you' }))} />
+          {!done && (
+            <>
+              <TypeBox key={visit.log.length} label="Say it aloud, then type it" button="Say it" onAnswer={answer} />
+              <div className="row chips">
+                <button aria-pressed={help} onClick={() => setHelp(!help)}>
+                  Help me
+                </button>
+                <button aria-pressed={english} onClick={() => setEnglish(!english)}>
+                  English
+                </button>
+              </div>
+              {help && (
+                <p className="tip">
+                  You could say: <b lang="fi">{hint(visit, task.example)}</b>
+                </p>
+              )}
+            </>
+          )}
+          {done && (
+            <Feedback
+              live
+              tone="good"
+              title={
+                asPlanned
+                  ? 'You got exactly what you wanted.'
+                  : "You ordered and paid in Finnish. It wasn't quite the order you were given, but that happens in cafés too."
+              }
+            >
+              {tips.length > 0 ? (
+                <>
+                  <p>For next time:</p>
+                  <ul>
+                    {tips.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p>Nothing to fix. Hyvää työtä!</p>
+              )}
+            </Feedback>
+          )}
+          {done && (
+            <>
+              <button onClick={() => begin((t + 1) % TASKS.length)}>Order something else</button>
+              <NextStep chapter={chapter} from="roleplay" />
+            </>
+          )}
+          <FlagButton key={last.fi} text={last.fi} />
+          <div ref={end} />
+        </div>
+      </div>
+    </StepFrame>
   )
 }

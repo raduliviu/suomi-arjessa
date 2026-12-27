@@ -1,0 +1,10 @@
+.word {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.word p {
+  flex: 1;
+  margin: 0;
+}

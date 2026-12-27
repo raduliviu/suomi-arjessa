@@ -1,0 +1,26 @@
+/* A labelled text field with its buttons below. */
+.field {
+  margin-bottom: 12px;
+}
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--soft);
+}
+.field input {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 16px;
+  margin-bottom: 10px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 20px;
+}
+.keys {
+  display: flex;
+  gap: 10px;
+}
+.keys > :last-child {
+  flex: 1;
+}

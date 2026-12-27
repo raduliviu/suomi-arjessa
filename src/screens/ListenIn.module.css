@@ -1,0 +1,6 @@
+.questions {
+  margin-top: 28px;
+}
+.questions > * + * {
+  margin-top: 28px;
+}

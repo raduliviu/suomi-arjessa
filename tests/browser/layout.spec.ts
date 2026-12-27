@@ -23,3 +23,18 @@ test('the main button fills its column and is not underlined', async ({ guest: p
     await expect(button).toHaveCSS('text-decoration-line', 'none')
   }
 })
+
+test('everything to press is at least 44 px high', async ({ learner: page }) => {
+  const steps = ['listen', 'phrases', 'pattern', 'ear', 'roleplay', 'quick', 'mission']
+  const pages = ['/today', '/path', '/words', '/settings', '/reports', '/words/review', '/chapters/cafe']
+  for (const address of [...pages, ...steps.map((s) => `/chapters/cafe/${s}`)]) {
+    await page.goto(address)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const small = await page
+      .locator('button, select, input, .button, nav a, header a')
+      .evaluateAll((all) =>
+        all.filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 44).map((e) => e.outerHTML),
+      )
+    expect(small, address).toEqual([])
+  }
+})

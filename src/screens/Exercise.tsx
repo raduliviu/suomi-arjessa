@@ -2,13 +2,16 @@ import { useState } from 'react'
 import type { Exercise as E } from '../../content/types.ts'
 import { checkAnswer, type Result } from '../lib/answer.ts'
 import { useFinnishVoice } from '../lib/speech.ts'
+import { Feedback } from '../components/Feedback.tsx'
 import { Choose, FlagButton, Listen, TypeBox } from './bits.tsx'
+import css from './Exercise.module.css'
 
 const verdict: Record<Result, string> = {
   correct: 'Oikein! Correct.',
   almost: 'Almost. Mind the dots.',
   wrong: 'Not quite.',
 }
+const tone = { correct: 'good', almost: 'plain', wrong: 'bad' } as const
 const solution = (e: E) =>
   e.kind === 'choose' ? e.say : e.kind === 'gap' ? `${e.before} ${e.answers[0]}` : e.answers[0]!
 
@@ -16,7 +19,7 @@ function Build({ tiles, onAnswer }: { tiles: string[]; onAnswer: (v: string) => 
   const [used, setUsed] = useState<number[]>([])
   return (
     <div>
-      <div className="built" aria-live="polite" lang="fi">
+      <div className={css.built} aria-live="polite" lang="fi">
         {used.map((k) => (
           <button key={k} onClick={() => setUsed(used.filter((x) => x !== k))} aria-label={`Remove ${tiles[k]}`}>
             {tiles[k]}
@@ -55,7 +58,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
   }
 
   return (
-    <div className="exercise">
+    <div>
       {e.kind === 'choose' && (
         <>
           <h2>{voice ? 'What do you hear?' : 'What does this mean?'}</h2>
@@ -78,7 +81,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
         <>
           <h2>{e.en}</h2>
           <p className="big" lang="fi">
-            {e.before} <span className="gap">{result ? given : `${e.base}?`}</span>
+            {e.before} <span className={css.gap}>{result ? given : `${e.base}?`}</span>
           </p>
           {!result && <TypeBox label={`The right form of "${e.base}"`} onAnswer={check} />}
         </>
@@ -105,11 +108,10 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
 
       <div aria-live="polite">
         {result && (
-          <div className={`feedback ${result}`}>
-            <b>{verdict[result]}</b>
+          <Feedback tone={tone[result]} title={verdict[result]}>
             {(result !== 'correct' || e.kind === 'build') && (
-              <div className="row">
-                <p className="answer" lang="fi">
+              <div className={css.solution}>
+                <p className={css.answer} lang="fi">
                   {solution(e)}
                 </p>
                 <Listen text={solution(e)} />
@@ -117,7 +119,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
             )}
             {e.kind === 'choose' && result === 'wrong' && <p>It means: {e.answer}</p>}
             {e.kind === 'gap' && <p>{e.why}</p>}
-          </div>
+          </Feedback>
         )}
       </div>
       {result && (

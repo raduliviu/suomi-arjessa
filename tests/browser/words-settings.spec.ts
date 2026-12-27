@@ -28,7 +28,7 @@ async function visitedBefore(page: Page, cards: object) {
 }
 /** Gets to Settings without reloading, so unsaved changes stay in memory. */
 async function toSettings(page: Page) {
-  await link(page, '← At the café').click()
+  await link(page, 'Close and go back to At the café').click()
   await link(page, 'Today').click()
   await page.getByRole('main').getByRole('link', { name: 'Settings' }).click()
   await expect(heading(page, 'Settings')).toBeVisible()
@@ -62,7 +62,7 @@ test('the review card shows the count and time, and review clears a word', async
   await answer(page, 'kahvi')
   await tap(page, 'Next')
   await expect(page.getByText('All caught up. Hyvää työtä!')).toBeVisible()
-  await link(page, 'Back to Words').click()
+  await page.getByRole('link', { name: 'Back to Words', exact: true }).click()
   await expect(page.getByText('kahvi', { exact: true })).toBeVisible()
   await expect(page.getByText('1 to review')).toHaveCount(0)
 })

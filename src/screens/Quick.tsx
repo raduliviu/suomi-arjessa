@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import type { Chapter, Word } from '../../content/types.ts'
-import { NextStep, Top } from './bits.tsx'
+import { StepFrame } from '../components/StepFrame.tsx'
+import shared from './bits.module.css'
+import { NextStep } from './bits.tsx'
+import css from './Quick.module.css'
 
 const shuffle = <T,>(xs: T[]) =>
   xs
@@ -28,16 +31,17 @@ export function Quick({ chapter }: { chapter: Chapter }) {
 
   if (!card)
     return (
-      <div className="page">
-        <Top chapter={chapter} title="Quick round">
-          <p>
-            {times.length === 0
-              ? `${words.length} phrases you already know. Do it once calmly, then again a little faster. The point is to stop translating in your head.`
-              : 'Same phrases, new order.'}
-          </p>
-        </Top>
+      <StepFrame
+        chapter={chapter}
+        title="Quick round"
+        intro={
+          times.length === 0
+            ? `${words.length} phrases you already know. Do it once calmly, then again a little faster. The point is to stop translating in your head.`
+            : 'Same phrases, new order.'
+        }
+      >
         {times.length > 0 && (
-          <ol className="times">
+          <ol className={css.times}>
             {times.map((t, k) => (
               <li key={k}>
                 <span>Round {k + 1}</span>
@@ -50,19 +54,16 @@ export function Quick({ chapter }: { chapter: Chapter }) {
           {times.length ? 'Go again' : 'Start'}
         </button>
         {times.length > 0 && <NextStep chapter={chapter} from="quick" />}
-      </div>
+      </StepFrame>
     )
   return (
-    <div className="page">
-      <Top chapter={chapter} title={card.w.en}>
-        <progress value={i} max={cards.length} aria-label={`${i + 1} of ${cards.length}`} />
-      </Top>
-      <div className="options" lang="fi">
+    <StepFrame chapter={chapter} title={card.w.en} progress={{ at: i + 1, of: cards.length }}>
+      <div className={shared.options} lang="fi">
         {card.options.map((o) => (
           <button
             key={o.id}
             disabled={slip?.id === o.id}
-            className={slip?.id === o.id ? 'wrong' : ''}
+            className={slip?.id === o.id ? shared.wrong : ''}
             onClick={() => {
               if (o !== card.w) return setSlip(o)
               setSlip(undefined)
@@ -75,6 +76,6 @@ export function Quick({ chapter }: { chapter: Chapter }) {
         ))}
       </div>
       {slip && <p role="status">That one means "{slip.en}". Try another.</p>}
-    </div>
+    </StepFrame>
   )
 }

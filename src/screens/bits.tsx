@@ -1,34 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { STEP_IDS, type StepId } from '../../content/steps.ts'
 import type { Chapter, Choice } from '../../content/types.ts'
+import field from '../components/Field.module.css'
 import { useProgress } from '../lib/progress-context.ts'
+import css from './bits.module.css'
 import { chooseVoice, speak, useFinnishVoice, useVoices } from '../lib/speech.ts'
-
-/** Without a chapter, the way back leads to Words. */
-export function Top({ chapter, title, children }: { chapter?: Chapter; title: string; children?: ReactNode }) {
-  return (
-    <header className="top">
-      {chapter ? (
-        <Link to="/chapters/$chapterId" params={{ chapterId: chapter.id }} className="back">
-          ← {chapter.title}
-        </Link>
-      ) : (
-        <Link to="/words" className="back">
-          ← Words
-        </Link>
-      )}
-      <h1>{title}</h1>
-      {children}
-    </header>
-  )
-}
 
 /** `hidden` keeps the word out of the label, so it isn't given away. */
 export function Listen({ text, label = 'Listen', hidden }: { text: string; label?: string; hidden?: boolean }) {
   if (!useFinnishVoice()) return null
   return (
-    <button className="listen" onClick={() => speak(text)} aria-label={hidden ? label : `${label}: ${text}`}>
+    <button className={css.listen} onClick={() => speak(text)} aria-label={hidden ? label : `${label}: ${text}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
         <path
@@ -49,7 +32,7 @@ export function VoiceMenu() {
   if (names.length < 2) return null
   const sample = 'Hei! Kaksi kahvia, kiitos.'
   return (
-    <div className="voice">
+    <div className={css.voice}>
       <label htmlFor="voice">Voice</label>
       <select
         id="voice"
@@ -94,13 +77,13 @@ export function Choose({ c, lang, onPick }: { c: Choice; lang?: string; onPick: 
   return (
     <div>
       {c.question && <h2>{c.question}</h2>}
-      <div className="options">
+      <div className={css.options}>
         {c.options.map((o) => (
           <button
             key={o}
             lang={lang}
             disabled={!!given}
-            className={given && o === c.answer ? 'right' : o === given ? 'wrong' : ''}
+            className={given && o === c.answer ? css.right : o === given ? css.wrong : ''}
             onClick={() => {
               setGiven(o)
               onPick(o === c.answer)
@@ -143,7 +126,7 @@ export function FlagButton({ text }: { text: string }) {
     )
   return (
     <form
-      className="flagform"
+      className={field.field}
       onSubmit={(e) => {
         e.preventDefault()
         flag(text, note.trim())
@@ -172,7 +155,7 @@ export function TypeBox({
   const [v, setV] = useState('')
   return (
     <form
-      className="typebox"
+      className={field.field}
       onSubmit={(e) => {
         e.preventDefault()
         if (v.trim()) onAnswer(v)
@@ -190,7 +173,7 @@ export function TypeBox({
         autoCorrect="off"
         spellCheck={false}
       />
-      <div className="keys">
+      <div className={field.keys}>
         {['ä', 'ö'].map((k) => (
           <button
             key={k}

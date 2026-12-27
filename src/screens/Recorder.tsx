@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import css from './Recorder.module.css'
 
 /** Records in the browser only. Nothing is uploaded or kept. */
 export function Recorder() {
@@ -45,9 +46,9 @@ export function Recorder() {
   if (state === 'blocked')
     return <p className="tip">The microphone isn't available here. Say it aloud anyway, two or three times.</p>
   return (
-    <div className="recorder">
+    <div className={css.recorder}>
       {state === 'recording' ? (
-        <button className="recording" onClick={() => rec.current?.stop()}>
+        <button className={css.recording} onClick={() => rec.current?.stop()}>
           Stop recording
         </button>
       ) : (

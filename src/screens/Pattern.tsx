@@ -2,48 +2,51 @@ import { useState } from 'react'
 import type { Chapter } from '../../content/types.ts'
 import { partsOf } from '../chapters/index.ts'
 import { useProgress } from '../lib/progress-context.ts'
-import { Choose, NextStep, Top } from './bits.tsx'
+import { StepFrame } from '../components/StepFrame.tsx'
+import { Choose, NextStep } from './bits.tsx'
 import { Exercise } from './Exercise.tsx'
+import css from './Pattern.module.css'
 
 export function Pattern({ chapter }: { chapter: Chapter }) {
-  const { state, gradeWord } = useProgress()
+  const { state, setStep, gradeWord } = useProgress()
   const { PatternPractice } = partsOf(chapter.id)
   const [seen, setSeen] = useState(false)
-  const [i, setI] = useState(-1)
+  const count = chapter.gaps.length
+  const saved = state.steps[chapter.id]?.pattern
+  // Saved positions count from 1. 0 is the explanation.
+  const [i, setI] = useState(saved && !saved.done ? Math.min(saved.position, count) - 1 : -1)
+  const open = (k: number) => {
+    const last = k >= count
+    setStep(chapter.id, 'pattern', { done: last || !!saved?.done, position: last ? 0 : k + 1 })
+    setI(k)
+  }
   const gap = chapter.gaps[i]
-  if (i >= chapter.gaps.length)
+  if (i >= count)
     return (
-      <div className="page">
-        <Top chapter={chapter} title="That's the pattern" />
+      <StepFrame chapter={chapter} title="That's the pattern">
         <p>
           You don't need to get it right every time. People will understand <i lang="fi">kaksi kahvi</i>, and the ending
           will settle in as you hear it again and again.
         </p>
         <NextStep chapter={chapter} from="pattern" />
-      </div>
+      </StepFrame>
     )
   if (gap)
     return (
-      <div className="page">
-        <Top chapter={chapter} title="Try it">
-          <progress value={i} max={chapter.gaps.length} aria-label={`${i + 1} of ${chapter.gaps.length}`} />
-        </Top>
+      <StepFrame chapter={chapter} title="Try it" progress={{ at: i + 1, of: count }}>
         <Exercise
           key={gap.id}
           e={gap}
-          onNext={() => setI(i + 1)}
+          onNext={() => open(i + 1)}
           onResult={(r) => {
             if (r !== 'correct' || !state.cards[gap.wordId]) gradeWord(gap.wordId, r)
           }}
         />
-      </div>
+      </StepFrame>
     )
   return (
-    <div className="page">
-      <Top chapter={chapter} title={chapter.steps.pattern.name}>
-        <p>Look at each pair. What's different?</p>
-      </Top>
-      <ul className="pairs" lang="fi">
+    <StepFrame chapter={chapter} title={chapter.steps.pattern.name} intro="Look at each pair. What's different?">
+      <ul className={css.pairs} lang="fi">
         {chapter.noticing.pairs.map(([a, b]) => (
           <li key={a}>
             <span>{a}</span>
@@ -58,7 +61,7 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
           <button
             className="primary wide"
             onClick={() => {
-              setI(0)
+              open(0)
               scrollTo(0, 0)
             }}
           >
@@ -66,6 +69,6 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
           </button>
         </>
       )}
-    </div>
+    </StepFrame>
   )
 }

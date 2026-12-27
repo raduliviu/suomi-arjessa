@@ -1,0 +1,12 @@
+.recorder {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.recorder audio {
+  width: 100%;
+}
+.recording {
+  border-color: var(--bad);
+  color: var(--bad);
+}

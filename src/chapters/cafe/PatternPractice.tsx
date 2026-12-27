@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Chapter } from '../../../content/types.ts'
 import { Ending, FlagButton, Listen } from '../../screens/bits.tsx'
+import css from './PatternPractice.module.css'
 
 const numbers = ['yksi', 'kaksi', 'kolme', 'neljä', 'viisi']
 
@@ -11,7 +12,7 @@ function Counter({ chapter }: { chapter: Chapter }) {
   const ending = n > 1 ? item.ending : ''
   const phrase = `${numbers[n - 1]} ${item.base}${ending}`
   return (
-    <div className="order">
+    <div className={css.order}>
       <p className="big" aria-live="polite">
         <span lang="fi">{numbers[n - 1]}</span> <Ending base={item.base} ending={ending} />
       </p>
@@ -44,7 +45,7 @@ export function PatternPractice({ chapter }: { chapter: Chapter }) {
       <Counter chapter={chapter} />
       <section>
         <h2>Which ending?</h2>
-        <ul className="rules">
+        <ul className={css.rules}>
           <li>
             <b>One vowel at the end:</b> add -a or -ä. <Ending base="kahvi" ending="a" />
           </li>

@@ -56,6 +56,7 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
           <p>{chapter.outcome}</p>
           <h2 className={css.mission}>Your mission</h2>
           <p>{chapter.mission.task}</p>
+          <p className="quiet">The Finnish here has not yet been checked by a Finnish speaker.</p>
         </div>
       </div>
     </>

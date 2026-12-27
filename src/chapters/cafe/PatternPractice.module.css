@@ -1,0 +1,20 @@
+.order {
+  --listen: var(--bg);
+  margin-bottom: 30px;
+  padding: 24px 20px 14px;
+  border-radius: 18px;
+  background: var(--field);
+}
+.order output {
+  min-width: 1.5em;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+}
+.rules {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+.rules li {
+  margin-bottom: 8px;
+}

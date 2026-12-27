@@ -100,7 +100,7 @@ test('leaving a page stops the voice', async ({ page }) => {
   await open(page, '/chapters/cafe/listen')
   await page.evaluate(() => Object.assign(window, { lineMs: 300 }))
   await tap(page, 'Play the conversation')
-  await page.getByRole('link', { name: '← At the café' }).click()
+  await page.getByRole('link', { name: 'Close and go back to At the café' }).click()
   await expect(page.getByRole('heading', { name: 'Kahvilassa' })).toBeVisible()
   const heard = (await spoken(page)).length
   await page.waitForTimeout(400)

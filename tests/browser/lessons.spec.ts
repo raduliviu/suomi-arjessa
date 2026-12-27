@@ -1,4 +1,4 @@
-import { answer, expect, onward, playPhrases, right, say, step, tap, test } from './fixtures.ts'
+import { answer, expect, onward, playPhrases, quickRound, right, say, step, tap, test } from './fixtures.ts'
 
 test('listen in shows text after the first answer', async ({ learner: page }) => {
   await step(page, /^Listen in/)
@@ -65,21 +65,11 @@ test('the barista repeats, corrects and gives tips', async ({ learner: page }) =
   await onward(page, 'Next: quick round')
 })
 
-const means: Record<string, string> = {
-  'Could I have a coffee?': 'Saisinko kahvin?',
-  'Anything else?': 'Tuleeko muuta?',
-  'Nothing else, thanks.': 'Ei muuta, kiitos.',
-  'Two coffees, please.': 'Kaksi kahvia, kiitos.',
-  'By card or in cash?': 'Kortilla vai käteisellä?',
-  'By card, please.': 'Kortilla, kiitos.',
-  'How much is it?': 'Paljonko se maksaa?',
-  'What would you like?': 'Mitä saisi olla?',
-}
 test('quick round, twice', async ({ learner: page }) => {
   await step(page, /^Quick round/)
   for (const start of ['Start', 'Go again']) {
     await tap(page, start)
-    for (let k = 0; k < 8; k++) await tap(page, means[await page.locator('h1').innerText()]!)
+    await quickRound(page)
   }
   await expect(page.getByText('Round 2')).toBeVisible()
   await onward(page, 'Next: order a real coffee')
@@ -90,4 +80,45 @@ test('the mission can be ticked', async ({ learner: page }) => {
   await expect(page.getByText('Voidaanko puhua suomea?')).toBeVisible()
   await tap(page, 'I did it')
   await expect(page.getByRole('button', { name: 'Done! Tap to undo' })).toBeVisible()
+})
+
+test('X returns to the chapter', async ({ learner: page }) => {
+  for (const name of [/^Listen in/, /^Phrases/, /^One coffee/, /^Train/, /^Order from/, /^Quick/, /^Order a real/]) {
+    await step(page, name)
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Close and go back to At the café' }).click()
+    await expect(page).toHaveURL(/\/chapters\/cafe$/)
+  }
+  await page.goto('/words/review')
+  await page.getByRole('link', { name: 'Close and go back to Words' }).click()
+  await expect(page).toHaveURL(/\/words$/)
+})
+
+test('Pattern remembers your place', async ({ learner: page }) => {
+  await step(page, /^One coffee/)
+  await tap(page, 'The word gets a new ending')
+  await tap(page, 'Try it yourself')
+  for (const w of ['kahvia', 'korvapuustia']) {
+    await answer(page, w)
+    await tap(page, 'Next')
+  }
+  await expect(page.getByRole('progressbar', { name: '3 of 4' })).toBeVisible()
+  await expect(page.getByText('Not saved yet')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('progressbar', { name: '3 of 4' })).toBeVisible()
+  await page.getByRole('link', { name: 'Close and go back to At the café' }).click()
+  await expect(page.getByRole('link', { name: /^One coffee/ })).toContainText('Continue at 3 of 4')
+})
+
+test('the role-play keeps the order in view on wide screens', async ({ learner: page }) => {
+  await step(page, /^Order from the barista/)
+  const order = page.getByText('Your order:')
+  const talk = page.getByRole('main').getByRole('list')
+  const places = async () => [(await order.boundingBox())!, (await talk.boundingBox())!] as const
+  const [above, below] = await places()
+  expect(above.y + above.height).toBeLessThanOrEqual(below.y)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const [left, right] = await places()
+  expect(left.x + left.width).toBeLessThanOrEqual(right.x)
+  expect(Math.abs(left.y - right.y)).toBeLessThan(80)
 })

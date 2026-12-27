@@ -1,0 +1,49 @@
+.listen {
+  flex: none;
+  width: var(--listen-size, 52px);
+  height: var(--listen-size, 52px);
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--listen, var(--field));
+  border-color: var(--listen, var(--field));
+  color: var(--link);
+}
+.listen svg {
+  display: block;
+  width: 26px;
+  margin: 0 auto;
+}
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.voice select {
+  flex: 1;
+  max-width: 260px;
+  min-height: 48px;
+  padding: 8px 14px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+.options {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.options button {
+  min-height: 54px;
+  text-align: start;
+}
+.options .right {
+  border-color: var(--good);
+  opacity: 1;
+}
+.options .wrong {
+  border-color: var(--bad);
+  opacity: 1;
+}
