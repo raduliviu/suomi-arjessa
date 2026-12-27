@@ -11,8 +11,8 @@ export interface Progress {
   /** False when this browser can't keep a guest's progress. */
   keeps: boolean
   status: SaveStatus
-  /** The session ended by itself, with changes still waiting. */
-  signedOut: boolean
+  /** The session ended by itself. It was noticed while saving answers, or when signing out everywhere. */
+  signedOut?: 'saving' | 'everywhere'
   /** A guest's progress that couldn't be moved into the account, so far or at all. */
   left?: 'retry' | 'refused'
   gradeWord: (wordId: string, result: Result) => void

@@ -47,6 +47,8 @@ test('every other problem says what to do', async ({ guest: page }) => {
   await page.goto('/sign-in')
   await askFor(page, 'not-an-address')
   await says("That doesn't look like an email address.")
+  await askFor(page, 'jörg@example.com')
+  await says("That address can't be used here. Check it for typos, or use another one.")
   await answer(502, { code: 'EMAIL_NOT_SENT' })
   await askFor(page, 'ann@example.com')
   await says("The email couldn't be sent. Try again.")

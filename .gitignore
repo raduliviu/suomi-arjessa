@@ -2,6 +2,11 @@ node_modules
 dist
 dist-preview
 data
+# Wherever DB_PATH puts them
+*.db
+*.db-*
+*.db.*
+secret
 .env
 shots
 .vitest/

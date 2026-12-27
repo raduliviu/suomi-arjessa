@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -135,6 +136,12 @@ test('a code that could not be sent is reported and does not count', async () =>
   sending = async () => {}
   expect((await ask('a@example.com')).status).toBe(200)
 })
+test('an address that cannot be used is named as the problem', async () => {
+  const res = await ask('jörg@example.com')
+  expect(res.status).toBe(400)
+  expect(await res.json()).toMatchObject({ code: 'INVALID_EMAIL' })
+  expect(sent).toEqual([])
+})
 test('asking looks the same whether or not the account exists', async () => {
   await ask('a@example.com')
   await enter('a@example.com', code())
@@ -204,6 +211,12 @@ test('in production, missing settings stop the start and are named', () => {
   expect(() => settings({ ...good, BETTER_AUTH_URL: undefined })).toThrow('BETTER_AUTH_URL')
   expect(() => settings({ ...good, BETTER_AUTH_URL: 'http://example.com' })).toThrow('BETTER_AUTH_URL')
   expect(() => settings(good)).toThrow('No email service is set up yet')
+})
+test('git ignores a database and its secret wherever they are in the project', () => {
+  const names = ['secret', 'my.db', 'my.db-wal', 'my.db-shm', 'my.db-journal', 'my.db.before-003']
+  const files = names.flatMap((name) => [name, `elsewhere/${name}`])
+  const { stdout } = spawnSync('git', ['check-ignore', '--no-index', ...files], { encoding: 'utf8' })
+  expect(stdout.trim().split('\n')).toEqual(files)
 })
 test('on your own computer, one secret is made and kept', () => {
   const folder = mkdtempSync(join(tmpdir(), 'suomi-set-'))

@@ -17,7 +17,7 @@ Settings, all optional on your own computer:
 | `BETTER_AUTH_SECRET` | Signs the sign-in cookies, at least 32 characters. Without it, one is made and kept beside the database. |
 | `BETTER_AUTH_URL`    | The site's own address. Normally `http://localhost:8787`.                                                |
 | `PORT`               | Normally 8787.                                                                                           |
-| `DB_PATH`            | Normally `data/progress.db`.                                                                             |
+| `DB_PATH`            | Normally `data/progress.db`. Elsewhere in the project, end it in `.db` so Git ignores it.                |
 
 With `NODE_ENV=production` the server refuses to start until an email service is connected in `server/mail.ts`.
 

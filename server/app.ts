@@ -25,11 +25,11 @@ import {
   stepSchema,
 } from './schemas.ts'
 
-/** Answers 400 when the JSON sent doesn't fit the schema. */
-const body = <T>(schema: ZodType<T>) =>
+/** Answers 400 when the JSON sent doesn't fit the schema. The code tells the app what is wrong. */
+const body = <T>(schema: ZodType<T>, code?: string) =>
   validator('json', (value, c) => {
     const result = schema.safeParse(value)
-    return result.success ? result.data : c.json({ error: 'That did not look right.' }, 400)
+    return result.success ? result.data : c.json({ error: 'That did not look right.', code }, 400)
   })
 
 /** Where a request comes from. Read from the connection, because anyone can write anything in a header. */
@@ -115,7 +115,7 @@ export function createApp({
 
   // The routes are chained so that the app knows every address and what it takes.
   const routes = app
-    .post('/api/auth/email-otp/send-verification-otp', body(codeSchema), async (c) => {
+    .post('/api/auth/email-otp/send-verification-otp', body(codeSchema, 'INVALID_EMAIL'), async (c) => {
       const asked = c.req.valid('json')
       const key = `code:${asked.email}`
       const wait = take(key, codeRules, now())

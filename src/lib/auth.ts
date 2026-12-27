@@ -37,6 +37,8 @@ function inWords({ status, code, retryAfter = 0 }: Failure): string {
       return `You can ask for a new code in ${count(retryAfter, 'second')}.`
     case 'CODE_TOO_MANY':
       return `That's a lot of codes. Try again in ${count(Math.ceil(retryAfter / 60), 'minute')}.`
+    case 'INVALID_EMAIL':
+      return "That address can't be used here. Check it for typos, or use another one."
     case 'EMAIL_NOT_SENT':
       return "The email couldn't be sent. Try again."
   }
@@ -66,8 +68,12 @@ export const enterCode = (email: string, otp: string) => attempt(() => client().
 export async function endSession(): Promise<void> {
   if (await attempt(() => client().signOut())) throw new Error('Could not sign out')
 }
-export async function endEverySession(): Promise<void> {
-  if (await attempt(() => client().revokeSessions())) throw new Error('Could not sign out')
+/** False when nobody was signed in here any more, so nothing could be ended. */
+export async function endEverySession(): Promise<boolean> {
+  const { error } = await client().revokeSessions()
+  if (error?.status === 401) return false
+  if (error) throw new Error('Could not sign out')
+  return true
 }
 /** Deletes the account of whoever is signed in. Needs a fresh code. */
 export const removeAccount = (code: string) =>

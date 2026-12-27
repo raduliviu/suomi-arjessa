@@ -43,6 +43,21 @@ test('when a session ends, the sign-in page says why, and what waits is still sh
   await expect(page.getByText('Not saved yet')).toBeHidden({ timeout: 10_000 })
 })
 
+test('a retry after the session ended does not lose the way back to the lesson', async ({ learner: page, site }) => {
+  await step(page, /^Phrases/)
+  await page.route('**/api/chapters/**', (r) => r.fulfill({ status: 503 }), { times: 1 })
+  await tap(page, 'Next')
+  await expect(page.getByText('Not saved yet')).toBeVisible()
+  await page.context().clearCookies()
+  await tap(page, 'Next')
+  await expect(page.getByText("You've been signed out.")).toBeVisible()
+  // The first answer would have been tried again after 4 seconds.
+  await page.waitForTimeout(4500)
+  expect(new URL(page.url()).searchParams.get('returnTo')).toBe('/chapters/cafe/phrases')
+  await site.signIn(page)
+  await expect(page.getByText('3 of 32')).toBeVisible()
+})
+
 test('an ordinary sign-in says nothing about being signed out', async ({ guest: page }) => {
   await page.goto('/sign-in')
   await expect(page.getByLabel('Your email')).toBeVisible()

@@ -116,6 +116,20 @@ test('a 401 reports locked and keeps the change waiting', async () => {
   expect(store.pending()).toBe(0)
 })
 
+test('once a session has ended, an earlier retry does not report it again', async () => {
+  const fetch = answers(503, 401, 401, 401)
+  const store = serverStore(300)
+  const status = vi.fn()
+  store.onStatus(status)
+  store.saveStep('cafe', 'phrases', { done: false, position: 1 })
+  await vi.waitFor(() => expect(status).toHaveBeenLastCalledWith('retrying'))
+  store.saveStep('cafe', 'phrases', { done: false, position: 2 })
+  await vi.waitFor(() => expect(status).toHaveBeenLastCalledWith('locked'))
+  await new Promise((r) => setTimeout(r, 400))
+  expect(status.mock.calls.flat()).toEqual(['retrying', 'locked'])
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(store.pending()).toBe(1)
+})
 test('a refused change is reported and not resent, and the rest still goes', async () => {
   const fetch = answers(403)
   const store = serverStore(5)

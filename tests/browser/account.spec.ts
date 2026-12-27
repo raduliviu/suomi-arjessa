@@ -93,3 +93,18 @@ test('sign out everywhere ends other devices, and saves first', async ({ learner
   await expect(page.getByRole('link', { name: /At the café/ })).toContainText('1 of 7')
   await elsewhere.close()
 })
+
+test('sign out everywhere, when already signed out here, asks to sign in again', async ({ learner: page, site }) => {
+  await page.goto('/settings')
+  await expect(page.getByText(OWNER)).toBeVisible()
+  await page.context().clearCookies()
+  await tap(page, 'Sign out everywhere')
+  await expect(
+    page.getByText('You were already signed out here. Sign in again, then sign out everywhere from Settings.'),
+  ).toBeVisible()
+  await expect(page.getByText("You've been signed out.")).toHaveCount(0)
+  await site.signIn(page)
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+  await tap(page, 'Sign out everywhere')
+  await expect(signInLink(page)).toBeVisible()
+})

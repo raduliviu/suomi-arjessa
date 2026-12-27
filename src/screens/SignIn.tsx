@@ -34,7 +34,13 @@ function Email({
   return (
     <div className="page">
       <h1 className={css.title}>Sign in</h1>
-      {signedOut && <p role="status">You've been signed out. Sign in again to save your latest answers.</p>}
+      {signedOut && (
+        <p role="status">
+          {signedOut === 'saving'
+            ? "You've been signed out. Sign in again to save your latest answers."
+            : 'You were already signed out here. Sign in again, then sign out everywhere from Settings.'}
+        </p>
+      )}
       <p>We'll email you a six-digit code. New here? This creates your account.</p>
       <form
         className={field.field}

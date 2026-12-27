@@ -42,7 +42,7 @@ export function App() {
   const [session, setSession] = useState<Session>()
   const [failed, setFailed] = useState(false)
   const [status, setStatus] = useState<SaveStatus>('ok')
-  const [signedOut, setSignedOut] = useState(false)
+  const [signedOut, setSignedOut] = useState<Progress['signedOut']>()
   const [left, setLeft] = useState<Progress['left']>()
 
   /** The only way to put someone's progress on screen. From then on, changes are theirs. */
@@ -77,7 +77,7 @@ export function App() {
       flushSync(() => {
         show(next)
         setStatus(next.store === account && account.pending() > 0 ? 'retrying' : 'ok')
-        setSignedOut(false)
+        setSignedOut(undefined)
       })
       await router.invalidate()
     },
@@ -119,7 +119,7 @@ export function App() {
       const from = router.state.location.pathname
       void guestSession()
         .then(switchTo)
-        .then(() => setSignedOut(true))
+        .then(() => setSignedOut('saving'))
         .then(() => router.navigate({ to: '/sign-in', search: { returnTo: from } }))
     })
     void open().then(fetchPages)
@@ -241,7 +241,14 @@ export function App() {
       },
       flush: () => store.flush(),
       async signOut(everywhere) {
-        await (everywhere ? endEverySession() : endSession())
+        if (!everywhere) await endSession()
+        else if (!(await endEverySession())) {
+          // Only someone signed in can sign out the other devices.
+          await switchTo(await guestSession())
+          setSignedOut('everywhere')
+          await router.navigate({ to: '/sign-in', search: { returnTo: '/settings' } })
+          return
+        }
         account.drop()
         await switchTo(await guestSession())
       },

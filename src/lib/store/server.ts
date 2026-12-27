@@ -29,6 +29,8 @@ export function serverStore(retryMs = 4000): Store & {
   let tell: (s: SaveStatus) => void = () => {}
 
   const sendAll = async (): Promise<boolean> => {
+    // This is that retry, or comes before it.
+    clearTimeout(retry)
     try {
       for (let next; (next = waiting.entries().next().value);) {
         const [key, request] = next
@@ -47,7 +49,6 @@ export function serverStore(retryMs = 4000): Store & {
       return true
     } catch {
       tell('retrying')
-      clearTimeout(retry)
       retry = setTimeout(flush, retryMs)
       return false
     }
