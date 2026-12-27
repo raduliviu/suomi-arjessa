@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
@@ -103,5 +105,21 @@ test('a failed change leaves the database as it was', () => {
     .map((t) => t.name)
   expect(tables.filter((t) => t !== 'migrations')).toEqual(['items'])
   expect(db.prepare('SELECT count(*) AS n FROM items').get()).toEqual({ n: 2 })
+  db.close()
+})
+
+test('a database another program is using for a moment is waited for', async () => {
+  const db = openDb(path)
+  const holdIt = `
+    const { DatabaseSync } = require('node:sqlite')
+    const db = new DatabaseSync(process.argv[1])
+    db.exec('BEGIN EXCLUSIVE')
+    console.log('held')
+    setTimeout(() => db.exec('COMMIT'), 300)`
+  const other = spawn(process.execPath, ['-e', holdIt, path], { stdio: ['ignore', 'pipe', 'inherit'] })
+  const ended = once(other, 'exit')
+  await once(other.stdout, 'data')
+  expect(db.state('ann')).toEqual({ cards: {}, steps: {} })
+  await ended
   db.close()
 })

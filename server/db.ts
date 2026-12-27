@@ -26,7 +26,8 @@ export interface StepRow {
 
 export function openDb(path: string) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
-  const db = new DatabaseSync(path)
+  // Waits up to 5 seconds when another program is using the file, instead of failing at once.
+  const db = new DatabaseSync(path, { timeout: 5000 })
   migrate(db, path)
 
   const reads = (prefix: '' | 'old_') => ({

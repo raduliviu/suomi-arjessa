@@ -43,7 +43,7 @@ export const test = base.extend<{ site: Site; guest: Page; learner: Page }>({
       return found()!
     }
     const forgetLimits = () => {
-      const db = new DatabaseSync(join(folder, 'progress.db'))
+      const db = new DatabaseSync(join(folder, 'progress.db'), { timeout: 5000 })
       db.exec('DELETE FROM uses')
       db.close()
     }
