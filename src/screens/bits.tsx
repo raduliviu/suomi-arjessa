@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { STEP_IDS, type StepId } from '../../content/steps.ts'
 import type { Chapter, Choice } from '../../content/types.ts'
 import { Feedback } from '../components/Feedback.tsx'
 import field from '../components/Field.module.css'
 import { useProgress } from '../lib/progress-context.ts'
+import { preview } from '../lib/preview.ts'
+import { sendReport } from '../lib/reports.ts'
 import css from './bits.module.css'
 import { chooseVoice, speak, useFinnishVoice, useVoices } from '../lib/speech.ts'
 
@@ -128,16 +130,18 @@ export const Ending = ({ base, ending }: { base: string; ending: string }) => (
 )
 
 export function FlagButton({ text }: { text: string }) {
-  const { flag, state } = useProgress()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const [sent, setSent] = useState(false)
-  // Only the owner has a list to add to so far.
-  if (!state.user?.isOwner) return null
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // The preview has no server to send it to.
+  if (preview) return null
   if (sent)
     return (
       <p className="quiet" role="status">
-        Saved to your list to check.
+        Sent. Thank you.
       </p>
     )
   if (!open)
@@ -149,15 +153,27 @@ export function FlagButton({ text }: { text: string }) {
   return (
     <form
       className={field.field}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
-        flag(text, note.trim())
-        setSent(true)
+        setBusy(true)
+        setFailed(false)
+        const worked = await sendReport({ text, note: note.trim(), page: pathname })
+        setBusy(false)
+        if (worked) setSent(true)
+        else setFailed(true)
       }}
     >
       <label htmlFor="flag-note">What looks wrong with "{text}"? You can leave this empty.</label>
       <input id="flag-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} autoFocus />
-      <button className="primary">Save</button>{' '}
+      <p className="quiet">This is sent to the person who runs the site.</p>
+      {failed && (
+        <p role="alert" className="error">
+          That couldn't be sent. Try again.
+        </p>
+      )}
+      <button className="primary" disabled={busy}>
+        Send
+      </button>{' '}
       <button type="button" className="link" onClick={() => setOpen(false)}>
         Cancel
       </button>

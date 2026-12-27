@@ -46,7 +46,6 @@ const state = async (email?: string) =>
     user: { id: string; email: string; isOwner: boolean }
     cards: Record<string, unknown>
     steps: Record<string, unknown>
-    flags: unknown[]
   }
 
 test('nothing is readable without signing in', async () => {
@@ -97,38 +96,62 @@ test('the owner is known by email address, and takes over the old progress', asy
     cards: { kahvi: card() },
   })
 })
-test('only the owner has the list of Finnish to check', async () => {
-  const ann = await cookie('ann@example.com')
-  const flag = { id: 'f1', text: 'x', note: '', page: '', createdAt: '2026-12-26T10:00:00.000Z' }
-  expect((await app.request('/api/flags', json('POST', flag, ann))).status).toBe(404)
-  expect((await app.request('/api/flags', json('POST', flag, await cookie()))).status).toBe(204)
-  expect((await app.request('/api/flags/f1', json('DELETE', {}, ann))).status).toBe(404)
-  expect([(await state('ann@example.com')).flags, (await state()).flags]).toEqual([[], [flag]])
+const report = { text: 'kaksi teetä', note: 'Too formal?', page: '/chapters/cafe/phrases' }
+const send = (body: object, headers: Record<string, string> = {}) => {
+  const request = json('POST', body)
+  return app.request('/api/reports', { ...request, headers: { ...request.headers, ...headers } })
+}
+const reports = async () =>
+  (await (await app.request('/api/reports', { headers: { cookie: await cookie() } })).json()) as { id: string }[]
+
+test('a guest can report, and the row says nothing about who sent it', async () => {
+  expect((await send(report)).status).toBe(204)
+  expect((await send(report, { cookie: await cookie('ann@example.com') })).status).toBe(204)
+  expect(await reports()).toEqual(
+    Array(2).fill({ ...report, id: expect.any(String), createdAt: expect.stringMatching(/^\d{4}-.*Z$/) }),
+  )
+  const columns = db.raw.prepare("SELECT name FROM pragma_table_info('reports')").all()
+  expect(columns.map((c) => c.name)).toEqual(['id', 'text', 'note', 'page', 'created_at'])
+})
+test('only the owner can read or remove reports', async () => {
+  await send(report)
+  const [{ id }] = (await reports()) as [{ id: string }]
+  for (const c of ['', await cookie('ann@example.com')]) {
+    expect((await app.request('/api/reports', { headers: { cookie: c } })).status).toBe(404)
+    expect((await app.request(`/api/reports/${id}`, json('DELETE', {}, c))).status).toBe(404)
+  }
+  expect(await reports()).toHaveLength(1)
+  expect((await app.request(`/api/reports/${id}`, json('DELETE', {}, await cookie()))).status).toBe(204)
+  expect(await reports()).toEqual([])
+})
+test('ten reports an hour from one address', async () => {
+  for (let k = 0; k < 10; k++) expect((await send(report)).status).toBe(204)
+  expect((await send(report, { 'x-client-ip': '10.0.0.1' })).status).toBe(429)
+  expect(await reports()).toHaveLength(10)
+})
+test('a report that is too long, or points outside the app, is 400', async () => {
+  for (const wrong of [
+    { text: 'x'.repeat(2001) },
+    { note: 'x'.repeat(301) },
+    { text: '' },
+    { page: 'https://evil.example' },
+    { page: '//evil.example' },
+  ])
+    expect((await send({ ...report, ...wrong })).status, JSON.stringify(wrong).slice(0, 40)).toBe(400)
 })
 const card = () => JSON.parse(JSON.stringify(grade(undefined, 'wrong', new Date('2026-12-27T10:00:00Z')))) as object
 const put = async (path: string, body: unknown) => (await app.request(path, json('PUT', body, await cookie()))).status
 
 test('progress comes back as saved', async () => {
   const c = await cookie()
-  const flag = {
-    id: 'f1',
-    text: 'kaksi teetä',
-    note: '',
-    page: '/chapters/cafe/phrases',
-    createdAt: '2026-12-26T10:00:00.000Z',
-  }
   expect(await put('/api/cards/kahvi', card())).toBe(204)
   expect(await put('/api/chapters/cafe/steps/phrases', { done: false, position: 4 })).toBe(204)
-  expect((await app.request('/api/flags', json('POST', flag, c))).status).toBe(204)
   const read = async () => (await app.request('/api/state', { headers: { cookie: c } })).json()
   expect(await read()).toEqual({
     user: { id: expect.any(String), email: 'owner@example.com', isOwner: true },
     cards: { kahvi: card() },
     steps: { cafe: { phrases: { done: false, position: 4, updatedAt: expect.any(String) } } },
-    flags: [flag],
   })
-  await app.request('/api/flags/f1', { method: 'DELETE', headers: { cookie: c, 'sec-fetch-site': 'same-origin' } })
-  expect((await read()).flags).toEqual([])
 })
 test('unknown chapter, step or word is 400', async () => {
   const step = { done: true, position: 0 }
@@ -155,7 +178,7 @@ test('broken JSON is 400', async () => {
 test("another site can't change anything", async () => {
   const c = await cookie()
   const form = { cookie: c, origin: 'https://evil.example', 'content-type': 'text/plain' }
-  expect((await app.request('/api/flags', { method: 'POST', body: '{}', headers: form })).status).toBe(403)
+  expect((await app.request('/api/reports', { method: 'POST', body: '{}', headers: form })).status).toBe(403)
 })
 test('any page address returns the app, but a missing file does not', async () => {
   const dist = mkdtempSync(join(tmpdir(), 'suomi-dist-'))

@@ -18,8 +18,6 @@ export interface Progress {
   advance: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
   /** Saves a step exactly as given, so it can also be undone. */
   setStep: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
-  flag: (text: string, note: string) => void
-  unflag: (id: string) => void
   /** Resolves to a problem, or undefined when it worked. */
   signIn: (email: string, code: string) => Promise<Problem | undefined>
   /** Sends what is waiting. True when nothing is left. */

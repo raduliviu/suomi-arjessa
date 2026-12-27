@@ -17,7 +17,7 @@ import type { AppState } from '../src/lib/store/types.ts'
 const now = new Date('2026-12-27T10:00:00Z')
 const later = new Date('2026-12-28T10:00:00Z')
 const card = grade(undefined, 'wrong', now)
-const state = (part: Partial<AppState> = {}): AppState => ({ cards: {}, steps: {}, flags: [], ...part })
+const state = (part: Partial<AppState> = {}): AppState => ({ cards: {}, steps: {}, ...part })
 const done = (ids: readonly StepId[], day = 1) =>
   Object.fromEntries(ids.map((id) => [id, { done: true, position: 0, updatedAt: `2026-12-0${day}T10:00:00.000Z` }]))
 const first = { ...cafe, id: 'first' }

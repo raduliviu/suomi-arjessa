@@ -37,7 +37,7 @@ test('pattern accepts missing dots as almost', async ({ learner: page }) => {
   await expect(page.getByText('Almost. Mind the dots.')).toBeVisible()
   await tap(page, 'This looks wrong')
   await page.getByLabel(/What looks wrong/).fill('Is this natural?')
-  await tap(page, 'Save')
+  await tap(page, 'Send')
   await tap(page, 'Next')
   await onward(page, 'Next: train your ear')
   await onward(page, 'Next: order from the barista')

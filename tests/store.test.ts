@@ -19,7 +19,7 @@ function memory(start: Record<string, string> = {}): Storage {
     setItem: (k, v) => void m.set(k, v),
   }
 }
-const empty = { cards: {}, steps: {}, flags: [] }
+const empty = { cards: {}, steps: {} }
 
 test("a guest's progress comes back, with real dates", async () => {
   const storage = memory()
@@ -30,7 +30,6 @@ test("a guest's progress comes back, with real dates", async () => {
   expect(again).toEqual({
     cards: { kahvi: card },
     steps: { cafe: { phrases: { done: false, position: 4, updatedAt: now.toISOString() } } },
-    flags: [],
   })
   expect(again!.cards.kahvi!.due).toBeInstanceOf(Date)
 })
@@ -121,7 +120,7 @@ test('a 401 reports locked and keeps the change waiting', async () => {
   const store = serverStore(5)
   const status = vi.fn()
   store.onStatus(status)
-  store.removeFlag('f1')
+  store.saveCard('kahvi', card)
   expect(await store.flush()).toBe(false)
   expect(status.mock.calls.flat()).toContain('locked')
   expect(store.pending()).toBe(1)

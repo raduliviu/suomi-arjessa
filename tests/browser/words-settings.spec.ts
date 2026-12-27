@@ -123,27 +123,49 @@ test('signing out without a connection says so', async ({ learner: page }) => {
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeEnabled()
 })
 
-test('"This looks wrong" shows for the owner and not for guests', async ({ guest: page, site }) => {
-  const wrong = page.getByRole('button', { name: 'This looks wrong' })
-  await page.goto('/chapters/cafe/phrases')
-  await expect(heading(page, 'Ordering one thing')).toBeVisible()
-  await expect(wrong).toHaveCount(0)
-  await page.goto('/sign-in?returnTo=/chapters/cafe/phrases')
-  await site.signIn(page)
-  await expect(wrong).toBeVisible()
-})
-
-test('Reports lists text, note, page and date, and can remove one', async ({ learner: page }) => {
+test('a guest reports Finnish that looks wrong, and the owner finds it', async ({ guest: page, site }) => {
   await page.goto('/chapters/cafe/phrases')
   await tap(page, 'This looks wrong')
+  await expect(page.getByText('This is sent to the person who runs the site.')).toBeVisible()
   await page.getByLabel(/What looks wrong/).fill('Too formal?')
-  await tap(page, 'Save')
-  await toSettings(page)
-  await link(page, 'Finnish to check (1)').click()
+  // If it can't be sent, what was typed stays.
+  await page.route('**/api/reports', (r) => r.abort(), { times: 1 })
+  await tap(page, 'Send')
+  await expect(page.getByRole('alert')).toHaveText("That couldn't be sent. Try again.")
+  await expect(page.getByLabel(/What looks wrong/)).toHaveValue('Too formal?')
+  await tap(page, 'Send')
+  await expect(page.getByText('Sent. Thank you.')).toBeVisible()
+
+  // The longest one there is: a whole conversation.
+  await page.goto('/chapters/cafe/listen')
+  await tap(page, 'One tea')
+  await tap(page, 'By card')
+  await tap(page, 'This looks wrong')
+  await tap(page, 'Send')
+  await expect(page.getByText('Sent. Thank you.')).toBeVisible()
+
+  await page.goto('/sign-in?returnTo=/settings')
+  await site.signIn(page)
+  await link(page, 'Finnish to check').click()
+  await expect(page.getByRole('listitem')).toHaveCount(2)
   const report = page.getByRole('listitem').filter({ hasText: 'Too formal?' })
   await expect(report).toContainText('kahvi')
   await expect(report).toContainText(String(new Date().getFullYear()))
   await expect(report.getByRole('link', { name: '/chapters/cafe/phrases' })).toBeVisible()
+  await page.route('**/api/reports/*', (r) => r.abort(), { times: 1 })
   await report.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByRole('alert')).toHaveText("That couldn't be removed. Try again.")
+  await report.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await tap(page, 'Remove')
   await expect(page.getByText('Nothing here yet.')).toBeVisible()
+})
+
+test('someone else who is signed in has no list of reports', async ({ guest: page, site }) => {
+  await page.goto('/sign-in?returnTo=/settings')
+  await site.signIn(page, 'ann@example.com')
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(link(page, 'Finnish to check')).toHaveCount(0)
+  await page.goto('/reports')
+  await expect(heading(page, 'Not found')).toBeVisible()
 })

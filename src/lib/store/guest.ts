@@ -82,7 +82,7 @@ export function guestStore(
     }
   }
 
-  const current = (): AppState => ({ ...structuredClone(read()), flags: [] })
+  const current = (): AppState => structuredClone(read())
 
   return {
     kind: 'guest',
@@ -100,9 +100,6 @@ export function guestStore(
       change((s) => {
         s.steps[chapterId] = { ...s.steps[chapterId], [stepId]: { done, position, updatedAt: now().toISOString() } }
       }),
-    // Guests can't send reports, so the app doesn't offer them.
-    addFlag: () => {},
-    removeFlag: () => {},
     pending: () => 0,
     flush: async () => true,
     onStatus: () => {},

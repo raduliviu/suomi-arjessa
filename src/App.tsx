@@ -136,21 +136,6 @@ export function App() {
       setStep,
       advance: (chapterId, stepId, step) =>
         setStep(chapterId, stepId, furthest(latest().steps[chapterId]?.[stepId], step)),
-      flag(text, note) {
-        const flag = {
-          page: router.state.location.pathname,
-          id: `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
-          text,
-          note,
-          createdAt: new Date().toISOString(),
-        }
-        store.addFlag(flag)
-        update((s) => ({ ...s, flags: [...s.flags, flag] }))
-      },
-      unflag(id) {
-        store.removeFlag(id)
-        update((s) => ({ ...s, flags: s.flags.filter((f) => f.id !== id) }))
-      },
       async signIn(email, code) {
         const problem = await enterCode(email, code)
         if (problem) return problem
@@ -173,7 +158,7 @@ export function App() {
       },
       clearGuest() {
         guest.clear()
-        update(() => ({ cards: {}, steps: {}, flags: [] }))
+        update(() => ({ cards: {}, steps: {} }))
       },
     }
   }, [session, status, signedOut, switchTo])

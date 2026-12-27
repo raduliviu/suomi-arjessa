@@ -19,12 +19,15 @@ export type CardJson = z.infer<typeof cardSchema>
 
 export const stepSchema = z.object({ done: z.boolean(), position: count.max(1000) })
 
-export const flagSchema = z.object({
-  id: z.string().regex(/^[\w-]{1,64}$/),
-  text: z.string(),
-  note: z.string(),
-  page: z.string(),
-  createdAt: z.iso.datetime(),
+export const reportSchema = z.object({
+  /** Listen in sends its whole conversation. */
+  text: z.string().min(1).max(2000),
+  note: z.string().max(300),
+  /** An address inside the app. */
+  page: z
+    .string()
+    .max(300)
+    .regex(/^\/(?![/\\])/),
 })
 
 /** Asking for a sign-in code. Better Auth has more types, which this app doesn't use. */

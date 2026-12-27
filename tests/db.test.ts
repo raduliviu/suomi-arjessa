@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vite-plus/test'
-import { openDb, SHARED } from '../server/db.ts'
+import { openDb } from '../server/db.ts'
 import { migrate } from '../server/migrate.ts'
 
 let folder: string, path: string
@@ -29,7 +29,7 @@ const copies = () => readdirSync(folder).filter((f) => f.includes('before'))
 test('old progress moves into the café chapter', () => {
   oldDatabase()
   const db = openDb(path)
-  expect(db.flags(SHARED)).toEqual([{ ...flag, page: '' }])
+  expect(db.reports()).toEqual([{ ...flag, page: '' }])
   db.raw.exec("INSERT INTO user VALUES ('me', '', 'me@example.com', 1, NULL, '', '')")
   db.adoptOld('me')
   const state = db.state('me')
@@ -84,14 +84,11 @@ test('people are kept apart', () => {
   const now = new Date('2026-12-27T10:00:00Z')
   db.saveCard('a', 'kahvi', { reps: 1 })
   db.saveStep('a', 'cafe', 'listen', { done: true, position: 0 }, now)
-  db.addFlag('a', { ...flag, page: '/words' })
   expect(db.state('b')).toEqual({ cards: {}, steps: {} })
-  db.removeFlag('b', 'f1')
   expect(db.state('a')).toEqual({
     cards: { kahvi: { reps: 1 } },
     steps: { cafe: { listen: { done: true, position: 0, updatedAt: now.toISOString() } } },
   })
-  expect(db.flags('a')).toEqual([{ ...flag, page: '/words' }])
 })
 test('a failed change leaves the database as it was', () => {
   const db = new DatabaseSync(path)

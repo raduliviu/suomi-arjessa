@@ -71,7 +71,7 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
       const res = await api.state.$get()
       if (res.status === 401) return undefined
       if (!res.ok) throw new Error('Could not load')
-      const { user, cards, steps, flags } = await res.json()
+      const { user, cards, steps } = await res.json()
       // Someone else signed in, so what was waiting can never be saved.
       if (owner !== user.id) drop()
       owner = user.id
@@ -79,7 +79,6 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
         user,
         cards: Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, reviveCard(c)])),
         steps,
-        flags,
       }
     },
     saveCard: (wordId, card) =>
@@ -91,8 +90,6 @@ export function serverStore(retryMs = 4000): Store & { drop: () => void } {
           from(),
         ),
       ),
-    addFlag: (flag) => send(`flag/${flag.id}`, () => api.flags.$post({ json: flag }, from())),
-    removeFlag: (id) => send(`flag/${id}`, () => api.flags[':id'].$delete({ param: { id } }, from())),
     pending: () => waiting.size,
     flush,
     /** Forgets every change that is still waiting. */

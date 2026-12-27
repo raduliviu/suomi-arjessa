@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -6,9 +7,10 @@ import { migrate } from './migrate.ts'
 import type { CardJson } from './schemas.ts'
 
 /** Whose name is on everything saved before there were accounts. */
-export const SHARED = 'shared'
+const SHARED = 'shared'
 
-export interface Flag {
+/** Finnish that looked wrong to someone. */
+export interface Report {
   id: string
   text: string
   note: string
@@ -39,22 +41,17 @@ export function openDb(path: string) {
     `INSERT INTO steps VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, chapter_id, step_id)
      DO UPDATE SET done = excluded.done, position = excluded.position, updated_at = excluded.updated_at`,
   )
-  const flags = db.prepare(
-    'SELECT id, text, note, page, created_at AS createdAt FROM flags WHERE user_id = ? ORDER BY created_at, rowid',
+  const reports = db.prepare(
+    'SELECT id, text, note, page, created_at AS createdAt FROM reports ORDER BY created_at, rowid',
   )
-  const putFlag = db.prepare(
-    `INSERT INTO flags (user_id, id, text, note, page, created_at) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT (user_id, id) DO UPDATE SET text = excluded.text, note = excluded.note`,
-  )
-  const dropFlag = db.prepare('DELETE FROM flags WHERE user_id = ? AND id = ?')
-
+  const putReport = db.prepare('INSERT INTO reports VALUES (?, ?, ?, ?, ?)')
+  const dropReport = db.prepare('DELETE FROM reports WHERE id = ?')
   const ended = {
     session: db.prepare('DELETE FROM session WHERE expiresAt <= ?'),
     verification: db.prepare('DELETE FROM verification WHERE expiresAt <= ?'),
     rateLimit: db.prepare('DELETE FROM rateLimit WHERE lastRequest <= ?'),
     uses: db.prepare('DELETE FROM uses WHERE at <= ?'),
   }
-
   const emailOf = db.prepare('SELECT email FROM user WHERE id = ?')
   const dropCodes = db.prepare('DELETE FROM verification WHERE identifier = ?')
   const dropUses = db.prepare('DELETE FROM uses WHERE key = ?')
@@ -102,7 +99,6 @@ export function openDb(path: string) {
       ended.uses.run(+now - 60 * 60 * 1000)
     },
     state: (userId: string): Progress => progress(own, userId),
-    flags: (userId: string) => flags.all(userId).map((f) => ({ ...f }) as unknown as Flag),
     saveCard(userId: string, wordId: string, card: unknown) {
       putCard.run(userId, wordId, JSON.stringify(card))
     },
@@ -128,11 +124,12 @@ export function openDb(path: string) {
         dropUser.run(userId)
       })
     },
-    addFlag(userId: string, flag: Flag) {
-      putFlag.run(userId, flag.id, flag.text, flag.note, flag.page, flag.createdAt)
+    reports: () => reports.all().map((r) => ({ ...r }) as unknown as Report),
+    addReport({ text, note, page }: Pick<Report, 'text' | 'note' | 'page'>, now: Date) {
+      putReport.run(randomUUID(), text, note, page, now.toISOString())
     },
-    removeFlag(userId: string, id: string) {
-      dropFlag.run(userId, id)
+    removeReport(id: string) {
+      dropReport.run(id)
     },
     close: () => db.close(),
   }

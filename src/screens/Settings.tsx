@@ -18,18 +18,16 @@ export function Settings() {
       <section>
         <h2>About the Finnish</h2>
         <p>The Finnish here has not yet been checked by a Finnish speaker.</p>
-        {isOwner && <p>Use "This looks wrong" in a lesson whenever you're unsure.</p>}
-        {isOwner && <ReportsLink />}
+        {!preview && <p>Use "This looks wrong" in a lesson whenever you're unsure.</p>}
+        {isOwner && (
+          <Link to="/reports" className="button">
+            Finnish to check
+          </Link>
+        )}
       </section>
     </div>
   )
 }
-
-const ReportsLink = () => (
-  <Link to="/reports" className="button">
-    Finnish to check ({useProgress().state.flags.length})
-  </Link>
-)
 
 function Guest() {
   const { state, keeps, clearGuest } = useProgress()

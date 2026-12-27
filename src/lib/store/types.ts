@@ -6,13 +6,6 @@ export interface StepState {
   position: number
   updatedAt: string
 }
-export interface Flag {
-  id: string
-  text: string
-  note: string
-  page: string
-  createdAt: string
-}
 export interface User {
   id: string
   email: string
@@ -25,7 +18,6 @@ export interface AppState {
   cards: Record<string, Card>
   /** By chapter, then by step. */
   steps: Record<string, Partial<Record<StepId, StepState>>>
-  flags: Flag[]
 }
 
 /** `locked`: the session ended. `refused`: the server turned a change down, and it was dropped. */
@@ -38,8 +30,6 @@ export interface Store {
   load: () => Promise<AppState | undefined>
   saveCard: (wordId: string, card: Card) => void
   saveStep: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
-  addFlag: (flag: Flag) => void
-  removeFlag: (id: string) => void
   /** How many changes are not yet confirmed. */
   pending: () => number
   /** Tries to send everything now. True when nothing is left. */
