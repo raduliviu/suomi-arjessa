@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { StepId } from '../../content/types.ts'
+import type { StepId } from '../../content/steps.ts'
 import type { Result } from './answer.ts'
 import type { AppState, StepState } from './store.ts'
 

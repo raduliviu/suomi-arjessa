@@ -1,5 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { cafe } from '../content/cafe.ts'
+import { builtChapters, chapters, findChapter, findWord, stages } from '../content/chapters.ts'
 import { checkAnswer } from '../src/lib/answer.ts'
 import { lessonFor, recallFor } from '../src/lib/lesson.ts'
 
@@ -53,4 +54,20 @@ test('a group is shown first, then recalled', () => {
     'recall',
   ])
   expect(l).toHaveLength(32)
+})
+test('there are 12 chapters in three stages, in order', () => {
+  expect(chapters.map((c) => c.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+  expect(new Set(chapters.map((c) => c.id)).size).toBe(12)
+  expect(stages.map((s) => chapters.filter((c) => c.stage === s.number).length)).toEqual([4, 4, 4])
+  for (const c of chapters) if (c.chapter) expect(c.chapter.id).toBe(c.id)
+})
+test('word ids are unique across all chapters', () => {
+  const ids = builtChapters.flatMap((c) => c.words.map((w) => w.id))
+  expect(new Set(ids).size).toBe(ids.length)
+})
+test('chapters and words are found by id, and only real ones', () => {
+  expect(findChapter('cafe')).toBe(cafe)
+  expect(findChapter('hello')).toBeUndefined()
+  expect(findWord('kahvi')).toEqual({ word: cafe.words[0], chapter: cafe })
+  expect(findWord('toString')).toBeUndefined()
 })

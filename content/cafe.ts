@@ -4,6 +4,7 @@ export const cafe: Chapter = {
   id: 'cafe',
   title: 'At the café',
   titleFi: 'Kahvilassa',
+  outcome: 'Order a drink and a bun, understand what staff ask you, and pay.',
   conversation: {
     lines: [
       { who: 'staff', fi: 'Hei! Mitä saisi olla?', en: 'Hi! What would you like?', spoken: 'Moi! Mitä sais olla?' },

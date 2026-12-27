@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import type { Choice, StepId } from '../../content/types.ts'
+import type { StepId } from '../../content/steps.ts'
+import type { Choice } from '../../content/types.ts'
 import { useApp } from '../lib/context.ts'
 import { after } from '../steps.ts'
 import { chooseVoice, speak, useFinnishVoice, useVoices } from '../lib/speech.ts'

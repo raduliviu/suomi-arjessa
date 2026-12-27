@@ -1,4 +1,4 @@
-import type { StepId } from '../content/types.ts'
+import type { StepId } from '../content/steps.ts'
 
 export const steps: { id: StepId; name: string; about: string }[] = [
   { id: 'listen', name: 'Listen in', about: 'A short café conversation' },

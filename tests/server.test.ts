@@ -1,6 +1,10 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { beforeEach, expect, test } from 'vite-plus/test'
 import { createApp } from '../server/app.ts'
 import { openDb } from '../server/db.ts'
+import { grade } from '../src/lib/review.ts'
 
 let app: ReturnType<typeof createApp>
 beforeEach(() => {
@@ -22,32 +26,65 @@ test('wrong passcodes are refused, then slowed down', async () => {
   for (let i = 0; i < 5; i++) expect((await login('no')).status).toBe(401)
   expect((await login()).status).toBe(429)
 })
+const card = () => JSON.parse(JSON.stringify(grade(undefined, 'wrong', new Date('2026-12-27T10:00:00Z')))) as object
+const put = async (path: string, body: unknown) => (await app.request(path, json('PUT', body, await cookie()))).status
+
 test('progress comes back as saved', async () => {
   const c = await cookie()
-  expect((await app.request('/api/cards/kahvi', json('PUT', { due: '2026-12-27' }, c))).status).toBe(204)
-  expect((await app.request('/api/steps/phrases', json('PUT', { done: false, position: 4 }, c))).status).toBe(204)
-  const flag = { id: 'f1', text: 'kaksi teetä', note: '', createdAt: '2026-12-26' }
+  const flag = { id: 'f1', text: 'kaksi teetä', note: '', createdAt: '2026-12-26T10:00:00.000Z' }
+  expect(await put('/api/cards/kahvi', card())).toBe(204)
+  expect(await put('/api/chapters/cafe/steps/phrases', { done: false, position: 4 })).toBe(204)
   expect((await app.request('/api/flags', json('POST', flag, c))).status).toBe(204)
   const read = async () => (await app.request('/api/state', { headers: { cookie: c } })).json()
-  expect(await read()).toMatchObject({
-    cards: { kahvi: { due: '2026-12-27' } },
-    steps: { phrases: { done: false, position: 4 } },
+  expect(await read()).toEqual({
+    cards: { kahvi: card() },
+    steps: { cafe: { phrases: { done: false, position: 4, updatedAt: expect.any(String) } } },
     flags: [flag],
   })
-  await app.request('/api/flags/f1', { method: 'DELETE', headers: { cookie: c } })
+  await app.request('/api/flags/f1', { method: 'DELETE', headers: { cookie: c, 'sec-fetch-site': 'same-origin' } })
   expect((await read()).flags).toEqual([])
 })
-test('bad input is refused', async () => {
+test('unknown chapter, step or word is 400', async () => {
+  const step = { done: true, position: 0 }
+  expect(await put('/api/chapters/hello/steps/listen', step)).toBe(400)
+  expect(await put('/api/chapters/cafe/steps/dance', step)).toBe(400)
+  expect(await put('/api/cards/nope', card())).toBe(400)
+  expect(await put('/api/cards/constructor', card())).toBe(400)
+})
+test('a card with a missing or wrong field is 400', async () => {
+  const { due: _, ...noDue } = card() as { due: string }
+  expect(await put('/api/cards/kahvi', noDue)).toBe(400)
+  expect(await put('/api/cards/kahvi', { ...card(), reps: 'many' })).toBe(400)
+  expect(await put('/api/cards/kahvi', { ...card(), due: 'soon' })).toBe(400)
+})
+test('a position below 0, above 1000 or not whole is 400', async () => {
+  for (const position of [-1, 1001, 1.5, '4'])
+    expect(await put('/api/chapters/cafe/steps/phrases', { done: false, position })).toBe(400)
+  expect(await put('/api/chapters/cafe/steps/phrases', { done: 'yes', position: 0 })).toBe(400)
+})
+test('broken JSON is 400', async () => {
+  const res = await app.request('/api/cards/kahvi', { ...json('PUT', {}, await cookie()), body: '{oops' })
+  expect(res.status).toBe(400)
+})
+test("another site can't change anything", async () => {
   const c = await cookie()
-  expect((await app.request('/api/steps/dance', json('PUT', { done: true, position: 0 }, c))).status).toBe(400)
-  expect((await app.request('/api/steps/listen', json('PUT', { done: 'yes' }, c))).status).toBe(400)
-  expect(
-    (
-      await app.request('/api/cards/kahvi', {
-        method: 'PUT',
-        body: '{oops',
-        headers: { cookie: c },
-      })
-    ).status,
-  ).toBe(400)
+  const form = { cookie: c, origin: 'https://evil.example', 'content-type': 'text/plain' }
+  expect((await app.request('/api/flags', { method: 'POST', body: '{}', headers: form })).status).toBe(403)
+})
+test('signing out clears the session', async () => {
+  const res = await app.request('/api/logout', json('POST', {}, await cookie()))
+  expect(res.status).toBe(204)
+  expect(res.headers.get('set-cookie')).toMatch(/^session=;.*Max-Age=0/)
+})
+test('any page address returns the app, but a missing file does not', async () => {
+  const dist = mkdtempSync(join(tmpdir(), 'suomi-dist-'))
+  writeFileSync(join(dist, 'index.html'), '<title>the app</title>')
+  writeFileSync(join(dist, 'real.js'), 'yes')
+  app = createApp({ db: openDb(':memory:'), passcode: 'pulla-123', dist })
+  for (const path of ['/', '/today', '/chapters/cafe/phrases'])
+    expect(await (await app.request(path)).text(), path).toContain('the app')
+  expect(await (await app.request('/real.js')).text()).toBe('yes')
+  for (const path of ['/assets/missing.js', '/favicon.ico']) expect((await app.request(path)).status, path).toBe(404)
+  expect((await app.request('/api/nope', { headers: { cookie: await cookie() } })).status).toBe(404)
+  rmSync(dist, { recursive: true })
 })

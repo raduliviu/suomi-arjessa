@@ -1,5 +1,4 @@
 import { serve } from '@hono/node-server'
-import { serveStatic } from '@hono/node-server/serve-static'
 import { createApp } from './app.ts'
 import { openDb } from './db.ts'
 
@@ -13,6 +12,6 @@ const app = createApp({
   db: openDb(process.env.DB_PATH ?? 'data/progress.db'),
   passcode,
   secure: process.env.NODE_ENV === 'production',
+  dist: './dist',
 })
-app.use('*', serveStatic({ root: './dist' }))
 serve({ fetch: app.fetch, port }, (info) => console.log(`Ready on http://localhost:${info.port}`))

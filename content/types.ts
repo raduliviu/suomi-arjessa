@@ -1,5 +1,3 @@
-export type StepId = 'listen' | 'phrases' | 'pattern' | 'ear' | 'roleplay' | 'quick' | 'mission'
-
 export interface Word {
   id: string
   fi: string
@@ -47,6 +45,8 @@ export interface Chapter {
   id: string
   title: string
   titleFi: string
+  /** What you can do by the end, in one sentence. */
+  outcome: string
   conversation: { lines: Line[]; gist: Choice; detail: Choice }
   words: Word[]
   groups: { title: string; ids: string[] }[]

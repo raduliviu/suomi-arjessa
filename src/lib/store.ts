@@ -1,4 +1,7 @@
-import type { StepId } from '../../content/types.ts'
+import { hc } from 'hono/client'
+import type { StepId } from '../../content/steps.ts'
+import type { Api } from '../../server/app.ts'
+import type { CardJson } from '../../server/schemas.ts'
 import { reviveCard, type Card } from './review.ts'
 
 export interface StepState {
@@ -30,14 +33,21 @@ export interface Store {
   onStatus: (listener: (s: SaveStatus) => void) => void
 }
 
-const revive = (s: AppState): AppState => ({
-  ...s,
-  cards: Object.fromEntries(Object.entries(s.cards).map(([id, c]) => [id, reviveCard(c)])),
+const reviveAll = (cards: Record<string, Parameters<typeof reviveCard>[0]>) =>
+  Object.fromEntries(Object.entries(cards).map(([id, c]) => [id, reviveCard(c)]))
+
+const toJson = (card: Card): CardJson => ({
+  ...card,
+  due: card.due.toISOString(),
+  last_review: card.last_review?.toISOString(),
 })
 
 export function serverStore(retryMs = 4000): Store {
+  const api = hc<Api>('/').api
+  // The only chapter so far.
+  const chapterId = 'cafe'
   // Only the newest write per item matters, so a retry never overwrites something newer.
-  const waiting = new Map<string, RequestInit & { url: string }>()
+  const waiting = new Map<string, () => Promise<Response>>()
   let busy = false
   let tell: (s: SaveStatus) => void = () => {}
 
@@ -46,11 +56,11 @@ export function serverStore(retryMs = 4000): Store {
     busy = true
     try {
       for (let next; (next = waiting.entries().next().value);) {
-        const [key, { url, ...init }] = next
-        const res = await fetch(url, init)
+        const [key, request] = next
+        const res = await request()
         if (res.status === 401) return tell('locked')
         if (res.status >= 500) throw new Error(String(res.status))
-        if (waiting.get(key) === next[1]) waiting.delete(key)
+        if (waiting.get(key) === request) waiting.delete(key)
       }
       tell('ok')
     } catch {
@@ -60,38 +70,35 @@ export function serverStore(retryMs = 4000): Store {
       busy = false
     }
   }
-  const send = (key: string, method: string, url: string, body?: unknown) => {
-    waiting.set(key, {
-      url,
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: body === undefined ? null : JSON.stringify(body),
-    })
+  const send = (key: string, request: () => Promise<Response>) => {
+    waiting.set(key, request)
     void flush()
   }
   return {
     async load() {
-      const res = await fetch('/api/state')
+      const res = await api.state.$get()
       if (res.status === 401) return undefined
       if (!res.ok) throw new Error('Could not load')
-      return revive(await res.json())
+      const { cards, steps, flags } = await res.json()
+      return { cards: reviveAll(cards), steps: steps[chapterId] ?? {}, flags }
     },
     async login(passcode) {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ passcode }),
-      })
+      const res = await api.login.$post({ json: { passcode } })
       if (res.ok) {
         await flush()
         return undefined
       }
-      return ((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Could not log in. Try again.'
+      const told = (await res.json().catch(() => ({}))) as { error?: string }
+      return told.error ?? 'Could not log in. Try again.'
     },
-    saveCard: (id, card) => send(`card/${id}`, 'PUT', `/api/cards/${id}`, card),
-    saveStep: (id, step) => send(`step/${id}`, 'PUT', `/api/steps/${id}`, step),
-    addFlag: (flag) => send(`flag/${flag.id}`, 'POST', '/api/flags', flag),
-    removeFlag: (id) => send(`flag/${id}`, 'DELETE', `/api/flags/${id}`),
+    saveCard: (wordId, card) =>
+      send(`card/${wordId}`, () => api.cards[':wordId'].$put({ param: { wordId }, json: toJson(card) })),
+    saveStep: (stepId, { done, position }) =>
+      send(`step/${stepId}`, () =>
+        api.chapters[':chapterId'].steps[':stepId'].$put({ param: { chapterId, stepId }, json: { done, position } }),
+      ),
+    addFlag: (flag) => send(`flag/${flag.id}`, () => api.flags.$post({ json: flag })),
+    removeFlag: (id) => send(`flag/${id}`, () => api.flags[':id'].$delete({ param: { id } })),
     onStatus: (listener) => {
       tell = listener
     },
@@ -115,7 +122,10 @@ export function browserStore(): Store {
     }
   }
   return {
-    load: async () => revive(structuredClone(state)),
+    load: async () => {
+      const copy = structuredClone(state)
+      return { ...copy, cards: reviveAll(copy.cards) }
+    },
     login: async () => undefined,
     saveCard: (id, card) => {
       state.cards[id] = card
