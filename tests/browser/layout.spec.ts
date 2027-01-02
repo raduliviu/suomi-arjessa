@@ -26,7 +26,17 @@ test('the main button fills its column and is not underlined', async ({ guest: p
 
 test('everything to press is at least 44 px high', async ({ learner: page }) => {
   const steps = ['listen', 'phrases', 'pattern', 'roleplay', 'quick', 'mission']
-  const pages = ['/today', '/path', '/words', '/settings', '/reports', '/words/review', '/chapters/cafe']
+  const pages = [
+    '/today',
+    '/path',
+    '/words',
+    '/grammar',
+    '/grammar/partitive',
+    '/settings',
+    '/reports',
+    '/words/review',
+    '/chapters/cafe',
+  ]
   for (const address of [...pages, ...steps.map((s) => `/chapters/cafe/${s}`)]) {
     await page.goto(address)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

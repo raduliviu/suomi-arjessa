@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { cafe } from '../content/cafe.ts'
-import { builtChapters, chapters, findChapter, findWord, stages } from '../content/chapters.ts'
+import { builtChapters, chapters, findChapter, findTopic, findWord, stages } from '../content/chapters.ts'
 import { checkAnswer } from '../src/lib/answer.ts'
 import { lessonFor, recallFor } from '../src/lib/lesson.ts'
 
@@ -70,4 +70,16 @@ test('chapters and words are found by id, and only real ones', () => {
   expect(findChapter('hello')).toBeUndefined()
   expect(findWord('kahvi')).toEqual({ word: cafe.words[0], chapter: cafe })
   expect(findWord('toString')).toBeUndefined()
+})
+test('grammar topics have unique ids and can be found', () => {
+  const topics = builtChapters.flatMap((c) => c.grammar)
+  expect(new Set(topics.map((t) => t.id)).size).toBe(topics.length)
+  expect(findTopic('partitive')).toEqual({ topic: cafe.grammar[0], chapter: cafe })
+  expect(findTopic('toString')).toBeUndefined()
+})
+test('the grammar page agrees with the exercises about every ending', () => {
+  const shown = cafe.grammar.flatMap((t) => t.rules.flatMap((r) => r.examples))
+  for (const c of cafe.counting)
+    for (const e of shown.filter((x) => x.fi.endsWith(c.base) && x.fi.startsWith('kaksi ')))
+      expect(e.ending).toBe(c.ending)
 })

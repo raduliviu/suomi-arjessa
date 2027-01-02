@@ -54,8 +54,18 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
         <div>
           <h2>By the end you can</h2>
           <p>{chapter.outcome}</p>
-          <h2 className={css.mission}>Your mission</h2>
+          <h2 className={css.more}>Your mission</h2>
           <p>{chapter.mission.task}</p>
+          <h2 className={css.more}>Grammar to look up</h2>
+          <ul className={css.topics}>
+            {chapter.grammar.map((t) => (
+              <li key={t.id}>
+                <Link to="/grammar/$topicId" params={{ topicId: t.id }}>
+                  {t.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <p className="quiet">The Finnish here has not yet been checked by a Finnish speaker.</p>
         </div>
       </div>

@@ -74,11 +74,11 @@ export function Choose({
   )
 }
 
-/** Finnish with its added ending marked. */
-export const Ending = ({ base, ending }: { base: string; ending: string }) => (
+/** Finnish with its added ending, if any, marked. */
+export const Ending = ({ base, ending }: { base: string; ending?: string }) => (
   <span lang="fi">
     {base}
-    <mark>{ending}</mark>
+    {ending && <mark>{ending}</mark>}
   </span>
 )
 

@@ -19,6 +19,8 @@ import { Route as MenuTodayRouteImport } from './routes/_menu/today'
 import { Route as MenuWordsRouteImport } from './routes/_menu/words'
 import { Route as WordsReviewRouteImport } from './routes/words.review'
 import { Route as MenuChaptersChapterIdRouteImport } from './routes/_menu/chapters.$chapterId'
+import { Route as MenuGrammarIndexRouteImport } from './routes/_menu/grammar.index'
+import { Route as MenuGrammarTopicIdRouteImport } from './routes/_menu/grammar.$topicId'
 import { Route as ChaptersChapterIdStepIdRouteImport } from './routes/chapters.$chapterId.$stepId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +72,16 @@ const MenuChaptersChapterIdRoute = MenuChaptersChapterIdRouteImport.update({
   path: '/chapters/$chapterId',
   getParentRoute: () => MenuRoute,
 } as any)
+const MenuGrammarIndexRoute = MenuGrammarIndexRouteImport.update({
+  id: '/grammar/',
+  path: '/grammar/',
+  getParentRoute: () => MenuRoute,
+} as any)
+const MenuGrammarTopicIdRoute = MenuGrammarTopicIdRouteImport.update({
+  id: '/grammar/$topicId',
+  path: '/grammar/$topicId',
+  getParentRoute: () => MenuRoute,
+} as any)
 const ChaptersChapterIdStepIdRoute = ChaptersChapterIdStepIdRouteImport.update({
   id: '/chapters/$chapterId/$stepId',
   path: '/chapters/$chapterId/$stepId',
@@ -86,7 +98,9 @@ export interface FileRoutesByFullPath {
   '/words': typeof MenuWordsRoute
   '/words/review': typeof WordsReviewRoute
   '/chapters/$chapterId': typeof MenuChaptersChapterIdRoute
+  '/grammar/$topicId': typeof MenuGrammarTopicIdRoute
   '/chapters/$chapterId/$stepId': typeof ChaptersChapterIdStepIdRoute
+  '/grammar/': typeof MenuGrammarIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,7 +112,9 @@ export interface FileRoutesByTo {
   '/words': typeof MenuWordsRoute
   '/words/review': typeof WordsReviewRoute
   '/chapters/$chapterId': typeof MenuChaptersChapterIdRoute
+  '/grammar/$topicId': typeof MenuGrammarTopicIdRoute
   '/chapters/$chapterId/$stepId': typeof ChaptersChapterIdStepIdRoute
+  '/grammar': typeof MenuGrammarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,7 +128,9 @@ export interface FileRoutesById {
   '/_menu/words': typeof MenuWordsRoute
   '/words/review': typeof WordsReviewRoute
   '/_menu/chapters/$chapterId': typeof MenuChaptersChapterIdRoute
+  '/_menu/grammar/$topicId': typeof MenuGrammarTopicIdRoute
   '/chapters/$chapterId/$stepId': typeof ChaptersChapterIdStepIdRoute
+  '/_menu/grammar/': typeof MenuGrammarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,7 +144,9 @@ export interface FileRouteTypes {
     | '/words'
     | '/words/review'
     | '/chapters/$chapterId'
+    | '/grammar/$topicId'
     | '/chapters/$chapterId/$stepId'
+    | '/grammar/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,7 +158,9 @@ export interface FileRouteTypes {
     | '/words'
     | '/words/review'
     | '/chapters/$chapterId'
+    | '/grammar/$topicId'
     | '/chapters/$chapterId/$stepId'
+    | '/grammar'
   id:
     | '__root__'
     | '/'
@@ -151,7 +173,9 @@ export interface FileRouteTypes {
     | '/_menu/words'
     | '/words/review'
     | '/_menu/chapters/$chapterId'
+    | '/_menu/grammar/$topicId'
     | '/chapters/$chapterId/$stepId'
+    | '/_menu/grammar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -234,6 +258,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MenuChaptersChapterIdRouteImport
       parentRoute: typeof MenuRoute
     }
+    '/_menu/grammar/': {
+      id: '/_menu/grammar/'
+      path: '/grammar'
+      fullPath: '/grammar/'
+      preLoaderRoute: typeof MenuGrammarIndexRouteImport
+      parentRoute: typeof MenuRoute
+    }
+    '/_menu/grammar/$topicId': {
+      id: '/_menu/grammar/$topicId'
+      path: '/grammar/$topicId'
+      fullPath: '/grammar/$topicId'
+      preLoaderRoute: typeof MenuGrammarTopicIdRouteImport
+      parentRoute: typeof MenuRoute
+    }
     '/chapters/$chapterId/$stepId': {
       id: '/chapters/$chapterId/$stepId'
       path: '/chapters/$chapterId/$stepId'
@@ -251,6 +289,8 @@ interface MenuRouteChildren {
   MenuTodayRoute: typeof MenuTodayRoute
   MenuWordsRoute: typeof MenuWordsRoute
   MenuChaptersChapterIdRoute: typeof MenuChaptersChapterIdRoute
+  MenuGrammarTopicIdRoute: typeof MenuGrammarTopicIdRoute
+  MenuGrammarIndexRoute: typeof MenuGrammarIndexRoute
 }
 
 const MenuRouteChildren: MenuRouteChildren = {
@@ -260,6 +300,8 @@ const MenuRouteChildren: MenuRouteChildren = {
   MenuTodayRoute: MenuTodayRoute,
   MenuWordsRoute: MenuWordsRoute,
   MenuChaptersChapterIdRoute: MenuChaptersChapterIdRoute,
+  MenuGrammarTopicIdRoute: MenuGrammarTopicIdRoute,
+  MenuGrammarIndexRoute: MenuGrammarIndexRoute,
 }
 
 const MenuRouteWithChildren = MenuRoute._addFileChildren(MenuRouteChildren)

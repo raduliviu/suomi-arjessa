@@ -43,7 +43,6 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
             </p>
           )}
           {w.note && <p className="quiet">{w.note}</p>}
-          {i === 0 && chapter.soundTip && <p className="tip">{chapter.soundTip}</p>}
           <button className="primary wide" onClick={next}>
             Next
           </button>

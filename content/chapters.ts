@@ -1,5 +1,5 @@
 import { cafe } from './cafe.ts'
-import type { Chapter, Word } from './types.ts'
+import type { Chapter, GrammarTopic, Word } from './types.ts'
 
 export interface ChapterEntry {
   id: string
@@ -42,6 +42,14 @@ export function findWord(id: string): { word: Word; chapter: Chapter } | undefin
   for (const chapter of builtChapters) {
     const word = chapter.words.find((w) => w.id === id)
     if (word) return { word, chapter }
+  }
+  return undefined
+}
+
+export function findTopic(id: string): { topic: GrammarTopic; chapter: Chapter } | undefined {
+  for (const chapter of builtChapters) {
+    const topic = chapter.grammar.find((t) => t.id === id)
+    if (topic) return { topic, chapter }
   }
   return undefined
 }

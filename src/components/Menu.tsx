@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { PathIcon, SettingsIcon, TodayIcon, WordsIcon } from './icons.tsx'
+import { GrammarIcon, PathIcon, SettingsIcon, TodayIcon, WordsIcon } from './icons.tsx'
 import css from './Menu.module.css'
 
 /** Along the bottom on phones, down the side on wide screens. */
@@ -17,6 +17,9 @@ export function Menu() {
       </Link>
       <Link to="/words">
         <WordsIcon /> Words
+      </Link>
+      <Link to="/grammar">
+        <GrammarIcon /> Grammar
       </Link>
       <Link to="/settings" className={css.settings}>
         <SettingsIcon /> Settings

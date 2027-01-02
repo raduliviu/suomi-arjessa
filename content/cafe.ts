@@ -49,7 +49,12 @@ export const cafe: Chapter = {
   words: [
     { id: 'kahvi', fi: 'kahvi', en: 'coffee' },
     { id: 'tee', fi: 'tee', en: 'tea' },
-    { id: 'pulla', fi: 'pulla', en: 'sweet bun' },
+    {
+      id: 'pulla',
+      fi: 'pulla',
+      en: 'sweet bun',
+      note: 'Hold the ll a little longer. Length matters: tuli is fire, tulli is customs.',
+    },
     { id: 'kiitos', fi: 'kiitos', en: 'thank you', note: 'Also does the job of "please".' },
     { id: 'saisinko', fi: 'Saisinko kahvin?', en: 'Could I have a coffee?', note: 'Learn this one whole for now.' },
     { id: 'yksi', fi: 'yksi', en: 'one', spoken: 'yks' },
@@ -142,7 +147,71 @@ export const cafe: Chapter = {
       why: 'Tee ends in two vowels, so it adds -tä.',
     },
   ],
-  soundTip: 'A double letter is held longer, and it matters: tuli is fire, tuuli is wind, and tulli is customs.',
+  grammar: [
+    {
+      id: 'partitive',
+      title: 'After a number',
+      term: 'The partitive',
+      summary: 'After any number above one, the word gets an ending.',
+      glance: 'yksi kahvi, kaksi kahvia',
+      rules: [
+        { text: 'After yksi, nothing is added.', examples: [{ fi: 'yksi kahvi', en: 'one coffee' }] },
+        {
+          text: 'One vowel at the end: add -a or -ä.',
+          examples: [
+            { fi: 'kaksi kahvi', ending: 'a', en: 'two coffees' },
+            { fi: 'kaksi pulla', ending: 'a', en: 'two buns' },
+            { fi: 'kaksi päivä', ending: 'ä', en: 'two days' },
+          ],
+        },
+        {
+          text: 'Two vowels at the end: add -ta or -tä.',
+          examples: [
+            { fi: 'kaksi maa', ending: 'ta', en: 'two countries' },
+            { fi: 'kaksi tee', ending: 'tä', en: 'two teas' },
+          ],
+        },
+        {
+          text: 'a or ä? Words with a, o or u in them take a. The rest take ä.',
+          examples: [
+            { fi: 'kaksi korvapuusti', ending: 'a', en: 'two cinnamon buns' },
+            { fi: 'kaksi tee', ending: 'tä', en: 'two teas' },
+          ],
+        },
+      ],
+      note: 'Some words work differently, such as many that end in a single -e or in a consonant. They come in later chapters.',
+      practise: 'pattern',
+    },
+    {
+      id: 'sounds',
+      title: 'Long and short sounds',
+      summary: 'A double letter is held longer, and that makes a different word.',
+      glance: 'tuli, tuuli, tulli',
+      rules: [
+        {
+          text: 'A double vowel is a long vowel.',
+          examples: [
+            { fi: 'tuli', en: 'fire' },
+            { fi: 'tuuli', en: 'wind' },
+            { fi: 'tapan', en: 'I kill' },
+            { fi: 'tapaan', en: 'I meet' },
+          ],
+        },
+        {
+          text: 'A double consonant is held too.',
+          examples: [
+            { fi: 'tuli', en: 'fire' },
+            { fi: 'tulli', en: 'customs' },
+            { fi: 'kuka', en: 'who' },
+            { fi: 'kukka', en: 'flower' },
+            { fi: 'mato', en: 'worm' },
+            { fi: 'matto', en: 'rug' },
+          ],
+        },
+      ],
+      note: 'Finnish is written almost exactly as it sounds, so the spelling tells you how long to hold each sound.',
+    },
+  ],
   quick: ['saisinko', 'tuleeko', 'eimuuta', 'kaksikahvia', 'kortillavai', 'kortilla', 'paljonko', 'mitasaisi'],
   mission: {
     task: 'Order something in Finnish at a real café.',

@@ -5,6 +5,8 @@ const pages: [address: string, heading: string, title: string][] = [
   ['/today', 'Today', 'Today · Suomi arjessa'],
   ['/path', 'Path', 'Path · Suomi arjessa'],
   ['/words', 'Words', 'Words · Suomi arjessa'],
+  ['/grammar', 'Grammar', 'Grammar · Suomi arjessa'],
+  ['/grammar/partitive', 'After a number', 'After a number · Grammar · Suomi arjessa'],
   ['/settings', 'Settings', 'Settings · Suomi arjessa'],
   ['/chapters/cafe', 'Kahvilassa', 'At the café · Suomi arjessa'],
   ['/chapters/cafe/listen', 'Read along', 'Read along · At the café · Suomi arjessa'],
@@ -60,6 +62,7 @@ test('unknown chapters, steps and pages say not found, with a link to Today', as
     '/chapters/cafe/dance',
     '/chapters/cafe/ear',
     '/chapters/hello/listen',
+    '/grammar/nope',
     '/nope',
     '/a/b/c/d',
   ]) {

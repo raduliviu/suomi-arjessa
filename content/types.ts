@@ -39,6 +39,24 @@ export interface CountingExample {
   en: string
 }
 
+/** One thing to look up. Kept short: a rule, then examples. */
+export interface GrammarTopic {
+  /** Part of its address. */
+  id: string
+  title: string
+  /** What grammar books call it. */
+  term?: string
+  summary: string
+  /** The shortest example that shows it. */
+  glance: string
+  /** `ending` is what gets added to `fi`. */
+  rules: { text: string; examples: { fi: string; ending?: string; en: string }[] }[]
+  /** Where the rules stop. */
+  note?: string
+  /** The step of its chapter that practises it. */
+  practise?: StepId
+}
+
 export interface Chapter {
   id: string
   title: string
@@ -53,8 +71,8 @@ export interface Chapter {
   noticing: { pairs: [string, string][]; ask: Choice }
   counting: CountingExample[]
   gaps: Exercise[]
-  /** A line about saying the words, shown with the first one. */
-  soundTip?: string
+  /** For looking up. The first topic is the one the pattern step teaches. */
+  grammar: GrammarTopic[]
   quick: string[]
   mission: { task: string; script: { fi: string; en: string }[]; rescue: { fi: string; en: string } }
 }

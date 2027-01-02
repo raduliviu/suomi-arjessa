@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Chapter } from '../../../content/types.ts'
+import { Rules } from '../../components/Rules.tsx'
 import { Ending, FlagButton } from '../../screens/bits.tsx'
 import css from './PatternPractice.module.css'
 
@@ -44,17 +45,7 @@ export function PatternPractice({ chapter }: { chapter: Chapter }) {
       <Counter chapter={chapter} />
       <section>
         <h2>Which ending?</h2>
-        <ul className={css.rules}>
-          <li>
-            <b>One vowel at the end:</b> add -a or -ä. <Ending base="kahvi" ending="a" />
-          </li>
-          <li>
-            <b>Two vowels at the end:</b> add -ta or -tä. <Ending base="tee" ending="tä" />
-          </li>
-          <li>
-            <b>a or ä?</b> Words with a, o or u in them take a. The rest take ä.
-          </li>
-        </ul>
+        <Rules topic={chapter.grammar[0]!} />
       </section>
     </>
   )
