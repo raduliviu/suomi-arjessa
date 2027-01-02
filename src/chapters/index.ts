@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { Chapter } from '../../content/types.ts'
 import { cafeParts } from './cafe/index.ts'
+import { helloParts } from './hello/index.ts'
 
 /** What a chapter brings beside its texts. */
 export interface ChapterParts {
@@ -11,5 +12,5 @@ export interface ChapterParts {
   RolePlay: ComponentType<{ chapter: Chapter }>
 }
 
-const parts: Record<string, ChapterParts> = { cafe: cafeParts }
+const parts: Record<string, ChapterParts> = { hello: helloParts, cafe: cafeParts }
 export const partsOf = (chapterId: string): ChapterParts => parts[chapterId]!

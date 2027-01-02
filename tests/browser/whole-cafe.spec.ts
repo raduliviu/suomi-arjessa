@@ -30,7 +30,8 @@ test('a guest finishes the whole café, closes the browser, and it is all still 
   await later.goto('/path')
   await expect(later.getByRole('link', { name: /At the café/ })).toContainText('6 of 6')
   await later.goto('/today')
-  await expect(later.getByText("You've finished everything here so far.")).toBeVisible()
+  // On to the chapter that is still open.
+  await expect(later.getByText('Hello!')).toBeVisible()
 })
 
 /** Tabs to something by its name, then presses Enter. Fails if it can't be reached or can't be seen. */

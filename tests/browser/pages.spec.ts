@@ -6,8 +6,8 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { level:
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name })
 
 /** Puts progress in the browser, as an earlier visit would have. */
-async function visitedBefore(page: Page, steps: Partial<Record<StepId, object>>, cards: object = {}) {
-  const saved = { version: 1, cards, steps: { cafe: steps } }
+async function visitedBefore(page: Page, steps: Partial<Record<StepId, object>>, hello: object = {}) {
+  const saved = { version: 1, cards: {}, steps: { cafe: steps, hello } }
   await page.addInitScript((s) => {
     if (!localStorage.getItem('suomi-guest')) localStorage.setItem('suomi-guest', s)
   }, JSON.stringify(saved))
@@ -68,7 +68,7 @@ test('Today shows review only when words are due', async ({ guest: page }) => {
 })
 
 test('Today, everything finished', async ({ guest: page }) => {
-  await visitedBefore(page, done(STEP_IDS))
+  await visitedBefore(page, done(STEP_IDS), done(STEP_IDS))
   await page.goto('/today')
   await expect(page.getByText("You've finished everything here so far.")).toBeVisible()
   await expect(link(page, /^(Start|Continue)$/)).toHaveCount(0)
@@ -117,10 +117,11 @@ test('Path shows 12 chapters honestly', async ({ guest: page }) => {
   await visitedBefore(page, done(['listen']))
   await page.goto('/path')
   await expect(link(page, /2\. At the café/)).toContainText('1 of 6')
-  const hello = page.getByRole('listitem').filter({ hasText: 'Hello!' })
-  await expect(hello).toContainText('Coming')
-  await expect(hello).toContainText('Introduce yourself')
-  await expect(hello.getByRole('link')).toHaveCount(0)
+  await expect(link(page, /1\. Hello!/)).toContainText('0 of 6')
+  const family = page.getByRole('listitem').filter({ hasText: 'Family and people' })
+  await expect(family).toContainText('Coming')
+  await expect(family).toContainText('Talk about your family')
+  await expect(family.getByRole('link')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Stage 2: Daily life' })).toBeVisible()
   await expect(page.getByText('4 chapters, coming later')).toHaveCount(2)
   await expect(page.getByText('Food shopping')).toHaveCount(0)

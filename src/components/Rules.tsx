@@ -7,7 +7,8 @@ export const Rules = ({ topic }: { topic: GrammarTopic }) => (
   <ul className={css.rules} aria-label="Rules">
     {topic.rules.map((rule) => (
       <li key={rule.text}>
-        <p>{rule.text}</p>
+        {/* Keeps an ending such as -ko on one line. */}
+        <p>{rule.text.split(/(-\p{L}+)/u).map((t, k) => (k % 2 ? <span key={k}>{t}</span> : t))}</p>
         <ul>
           {rule.examples.map((e) => (
             <li key={`${e.fi}${e.after}`}>

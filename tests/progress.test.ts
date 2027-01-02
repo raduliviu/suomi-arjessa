@@ -1,5 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { cafe } from '../content/cafe.ts'
+import { hello } from '../content/hello.ts'
 import { STEP_IDS, type StepId } from '../content/steps.ts'
 import {
   doneCount,
@@ -25,7 +26,7 @@ const second = { ...cafe, id: 'second' }
 const both = [first, second]
 
 test('nobody has started', () => {
-  expect(nextStep(state())).toEqual({ chapter: cafe, stepId: 'listen' })
+  expect(nextStep(state())).toEqual({ chapter: hello, stepId: 'listen' })
   expect(hasProgress(state())).toBe(false)
   expect(hasProgress(state({ cards: { kahvi: card } }))).toBe(true)
   expect(hasProgress(state({ steps: { cafe: done(['listen']) } }))).toBe(true)
@@ -46,7 +47,7 @@ test('steps done out of order', () => {
 test('the ear step is on hold: it is not offered, counted or missed', () => {
   const ear = { ear: { done: true, position: 0, updatedAt: '2026-12-01T10:00:00.000Z' } }
   expect(STEP_IDS).not.toContain('ear')
-  expect(nextStep(state({ steps: { cafe: done(STEP_IDS) } }))).toBeUndefined()
+  expect(nextStep(state({ steps: { cafe: done(STEP_IDS) } }), [cafe])).toBeUndefined()
   expect(doneCount(state({ steps: { cafe: ear } }), 'cafe')).toBe(0)
 })
 test('words that no longer exist are never due', () => {

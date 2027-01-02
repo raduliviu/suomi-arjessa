@@ -6,7 +6,7 @@ This repository is public. Never commit personal details, chat links, passcodes,
 
 ## Where things stand
 
-Chapter 2 of 12, "At the café", is built. The other chapters exist only by name, in `content/chapters.ts`, and as a plan in `docs/a1-curriculum.md`.
+Chapters 1 and 2 of 12, "Hello!" and "At the café", are built. The other chapters exist only by name, in `content/chapters.ts`, and as a plan in `docs/a1-curriculum.md`.
 
 The app is becoming a real site for other people. The design is `docs/superpowers/specs/2026-12-27-real-site-design.md`.
 
@@ -18,11 +18,12 @@ The app is becoming a real site for other people. The design is `docs/superpower
 - The `ear` step is not shown. `SAVED_STEP_IDS` in `content/steps.ts` still has it, so progress in it is kept.
 - Voices found when looking into it, none of them heard yet: ElevenLabs v4, Gemini Flash TTS and Azure for lines made once and stored, and Gemini Live for short conversations.
 
-**Next: chapter 1, "Hello!"**, with more grammar practice than the café has, also mixed into review. Design it first.
+**Next: have a Finnish speaker check both chapters**, before chapter 3 and before inviting anyone. Every later chapter copies these two.
 
 Ideas after that, in no fixed order. Ask which one before starting:
 
-- **Chapter 1, "Hello!"** The first test of adding a second chapter. A few café words are still written into the shared lesson screens, such as the introduction to Read along and the last page of Pattern. Move those into the chapter first. Nobody outside should be invited before this chapter exists and a Finnish speaker has checked the lessons.
+- **Chapter 3, "Family and people".** Add it the same way as chapter 1.
+- **The Welcome page** still offers the café first. With chapter 1 built, it could start there.
 - **Recorded audio**, when sound comes back. Made once and stored. Fade the end of each clip and add a little silence. Try one clip before making the rest.
 - **Claude as the barista**, behind the same screen as the prepared lines. Needs an API key, kept on the server.
 - **Going public:** hosting, a privacy page, backups. SQLite needs one server with a permanent disk. Also:
@@ -36,7 +37,7 @@ Ideas after that, in no fixed order. Ask which one before starting:
 
 1. **Read along:** a conversation before any teaching
 2. **Phrases:** groups of about four or five, whole phrases mixed with words, recalled straight after each group
-3. **Pattern:** notice it, then a short rule, then a few tries
+3. **Pattern:** notice it, then a short rule, then a few tries. A chapter can have several small rules, each explained just before it is tried
 4. **Role-play:** the centre of the chapter
 5. **Quick round:** only phrases already taught, against your own time
 6. **Mission:** do it in real life
@@ -51,6 +52,7 @@ Decisions behind it:
 - Standard Finnish is what the learner produces. Everyday speech is shown beside it, to recognise.
 - In role-play, understand mistakes and repeat them back correctly. Save tips for the end, three at most.
 - No streaks, guilt or pronunciation scores.
+- Grammar rules come back in review like words do, each time with another sentence. They are the `drills` in a chapter: `lesson` sentences are used in the pattern step, `more` only in review.
 - Practice can add a word to review, but only review can clear it. Practice often shows the word on screen.
 
 ## Getting the Finnish right
@@ -72,9 +74,9 @@ Decisions behind it:
 - `src/styles/`: colours and sizes in `tokens.css`, shared basics in `base.css`. Everything else is a CSS Module beside its component.
 - `server/`: a Hono server with SQLite. `settings.ts` reads the environment, `auth.ts` sets up Better Auth, `limits.ts` counts requests, `merge.ts` combines two sets of progress. Whose progress it is always comes from the session, never from the request. `schemas.ts` checks everything it's sent, and the app uses its types, so a mismatch fails `pnpm check`.
 - `server/migrations/`: numbered database changes, each run once at start. Never edit one that has been used; add the next number. After upgrading Better Auth, a failing migration test means its tables changed and need a new migration.
-- Word ids, chapter ids and step ids are saved in people's progress, so don't rename or remove them.
+- Word ids, rule ids (`drills`), chapter ids and step ids are saved in people's progress, so don't rename or remove them.
 
-**To add a chapter:** write `content/<id>.ts` like `content/cafe.ts`, add it to its entry in `content/chapters.ts`, make its parts in `src/chapters/<id>/`, and list those in `src/chapters/index.ts`. Word ids must be unique across all chapters.
+**To add a chapter:** write `content/<id>.ts` like `content/cafe.ts`, add it to its entry in `content/chapters.ts`, make its parts in `src/chapters/<id>/`, and list those in `src/chapters/index.ts`. Word and rule ids must be unique across all chapters. `src/components/Conversation.tsx` is the screen for a typed role-play; the chapter brings what is said back.
 
 ## Commands
 

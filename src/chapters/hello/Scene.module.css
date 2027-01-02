@@ -1,0 +1,58 @@
+.scene {
+  width: 100%;
+  display: block;
+}
+.frame {
+  fill: #dbe4ff;
+}
+.door {
+  fill: #ffb3cb;
+}
+.plate,
+.bubble {
+  fill: #fff;
+}
+.letters {
+  stroke: #8fa4e6;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.knob {
+  fill: #4a2618;
+}
+.coat {
+  fill: #d58a45;
+}
+.sleeve {
+  fill: none;
+  stroke: #d58a45;
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+.jumper {
+  fill: #fff;
+}
+.fair {
+  fill: #f6cfae;
+}
+.brown {
+  fill: #a86b43;
+}
+.dark {
+  fill: #4a2618;
+}
+.grey {
+  fill: #1d1a2b;
+}
+.smile {
+  fill: none;
+  stroke: #0b1433;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.words {
+  fill: #0b1433;
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+}

@@ -8,6 +8,9 @@ const pages: [address: string, heading: string, title: string][] = [
   ['/grammar', 'Grammar', 'Grammar · Suomi arjessa'],
   ['/grammar/partitive', 'After a number', 'After a number · Grammar · Suomi arjessa'],
   ['/settings', 'Settings', 'Settings · Suomi arjessa'],
+  ['/chapters/hello', 'Hei!', 'Hello! · Suomi arjessa'],
+  ['/chapters/hello/roleplay', 'Meet the neighbours', 'Meet the neighbours · Hello! · Suomi arjessa'],
+  ['/grammar/not', 'Saying not', 'Saying not · Grammar · Suomi arjessa'],
   ['/chapters/cafe', 'Kahvilassa', 'At the café · Suomi arjessa'],
   ['/chapters/cafe/listen', 'Read along', 'Read along · At the café · Suomi arjessa'],
   ['/chapters/cafe/phrases', 'Ordering one thing', 'Phrases · At the café · Suomi arjessa'],
@@ -58,10 +61,10 @@ test('back restores the scroll position', async ({ guest: page }) => {
 
 test('unknown chapters, steps and pages say not found, with a link to Today', async ({ guest: page }) => {
   for (const address of [
-    '/chapters/hello',
+    '/chapters/family',
     '/chapters/cafe/dance',
     '/chapters/cafe/ear',
-    '/chapters/hello/listen',
+    '/chapters/family/listen',
     '/grammar/nope',
     '/nope',
     '/a/b/c/d',

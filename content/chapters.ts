@@ -1,4 +1,5 @@
 import { cafe } from './cafe.ts'
+import { hello } from './hello.ts'
 import type { Chapter, Drill, GrammarTopic, Word } from './types.ts'
 
 export interface ChapterEntry {
@@ -20,7 +21,7 @@ export const stages: { number: 1 | 2 | 3; name: string }[] = [
 
 /** The whole path, from docs/a1-curriculum.md. Ids are saved in people's progress, so don't change them. */
 export const chapters: ChapterEntry[] = [
-  { id: 'hello', number: 1, stage: 1, title: 'Hello!', canDo: 'Introduce yourself' },
+  { id: 'hello', number: 1, stage: 1, title: 'Hello!', canDo: 'Introduce yourself', chapter: hello },
   { id: 'cafe', number: 2, stage: 1, title: 'At the café', canDo: 'Order and pay', chapter: cafe },
   { id: 'family', number: 3, stage: 1, title: 'Family and people', canDo: 'Talk about your family' },
   { id: 'home', number: 4, stage: 1, title: 'My home', canDo: 'Describe where you live' },

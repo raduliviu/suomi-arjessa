@@ -155,7 +155,7 @@ test('progress comes back as saved', async () => {
 })
 test('unknown chapter, step or word is 400', async () => {
   const step = { done: true, position: 0 }
-  expect(await put('/api/chapters/hello/steps/listen', step)).toBe(400)
+  expect(await put('/api/chapters/family/steps/listen', step)).toBe(400)
   expect(await put('/api/chapters/cafe/steps/dance', step)).toBe(400)
   expect(await put('/api/cards/nope', card())).toBe(400)
   expect(await put('/api/cards/constructor', card())).toBe(400)
@@ -226,7 +226,7 @@ test('unknown or damaged parts of guest progress are left out, and the rest is k
   const good = { done: true, position: 0, updatedAt: at }
   const sent = {
     cards: { kahvi: card(), tee: { ...card(), stability: 0 }, pulla: null, nope: card(), constructor: card() },
-    steps: { cafe: { listen: good, ear: { done: 'yes' }, dance: good }, hello: { listen: good }, home: 7 },
+    steps: { cafe: { listen: good, ear: { done: 'yes' }, dance: good }, family: { listen: good }, home: 7 },
   }
   expect(await bring(sent)).toBe(204)
   const { cards, steps } = await state('ann@example.com')

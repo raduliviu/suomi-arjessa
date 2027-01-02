@@ -36,8 +36,9 @@ test('everything to press is at least 44 px high', async ({ learner: page }) => 
     '/reports',
     '/words/review',
     '/chapters/cafe',
+    '/chapters/hello',
   ]
-  for (const address of [...pages, ...steps.map((s) => `/chapters/cafe/${s}`)]) {
+  for (const address of [...pages, ...['hello', 'cafe'].flatMap((c) => steps.map((s) => `/chapters/${c}/${s}`))]) {
     await page.goto(address)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const small = await page

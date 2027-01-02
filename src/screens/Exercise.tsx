@@ -75,7 +75,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
           <p className="big" lang="fi">
             {e.before} <span className={css.gap}>{result ? given : `${e.base}?`}</span> {e.after}
           </p>
-          {!result && <TypeBox label={`The right form of "${e.base}"`} onAnswer={check} />}
+          {!result && <TypeBox label={`What goes in place of "${e.base}"?`} onAnswer={check} />}
         </>
       )}
       {(e.kind === 'type' || e.kind === 'build') && (

@@ -4,18 +4,20 @@ import { builtChapters, chapters, findChapter, findTopic, findWord, stages } fro
 import { checkAnswer } from '../src/lib/answer.ts'
 import { lessonFor, recallFor } from '../src/lib/lesson.ts'
 
-const byId = new Map(cafe.words.map((w) => [w.id, w]))
-test('word ids are unique, and groups and quick round use real words', () => {
-  expect(byId.size).toBe(cafe.words.length)
-  for (const id of [...cafe.groups.flatMap((g) => g.ids), ...cafe.quick]) expect(byId.has(id), id).toBe(true)
+const each = builtChapters.map((c) => [c.id, c] as const)
+test.each(each)('%s: groups and quick round use real words', (_, c) => {
+  const ids = c.words.map((w) => w.id)
+  for (const id of [...c.groups.flatMap((g) => g.ids), ...c.quick]) expect(ids).toContain(id)
 })
-test('the quick round only uses phrases already taught', () => {
-  const taught = cafe.groups.flatMap((g) => g.ids)
-  for (const id of cafe.quick) expect(taught).toContain(id)
+test.each(each)('%s: the quick round only uses phrases already taught', (_, c) => {
+  const taught = c.groups.flatMap((g) => g.ids)
+  for (const id of c.quick) expect(taught).toContain(id)
+  // Two meanings that are the same could not be told apart.
+  const quick = c.quick.map((id) => c.words.find((w) => w.id === id)!.en)
+  expect(new Set(quick).size).toBe(quick.length)
 })
-test('every choice includes its answer', () => {
-  for (const c of [cafe.conversation.gist, cafe.conversation.detail, cafe.noticing.ask])
-    expect(c.options).toContain(c.answer)
+test.each(each)('%s: every choice includes its answer', (_, c) => {
+  for (const q of [c.conversation.gist, c.conversation.detail, c.noticing.ask]) expect(q.options).toContain(q.answer)
 })
 test('gap answers agree with the counting examples', () => {
   for (const e of cafe.drills.flatMap((d) => [...d.lesson, ...d.more])) {
@@ -24,19 +26,17 @@ test('gap answers agree with the counting examples', () => {
     expect(e.answers).toEqual([e.before === 'yksi' ? c.base : c.base + c.ending])
   }
 })
-test('every word can be recalled correctly', () => {
-  for (const w of cafe.words) {
-    const e = recallFor(w, cafe)
+test.each(each)('%s: every word can be recalled correctly', (_, c) => {
+  for (const w of c.words) {
+    const e = recallFor(w, c)
     if (e.kind === 'choose') {
       expect(e.options).toContain(w.en)
       expect(new Set(e.options).size).toBe(e.options.length)
     } else if (e.kind === 'build') {
-      for (const t of w.fi
-        .toLowerCase()
-        .replace(/[.,!?]/g, '')
-        .split(' '))
-        expect(e.tiles).toContain(t)
-      expect(e.tiles.join(' ')).not.toBe(w.fi)
+      const words = w.fi.replace(/[.,!?]/g, '').split(' ')
+      expect(e.tiles).toHaveLength(words.length + 1)
+      for (const t of words) expect(e.tiles.map((x) => x.toLowerCase())).toContain(t.toLowerCase())
+      expect(checkAnswer(words.join(' '), e.answers)).toBe('correct')
     } else if (e.kind === 'type') expect(checkAnswer(w.fi, e.answers)).toBe('correct')
   }
 })
@@ -66,7 +66,7 @@ test('word ids are unique across all chapters', () => {
 })
 test('chapters and words are found by id, and only real ones', () => {
   expect(findChapter('cafe')).toBe(cafe)
-  expect(findChapter('hello')).toBeUndefined()
+  expect(findChapter('family')).toBeUndefined()
   expect(findWord('kahvi')).toEqual({ word: cafe.words[0], chapter: cafe })
   expect(findWord('toString')).toBeUndefined()
 })

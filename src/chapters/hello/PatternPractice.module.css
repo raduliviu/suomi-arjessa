@@ -1,0 +1,6 @@
+.people {
+  margin-bottom: 30px;
+  padding: 24px 20px 14px;
+  border-radius: 18px;
+  background: var(--field);
+}

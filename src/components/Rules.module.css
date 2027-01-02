@@ -10,6 +10,9 @@
 .rules p {
   margin-bottom: 6px;
 }
+.rules p span {
+  white-space: nowrap;
+}
 .rules ul li {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
