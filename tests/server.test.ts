@@ -232,6 +232,11 @@ test('unknown or damaged parts of guest progress are left out, and the rest is k
   const { cards, steps } = await state('ann@example.com')
   expect([cards, steps]).toEqual([{ kahvi: card() }, { cafe: { listen: good } }])
 })
+test('a step that is on hold keeps its progress', async () => {
+  const ear = { done: true, position: 0, updatedAt: at }
+  expect(await bring({ cards: {}, steps: { cafe: { ear } } })).toBe(204)
+  expect((await state('ann@example.com')).steps).toEqual({ cafe: { ear } })
+})
 test('guest progress needs a signed-in person and the right shape', async () => {
   expect((await app.request('/api/progress', json('POST', { cards: {}, steps: {} }))).status).toBe(401)
   expect(await bring({ cards: 3, steps: {} })).toBe(400)

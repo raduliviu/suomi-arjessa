@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, noVoices, tap, test } from './fixtures.ts'
+import { expect, tap, test } from './fixtures.ts'
 
 const email = (page: Page) => page.getByLabel('Your email')
 const code = (page: Page) => page.getByLabel('Your code')
@@ -103,7 +103,6 @@ test("another tab signed in as someone else never gets this tab's answers", asyn
   await page.goto('/chapters/cafe/mission')
   await expect(page.getByRole('button', { name: 'I did it' })).toBeVisible()
   const other = await page.context().newPage()
-  await other.addInitScript(noVoices)
   await page.context().clearCookies()
   await other.goto('/sign-in')
   await site.signIn(other, 'ben@example.com')
@@ -121,7 +120,6 @@ test("another tab signed in as someone else never gets this tab's answers", asyn
 /** Another tab of the same browser, where someone else signs in instead. */
 async function someoneElse(page: Page, site: { signIn: (page: Page, email?: string) => Promise<void> }) {
   const other = await page.context().newPage()
-  await other.addInitScript(noVoices)
   await page.context().clearCookies()
   await other.goto('/sign-in')
   await site.signIn(other, 'ben@example.com')

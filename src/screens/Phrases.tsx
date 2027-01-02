@@ -3,10 +3,8 @@ import type { Chapter } from '../../content/types.ts'
 import { useProgress } from '../lib/progress-context.ts'
 import { lessonFor } from '../lib/lesson.ts'
 import { StepFrame } from '../components/StepFrame.tsx'
-import { FlagButton, Listen, NextStep } from './bits.tsx'
+import { FlagButton, NextStep } from './bits.tsx'
 import { Exercise } from './Exercise.tsx'
-import css from './Phrases.module.css'
-import { Recorder } from './Recorder.tsx'
 
 export function Phrases({ chapter }: { chapter: Chapter }) {
   const { state, advance, gradeWord } = useProgress()
@@ -34,13 +32,10 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
     <StepFrame chapter={chapter} title={item.group} progress={{ at: i + 1, of: lesson.length }}>
       {w && (
         <div key={w.id}>
-          <p className="quiet">{w.receptive ? "You'll hear this" : 'Say it aloud, twice'}</p>
-          <div className={css.word}>
-            <p className="big" lang="fi">
-              {w.fi}
-            </p>
-            <Listen text={w.fi} />
-          </div>
+          <p className="quiet">{w.receptive ? 'They say this to you' : 'Say it aloud, twice'}</p>
+          <p className="big" lang="fi">
+            {w.fi}
+          </p>
           <p>{w.en}</p>
           {w.spoken && (
             <p className="quiet">
@@ -48,7 +43,7 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
             </p>
           )}
           {w.note && <p className="quiet">{w.note}</p>}
-          {!w.receptive && w.fi.includes(' ') && <Recorder />}
+          {i === 0 && chapter.soundTip && <p className="tip">{chapter.soundTip}</p>}
           <button className="primary wide" onClick={next}>
             Next
           </button>

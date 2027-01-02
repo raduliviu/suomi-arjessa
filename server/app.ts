@@ -9,7 +9,7 @@ import { csrf } from 'hono/csrf'
 import { validator } from 'hono/validator'
 import type { z, ZodType } from 'zod'
 import { findChapter, findWord } from '../content/chapters.ts'
-import { STEP_IDS } from '../content/steps.ts'
+import { SAVED_STEP_IDS } from '../content/steps.ts'
 import type { Auth } from './auth.ts'
 import type { Db } from './db.ts'
 import { limits } from './limits.ts'
@@ -66,7 +66,7 @@ function known({ cards, steps }: z.infer<typeof guestSchema>): Progress {
   for (const [chapterId, value] of Object.entries(steps)) {
     if (!findChapter(chapterId) || typeof value !== 'object' || value === null) continue
     const chapter: Progress['steps'][string] = {}
-    for (const stepId of STEP_IDS) {
+    for (const stepId of SAVED_STEP_IDS) {
       const step = savedStepSchema.safeParse((value as Record<string, unknown>)[stepId])
       if (step.success) chapter[stepId] = step.data
     }
@@ -192,7 +192,7 @@ export function createApp({
     })
     .put('/api/chapters/:chapterId/steps/:stepId', body(stepSchema), (c) => {
       const { chapterId, stepId } = c.req.param()
-      if (!findChapter(chapterId) || !STEP_IDS.some((id) => id === stepId))
+      if (!findChapter(chapterId) || !SAVED_STEP_IDS.some((id) => id === stepId))
         return c.json({ error: 'No such step.' }, 400)
       db.saveStep(c.get('user').id, chapterId, stepId, c.req.valid('json'), new Date())
       return c.body(null, 204)

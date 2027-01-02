@@ -23,7 +23,9 @@ export function Welcome() {
         <h1>Learn Finnish for everyday moments</h1>
       </Hero>
       <div className={`page ${css.wide}`}>
-        <p className={css.about}>Listen, learn the phrases, then order from a barista. For complete beginners.</p>
+        <p className={css.about}>
+          Read a café conversation, learn the phrases, then order from a barista. For complete beginners.
+        </p>
         {started ? (
           <Link to="/today" className="button primary wide">
             Continue

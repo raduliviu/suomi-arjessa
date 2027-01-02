@@ -3,7 +3,6 @@ import { useEffect } from 'react'
 import { Main } from '../components/Main.tsx'
 import { NotFound } from '../components/NotFound.tsx'
 import { useProgress } from '../lib/progress-context.ts'
-import { hush } from '../lib/speech.ts'
 import { titled } from '../lib/title.ts'
 import type { RouterContext } from '../router.tsx'
 
@@ -22,19 +21,12 @@ function Root() {
   const { state, status, left } = useProgress()
   const missing = useRouterState({ select: (s) => s.matches.some((m) => m.status === 'notFound' || m._notFound) })
   useEffect(() => {
-    const leave = router.subscribe('onBeforeNavigate', (e) => {
-      if (e.pathChanged) hush()
-    })
     // Not on the first page, and not when the page has put the cursor somewhere useful itself.
-    const arrive = router.subscribe('onRendered', (e) => {
+    return router.subscribe('onRendered', (e) => {
       const main = document.getElementById('main')
       if (e.fromLocation && e.pathChanged && !main?.contains(document.activeElement))
         main?.focus({ preventScroll: true })
     })
-    return () => {
-      leave()
-      arrive()
-    }
   }, [router])
   return (
     <>

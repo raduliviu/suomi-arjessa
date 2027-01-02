@@ -2,44 +2,22 @@ import { useState } from 'react'
 import type { Chapter } from '../../content/types.ts'
 import { StepFrame } from '../components/StepFrame.tsx'
 import { Talk } from '../components/Talk.tsx'
-import { speakAll, useFinnishVoice } from '../lib/speech.ts'
-import css from './ListenIn.module.css'
-import { Choose, FlagButton, NextStep, VoiceMenu } from './bits.tsx'
+import css from './ReadAlong.module.css'
+import { Choose, FlagButton, NextStep } from './bits.tsx'
 
-export function ListenIn({ chapter }: { chapter: Chapter }) {
+export function ReadAlong({ chapter }: { chapter: Chapter }) {
   const { lines, gist, detail } = chapter.conversation
-  const voice = useFinnishVoice()
   const [stage, setStage] = useState(0)
-  const [now, setNow] = useState<number>()
   const [everyday, setEveryday] = useState(false)
   const [english, setEnglish] = useState(false)
   const text = (l: (typeof lines)[number]) => (everyday && l.spoken) || l.fi
-  const showText = !voice || stage > 0
   return (
     <StepFrame
       chapter={chapter}
-      title="Listen in"
-      intro={
-        voice
-          ? "You're next in the queue. Listen to the customer in front of you. You won't catch every word, and that's fine."
-          : "This device has no Finnish voice, so read along instead. You won't know every word, and that's fine."
-      }
+      title={chapter.steps.listen.name}
+      intro="You're next in the queue. Read what the customer in front of you and the barista say. You won't know every word, and that's fine."
     >
-      <VoiceMenu />
-      {voice && (
-        <button
-          className="primary"
-          onClick={() =>
-            speakAll(
-              lines.map((l) => ({ who: l.who, text: text(l) })),
-              setNow,
-            )
-          }
-        >
-          {stage > 0 ? 'Play it again' : 'Play the conversation'}
-        </button>
-      )}
-      {showText && <Talk lines={lines.map((l) => ({ ...l, fi: text(l) }))} english={english} now={now} />}
+      <Talk lines={lines.map((l) => ({ ...l, fi: text(l) }))} english={english} />
       {stage > 0 && (
         <div className="row chips">
           <button aria-pressed={english} onClick={() => setEnglish(!english)}>

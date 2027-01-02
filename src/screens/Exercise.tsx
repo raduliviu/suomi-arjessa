@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { Exercise as E } from '../../content/types.ts'
 import { checkAnswer, type Result } from '../lib/answer.ts'
-import { useFinnishVoice } from '../lib/speech.ts'
 import { Feedback } from '../components/Feedback.tsx'
-import { Choose, FlagButton, Listen, TypeBox } from './bits.tsx'
+import { Choose, FlagButton, TypeBox } from './bits.tsx'
 import css from './Exercise.module.css'
 
 const verdict: Record<Result, string> = {
@@ -45,7 +44,6 @@ function Build({ tiles, onAnswer }: { tiles: string[]; onAnswer: (v: string) => 
 }
 
 export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) => void; onNext: () => void }) {
-  const voice = useFinnishVoice()
   const [result, setResult] = useState<Result>()
   const [given, setGiven] = useState('')
   const answer = (text: string, r: Result) => {
@@ -61,16 +59,10 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
     <div>
       {e.kind === 'choose' && (
         <>
-          <h2>{voice ? 'What do you hear?' : 'What does this mean?'}</h2>
-          {voice && !result ? (
-            <div className="row">
-              <Listen text={e.say} label="Play" hidden />
-            </div>
-          ) : (
-            <p className="big" lang="fi">
-              {e.say}
-            </p>
-          )}
+          <h2>What does this mean?</h2>
+          <p className="big" lang="fi">
+            {e.say}
+          </p>
           <Choose
             c={{ question: '', options: e.options, answer: e.answer }}
             onPick={(ok) => answer('', ok ? 'correct' : 'wrong')}
@@ -110,12 +102,9 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
         {result && (
           <Feedback tone={tone[result]} title={verdict[result]}>
             {(result !== 'correct' || e.kind === 'build') && (
-              <div className={css.solution}>
-                <p className={css.answer} lang="fi">
-                  {solution(e)}
-                </p>
-                <Listen text={solution(e)} />
-              </div>
+              <p className={css.answer} lang="fi">
+                {solution(e)}
+              </p>
             )}
             {e.kind === 'choose' && result === 'wrong' && <p>It means: {e.answer}</p>}
             {e.kind === 'gap' && <p>{e.why}</p>}

@@ -5,7 +5,6 @@ import { Feedback } from '../../components/Feedback.tsx'
 import { StepFrame } from '../../components/StepFrame.tsx'
 import { Talk } from '../../components/Talk.tsx'
 import { useProgress } from '../../lib/progress-context.ts'
-import { speak } from '../../lib/speech.ts'
 import { FlagButton, NextStep, TypeBox } from '../../screens/bits.tsx'
 import css from './RolePlay.module.css'
 
@@ -27,7 +26,6 @@ export function RolePlay({ chapter }: { chapter: Chapter }) {
     const next = reply(visit, said)
     setVisit(next)
     setHelp(false)
-    speak(next.log.at(-1)!.fi)
     if (next.stage === 'done' && !state.steps[chapter.id]?.roleplay?.done)
       setStep(chapter.id, 'roleplay', { done: true, position: 0 })
   }
@@ -55,7 +53,7 @@ export function RolePlay({ chapter }: { chapter: Chapter }) {
           </p>
         </div>
         <div>
-          <Talk live english={english} lines={visit.log.map((l) => ({ ...l, silent: l.who === 'you' }))} />
+          <Talk live english={english} lines={visit.log} />
           {!done && (
             <>
               <TypeBox key={visit.log.length} label="Say it aloud, then type it" button="Say it" onAnswer={answer} />

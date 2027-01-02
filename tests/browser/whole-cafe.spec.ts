@@ -15,7 +15,6 @@ test('a guest finishes the whole café, closes the browser, and it is all still 
     await answer(page, w)
     await tap(page, 'Next')
   }
-  await onward(page, 'Next: train your ear')
   await onward(page, 'Next: order from the barista')
   await say(page, 'Yksi kahvi ja yksi pulla, kiitos')
   await say(page, 'ei muuta')
@@ -29,7 +28,7 @@ test('a guest finishes the whole café, closes the browser, and it is all still 
   const later = await page.context().newPage()
   await page.close()
   await later.goto('/path')
-  await expect(later.getByRole('link', { name: /At the café/ })).toContainText('7 of 7')
+  await expect(later.getByRole('link', { name: /At the café/ })).toContainText('6 of 6')
   await later.goto('/today')
   await expect(later.getByText("You've finished everything here so far.")).toBeVisible()
 })
@@ -54,10 +53,10 @@ async function type(page: Page, text: string) {
   await page.keyboard.press('Enter')
 }
 
-test('the whole of Listen in and Phrases works with the keyboard alone', async ({ guest: page }) => {
+test('the whole of Read along and Phrases works with the keyboard alone', async ({ guest: page }) => {
   await page.goto('/')
   await press(page, 'Try the café')
-  await expect(page.getByRole('heading', { name: 'Listen in' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Read along' })).toBeVisible()
   await press(page, 'Two coffees and a bun')
   await press(page, 'By card')
   await press(page, 'Next: phrases')

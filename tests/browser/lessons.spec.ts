@@ -1,7 +1,7 @@
 import { answer, expect, onward, playPhrases, quickRound, right, say, step, tap, test } from './fixtures.ts'
 
-test('listen in shows text after the first answer', async ({ learner: page }) => {
-  await step(page, /^Listen in/)
+test('read along shows text after the first answer', async ({ learner: page }) => {
+  await step(page, /^Read along/)
   await expect(page.getByText('Kaksi kahvia ja yksi pulla')).toBeVisible()
   await tap(page, 'Two coffees and a bun')
   await tap(page, 'Everyday speech')
@@ -39,7 +39,6 @@ test('pattern accepts missing dots as almost', async ({ learner: page }) => {
   await page.getByLabel(/What looks wrong/).fill('Is this natural?')
   await tap(page, 'Send')
   await tap(page, 'Next')
-  await onward(page, 'Next: train your ear')
   await onward(page, 'Next: order from the barista')
   await page.goto('/reports')
   await expect(page.getByText('Is this natural?')).toBeVisible()
@@ -83,7 +82,7 @@ test('the mission can be ticked', async ({ learner: page }) => {
 })
 
 test('X returns to the chapter', async ({ learner: page }) => {
-  for (const name of [/^Listen in/, /^Phrases/, /^One coffee/, /^Train/, /^Order from/, /^Quick/, /^Order a real/]) {
+  for (const name of [/^Read along/, /^Phrases/, /^One coffee/, /^Order from/, /^Quick/, /^Order a real/]) {
     await step(page, name)
     await expect(page.getByRole('navigation')).toHaveCount(0)
     await page.getByRole('link', { name: 'Close and go back to At the café' }).click()

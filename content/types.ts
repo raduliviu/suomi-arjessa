@@ -38,10 +38,6 @@ export interface CountingExample {
   ending: string
   en: string
 }
-export interface SoundSet {
-  fi: string
-  en: string
-}
 
 export interface Chapter {
   id: string
@@ -57,7 +53,8 @@ export interface Chapter {
   noticing: { pairs: [string, string][]; ask: Choice }
   counting: CountingExample[]
   gaps: Exercise[]
-  sounds: SoundSet[][]
+  /** A line about saying the words, shown with the first one. */
+  soundTip?: string
   quick: string[]
   mission: { task: string; script: { fi: string; en: string }[]; rescue: { fi: string; en: string } }
 }

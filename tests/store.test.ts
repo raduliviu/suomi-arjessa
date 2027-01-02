@@ -47,6 +47,13 @@ test('one damaged word or step does not lose the rest', async () => {
   expect(Object.keys(state.cards)).toEqual(['kahvi'])
   expect(state.steps).toEqual({ cafe: { listen: saved.steps.cafe.listen } })
 })
+test('a step that is on hold keeps its progress', async () => {
+  const ear = { done: true, position: 0, updatedAt: now.toISOString() }
+  const storage = memory({ 'suomi-guest': JSON.stringify({ version: 1, cards: {}, steps: { cafe: { ear } } }) })
+  const store = guestStore(storage)
+  store.saveStep('cafe', 'quick', { done: true, position: 0 })
+  expect((await store.load())!.steps.cafe).toMatchObject({ ear, quick: { done: true } })
+})
 test('blocked storage still works for this visit', async () => {
   const blocked = memory()
   blocked.setItem = () => {

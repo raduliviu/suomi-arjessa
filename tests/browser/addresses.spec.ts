@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { answer, expect, noVoices, preview, tap, test } from './fixtures.ts'
+import { answer, expect, preview, tap, test } from './fixtures.ts'
 
 const pages: [address: string, heading: string, title: string][] = [
   ['/today', 'Today', 'Today · Suomi arjessa'],
@@ -7,10 +7,9 @@ const pages: [address: string, heading: string, title: string][] = [
   ['/words', 'Words', 'Words · Suomi arjessa'],
   ['/settings', 'Settings', 'Settings · Suomi arjessa'],
   ['/chapters/cafe', 'Kahvilassa', 'At the café · Suomi arjessa'],
-  ['/chapters/cafe/listen', 'Listen in', 'Listen in · At the café · Suomi arjessa'],
+  ['/chapters/cafe/listen', 'Read along', 'Read along · At the café · Suomi arjessa'],
   ['/chapters/cafe/phrases', 'Ordering one thing', 'Phrases · At the café · Suomi arjessa'],
   ['/chapters/cafe/pattern', 'One coffee, two coffees', 'One coffee, two coffees · At the café · Suomi arjessa'],
-  ['/chapters/cafe/ear', 'Train your ear', 'Train your ear · At the café · Suomi arjessa'],
   ['/chapters/cafe/roleplay', 'Order from the barista', 'Order from the barista · At the café · Suomi arjessa'],
   ['/chapters/cafe/quick', 'Quick round', 'Quick round · At the café · Suomi arjessa'],
   ['/chapters/cafe/mission', 'Your mission', 'Order a real coffee · At the café · Suomi arjessa'],
@@ -32,12 +31,12 @@ test('every page opens from its address and survives a reload', async ({ guest: 
 
 test('back and forward move between pages', async ({ guest: page }) => {
   await page.goto('/chapters/cafe')
-  await page.getByRole('link', { name: /^Listen in/ }).click()
-  await expect(heading(page, 'Listen in')).toBeVisible()
+  await page.getByRole('link', { name: /^Read along/ }).click()
+  await expect(heading(page, 'Read along')).toBeVisible()
   await page.goBack()
   await expect(heading(page, 'Kahvilassa')).toBeVisible()
   await page.goForward()
-  await expect(heading(page, 'Listen in')).toBeVisible()
+  await expect(heading(page, 'Read along')).toBeVisible()
 })
 
 test('back restores the scroll position', async ({ guest: page }) => {
@@ -56,7 +55,14 @@ test('back restores the scroll position', async ({ guest: page }) => {
 })
 
 test('unknown chapters, steps and pages say not found, with a link to Today', async ({ guest: page }) => {
-  for (const address of ['/chapters/hello', '/chapters/cafe/dance', '/chapters/hello/listen', '/nope', '/a/b/c/d']) {
+  for (const address of [
+    '/chapters/hello',
+    '/chapters/cafe/dance',
+    '/chapters/cafe/ear',
+    '/chapters/hello/listen',
+    '/nope',
+    '/a/b/c/d',
+  ]) {
     await page.goto(address)
     await expect(heading(page, 'Not found'), address).toBeVisible()
     await expect(page, address).toHaveTitle('Not found · Suomi arjessa')
@@ -123,7 +129,6 @@ test('focus moves to the new page, unless it puts the cursor somewhere itself', 
 })
 
 test('the preview file works from disk', async ({ page }) => {
-  await page.addInitScript(noVoices)
   await page.goto(`${preview}#/words`)
   await expect(heading(page, 'Words')).toBeVisible()
   await page.reload()

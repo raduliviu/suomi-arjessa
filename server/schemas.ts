@@ -26,7 +26,7 @@ export const guestSchema = z.object({
 export const stepSchema = z.object({ done: z.boolean(), position: count.max(1000) })
 
 export const reportSchema = z.object({
-  /** Listen in sends its whole conversation. */
+  /** Read along sends its whole conversation. */
   text: z.string().min(1).max(2000),
   note: z.string().max(300),
   /** An address inside the app. */

@@ -6,7 +6,6 @@ import { sendCode } from '../lib/auth.ts'
 import { preview } from '../lib/preview.ts'
 import { hasProgress } from '../lib/progress.ts'
 import { useProgress } from '../lib/progress-context.ts'
-import { VoiceMenu } from './bits.tsx'
 import css from './Settings.module.css'
 
 export function Settings() {
@@ -15,7 +14,6 @@ export function Settings() {
   return (
     <div className={`page ${css.settings}`}>
       <h1>Settings</h1>
-      <VoiceMenu />
       {kind === 'account' ? <Account /> : <Guest />}
       <section>
         <h2>About the Finnish</h2>

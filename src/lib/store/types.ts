@@ -1,4 +1,4 @@
-import type { StepId } from '../../../content/steps.ts'
+import type { SavedStepId } from '../../../content/steps.ts'
 import type { Card } from '../review.ts'
 
 export interface StepState {
@@ -17,7 +17,7 @@ export interface AppState {
   user?: User
   cards: Record<string, Card>
   /** By chapter, then by step. */
-  steps: Record<string, Partial<Record<StepId, StepState>>>
+  steps: Record<string, Partial<Record<SavedStepId, StepState>>>
 }
 
 /** `locked`: the session ended. `refused`: the server turned a change down, and it was dropped. */
@@ -29,7 +29,7 @@ export interface Store {
   /** undefined means not signed in. */
   load: () => Promise<AppState | undefined>
   saveCard: (wordId: string, card: Card) => void
-  saveStep: (chapterId: string, stepId: StepId, step: { done: boolean; position: number }) => void
+  saveStep: (chapterId: string, stepId: SavedStepId, step: { done: boolean; position: number }) => void
   /** How many changes are not yet confirmed. */
   pending: () => number
   /** Tries to send everything now. True when nothing is left. */

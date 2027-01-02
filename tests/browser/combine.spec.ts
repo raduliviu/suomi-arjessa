@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, noVoices, tap, test } from './fixtures.ts'
+import { expect, tap, test } from './fixtures.ts'
 
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name })
 const mission = (page: Page) => link(page, /^Order a real coffee/)
@@ -72,7 +72,6 @@ test('if the server refuses it, the page says it is still here', async ({ guest:
 test("a guest's work in another tab is not lost when signing in", async ({ guest: page, site }) => {
   await doMission(page)
   const other = await page.context().newPage()
-  await other.addInitScript(noVoices)
   await other.goto('/chapters/cafe/phrases')
   await expect(other.getByRole('button', { name: 'Next' })).toBeVisible()
   // Held on the way, while the other tab goes on.

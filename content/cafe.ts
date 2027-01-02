@@ -6,10 +6,9 @@ export const cafe: Chapter = {
   titleFi: 'Kahvilassa',
   outcome: 'Order a drink and a bun, understand what staff ask you, and pay.',
   steps: {
-    listen: { name: 'Listen in', about: 'A short café conversation' },
+    listen: { name: 'Read along', about: 'A short café conversation' },
     phrases: { name: 'Phrases', about: 'What you say, and what they ask you' },
     pattern: { name: 'One coffee, two coffees', about: 'Spot what changes after a number' },
-    ear: { name: 'Train your ear', about: 'Long and short sounds' },
     roleplay: { name: 'Order from the barista', about: 'Put it all together' },
     quick: { name: 'Quick round', about: 'The same phrases, a little faster' },
     mission: { name: 'Order a real coffee', about: 'Your mission in Finland' },
@@ -143,25 +142,7 @@ export const cafe: Chapter = {
       why: 'Tee ends in two vowels, so it adds -tä.',
     },
   ],
-  sounds: [
-    [
-      { fi: 'tuli', en: 'fire' },
-      { fi: 'tuuli', en: 'wind' },
-      { fi: 'tulli', en: 'customs' },
-    ],
-    [
-      { fi: 'kuka', en: 'who' },
-      { fi: 'kukka', en: 'flower' },
-    ],
-    [
-      { fi: 'mato', en: 'worm' },
-      { fi: 'matto', en: 'rug' },
-    ],
-    [
-      { fi: 'tapan', en: 'I kill' },
-      { fi: 'tapaan', en: 'I meet' },
-    ],
-  ],
+  soundTip: 'A double letter is held longer, and it matters: tuli is fire, tuuli is wind, and tulli is customs.',
   quick: ['saisinko', 'tuleeko', 'eimuuta', 'kaksikahvia', 'kortillavai', 'kortilla', 'paljonko', 'mitasaisi'],
   mission: {
     task: 'Order something in Finnish at a real café.',

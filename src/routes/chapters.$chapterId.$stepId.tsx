@@ -7,12 +7,11 @@ import { partsOf } from '../chapters/index.ts'
 import { Main } from '../components/Main.tsx'
 import { NotFound } from '../components/NotFound.tsx'
 import { titled } from '../lib/title.ts'
-import { Ear } from '../screens/Ear.tsx'
-import { ListenIn } from '../screens/ListenIn.tsx'
 import { Mission } from '../screens/Mission.tsx'
 import { Pattern } from '../screens/Pattern.tsx'
 import { Phrases } from '../screens/Phrases.tsx'
 import { Quick } from '../screens/Quick.tsx'
+import { ReadAlong } from '../screens/ReadAlong.tsx'
 
 export const Route = createFileRoute('/chapters/$chapterId/$stepId')({
   loader: ({ params }) => {
@@ -36,10 +35,9 @@ export const Route = createFileRoute('/chapters/$chapterId/$stepId')({
 })
 
 const screens: Record<Exclude<StepId, 'roleplay'>, ComponentType<{ chapter: Chapter }>> = {
-  listen: ListenIn,
+  listen: ReadAlong,
   phrases: Phrases,
   pattern: Pattern,
-  ear: Ear,
   quick: Quick,
   mission: Mission,
 }

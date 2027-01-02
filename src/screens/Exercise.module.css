@@ -15,13 +15,7 @@
   background: var(--field);
   font-size: 20px;
 }
-.solution {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .answer {
-  flex: 1;
   font-size: 24px;
   font-weight: 600;
 }

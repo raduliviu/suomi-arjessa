@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Chapter } from '../../../content/types.ts'
-import { Ending, FlagButton, Listen } from '../../screens/bits.tsx'
+import { Ending, FlagButton } from '../../screens/bits.tsx'
 import css from './PatternPractice.module.css'
 
 const numbers = ['yksi', 'kaksi', 'kolme', 'neljä', 'viisi']
@@ -24,7 +24,6 @@ function Counter({ chapter }: { chapter: Chapter }) {
         <button onClick={() => setN(n + 1)} disabled={n === 5} aria-label="One more">
           +
         </button>
-        <Listen text={phrase} />
       </div>
       <div className="row chips">
         {chapter.counting.map((c, k) => (

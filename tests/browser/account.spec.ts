@@ -90,7 +90,7 @@ test('sign out everywhere ends other devices, and saves first', async ({ learner
   expect((await phone.request.get('/api/state')).status()).toBe(401)
   await page.goto('/sign-in?returnTo=/path')
   await site.signIn(page)
-  await expect(page.getByRole('link', { name: /At the café/ })).toContainText('1 of 7')
+  await expect(page.getByRole('link', { name: /At the café/ })).toContainText('1 of 6')
   await elsewhere.close()
 })
 

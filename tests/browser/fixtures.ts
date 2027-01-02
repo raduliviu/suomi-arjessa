@@ -11,11 +11,6 @@ export const OWNER = 'owner@example.com'
 /** The single-file preview. Needs `pnpm run build:preview` first. */
 export const preview = new URL('../../dist-preview/index.html', import.meta.url).href
 
-/** Hides this computer's Finnish voices, so the app shows the text. voices.spec.ts covers sound. */
-export const noVoices = () => {
-  SpeechSynthesis.prototype.getVoices = () => []
-}
-
 interface Site {
   url: string
   /** The newest code sent to an address, once it's there. */
@@ -77,14 +72,10 @@ export const test = base.extend<{ site: Site; guest: Page; learner: Page }>({
     await use(page)
     expect(errors, 'errors on the page').toEqual([])
   },
-  /** Not signed in, on a phone, with no Finnish voice. */
-  guest: async ({ page }, use) => {
-    await page.addInitScript(noVoices)
-    await use(page)
-  },
-  /** Signed in as the owner, on a phone, with no Finnish voice. */
+  /** Not signed in, on a phone. */
+  guest: async ({ page }, use) => use(page),
+  /** Signed in as the owner, on a phone. */
   learner: async ({ page, site }, use) => {
-    await page.addInitScript(noVoices)
     const headers = { origin: site.url }
     const asked = { email: OWNER, type: 'sign-in' }
     await page.request.post('/api/auth/email-otp/send-verification-otp', { data: asked, headers })

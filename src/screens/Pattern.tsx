@@ -25,7 +25,7 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
       <StepFrame chapter={chapter} title="That's the pattern">
         <p>
           You don't need to get it right every time. People will understand <i lang="fi">kaksi kahvi</i>, and the ending
-          will settle in as you hear it again and again.
+          will settle in as you meet it again and again.
         </p>
         <NextStep chapter={chapter} from="pattern" />
       </StepFrame>

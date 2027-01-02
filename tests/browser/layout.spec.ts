@@ -25,7 +25,7 @@ test('the main button fills its column and is not underlined', async ({ guest: p
 })
 
 test('everything to press is at least 44 px high', async ({ learner: page }) => {
-  const steps = ['listen', 'phrases', 'pattern', 'ear', 'roleplay', 'quick', 'mission']
+  const steps = ['listen', 'phrases', 'pattern', 'roleplay', 'quick', 'mission']
   const pages = ['/today', '/path', '/words', '/settings', '/reports', '/words/review', '/chapters/cafe']
   for (const address of [...pages, ...steps.map((s) => `/chapters/cafe/${s}`)]) {
     await page.goto(address)

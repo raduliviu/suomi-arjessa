@@ -1,4 +1,4 @@
-import { STEP_IDS } from '../../../content/steps.ts'
+import { SAVED_STEP_IDS } from '../../../content/steps.ts'
 import type { GuestProgress } from '../combine.ts'
 import { reviveCard, type Card } from '../review.ts'
 import type { AppState, StepState, Store } from './types.ts'
@@ -44,7 +44,7 @@ function parse(text: string | null): Saved {
   for (const [chapterId, steps] of Object.entries(isObject(saved.steps) ? saved.steps : {})) {
     if (!isObject(steps)) continue
     const chapter: AppState['steps'][string] = {}
-    for (const id of STEP_IDS) {
+    for (const id of SAVED_STEP_IDS) {
       const step = readStep(steps[id])
       if (step) chapter[id] = step
     }

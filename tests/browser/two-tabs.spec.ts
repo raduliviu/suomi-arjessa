@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { answer, expect, noVoices, tap, test } from './fixtures.ts'
+import { answer, expect, tap, test } from './fixtures.ts'
 
 const at = '2026-12-01T10:00:00.000Z'
 const seen = {
@@ -16,7 +16,6 @@ const seen = {
 }
 async function secondTab(page: Page) {
   const other = await page.context().newPage()
-  await other.addInitScript(noVoices)
   return other
 }
 interface Saved {
@@ -71,7 +70,7 @@ test('an open page shows what another tab did', async ({ guest: page }) => {
   const other = await secondTab(page)
   await other.goto('/chapters/cafe/mission')
   await tap(other, 'I did it')
-  await expect(page.getByRole('link', { name: /At the café/ })).toContainText('1 of 7')
+  await expect(page.getByRole('link', { name: /At the café/ })).toContainText('1 of 6')
 })
 
 test('signed in, coming back to an old tab fetches what was done elsewhere', async ({ learner: page }) => {

@@ -43,6 +43,12 @@ test('steps done out of order', () => {
   expect(doneCount(state({ steps: { cafe: done(['listen', 'quick']) } }), 'cafe')).toBe(2)
   expect(doneCount(state(), 'cafe')).toBe(0)
 })
+test('the ear step is on hold: it is not offered, counted or missed', () => {
+  const ear = { ear: { done: true, position: 0, updatedAt: '2026-12-01T10:00:00.000Z' } }
+  expect(STEP_IDS).not.toContain('ear')
+  expect(nextStep(state({ steps: { cafe: done(STEP_IDS) } }))).toBeUndefined()
+  expect(doneCount(state({ steps: { cafe: ear } }), 'cafe')).toBe(0)
+})
 test('words that no longer exist are never due', () => {
   expect(dueWords(state({ cards: { ghost: card, kahvi: card } }), later)).toEqual(['kahvi'])
   expect(dueWords(state({ cards: { kahvi: card } }), now)).toEqual([])

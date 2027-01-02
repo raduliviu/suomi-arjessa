@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { STEP_IDS, type StepId } from '../../content/steps.ts'
-import { answer, expect, noVoices, right, tap, test } from './fixtures.ts'
+import { answer, expect, right, tap, test } from './fixtures.ts'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name, exact: true })
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name })
@@ -15,14 +15,14 @@ async function visitedBefore(page: Page, steps: Partial<Record<StepId, object>>,
 const done = (ids: readonly StepId[]) =>
   Object.fromEntries(ids.map((id) => [id, { done: true, position: 0, updatedAt: '2026-12-01T10:00:00.000Z' }]))
 
-test('a new guest goes from Welcome into Listen in', async ({ guest: page }) => {
+test('a new guest goes from Welcome into Read along', async ({ guest: page }) => {
   await page.goto('/')
   await expect(heading(page, 'Learn Finnish for everyday moments')).toBeVisible()
   await expect(page.getByText('No account needed')).toBeVisible()
   await expect(page.getByText(/checked by a Finnish speaker/)).toBeVisible()
   await expect(link(page, 'Sign in')).toBeVisible()
   await link(page, 'Try the café').click()
-  await expect(heading(page, 'Listen in')).toBeVisible()
+  await expect(heading(page, 'Read along')).toBeVisible()
 })
 
 test('a returning guest sees Continue, which opens Today', async ({ guest: page }) => {
@@ -35,7 +35,7 @@ test('a returning guest sees Continue, which opens Today', async ({ guest: page 
 
 test('Today offers the next step', async ({ guest: page }) => {
   await page.goto('/today')
-  await expect(page.getByRole('heading', { name: 'Listen in' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Read along' })).toBeVisible()
   await expect(link(page, 'Start')).toBeVisible()
   await visitedBefore(page, {
     ...done(['listen']),
@@ -95,7 +95,6 @@ test('someone signed in sees no guest card', async ({ learner: page }) => {
 })
 
 test('with blocked storage, lessons work and the card says so', async ({ page }) => {
-  await page.addInitScript(noVoices)
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
       get() {
@@ -109,13 +108,13 @@ test('with blocked storage, lessons work and the card says so', async ({ page })
   await link(page, 'Today').click()
   await expect(page.getByText("This browser can't keep your progress.")).toBeVisible()
   await link(page, 'Path').click()
-  await expect(link(page, /At the café/)).toContainText('1 of 7')
+  await expect(link(page, /At the café/)).toContainText('1 of 6')
 })
 
 test('Path shows 12 chapters honestly', async ({ guest: page }) => {
   await visitedBefore(page, done(['listen']))
   await page.goto('/path')
-  await expect(link(page, /2\. At the café/)).toContainText('1 of 7')
+  await expect(link(page, /2\. At the café/)).toContainText('1 of 6')
   const hello = page.getByRole('listitem').filter({ hasText: 'Hello!' })
   await expect(hello).toContainText('Coming')
   await expect(hello).toContainText('Introduce yourself')

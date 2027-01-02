@@ -93,7 +93,7 @@ test('signing out waits for unsaved changes', async ({ learner: page, site }) =>
   // It was sent before signing out.
   await page.goto('/sign-in?returnTo=/path')
   await site.signIn(page)
-  await expect(link(page, /At the café/)).toContainText('1 of 7')
+  await expect(link(page, /At the café/)).toContainText('1 of 6')
 })
 
 test('signing out can drop unsaved changes, if asked to', async ({ learner: page }) => {
