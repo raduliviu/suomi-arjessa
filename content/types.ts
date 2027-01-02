@@ -6,6 +6,8 @@ export interface Word {
   en: string
   /** Everyday spoken form, for recognition. */
   spoken?: string
+  /** Other right ways to say it, in reach of its tiles. */
+  also?: string[]
   note?: string
   /** Something others say to you: only needs to be understood, not produced. */
   receptive?: boolean

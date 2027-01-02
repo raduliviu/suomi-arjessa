@@ -52,7 +52,7 @@ Decisions behind it:
 - Standard Finnish is what the learner produces. Everyday speech is shown beside it, to recognise.
 - In role-play, understand mistakes and repeat them back correctly. Save tips for the end, three at most.
 - No streaks, guilt or pronunciation scores.
-- Grammar rules come back in review like words do, each time with another sentence. They are the `drills` in a chapter: `lesson` sentences are used in the pattern step, `more` only in review.
+- Grammar rules come back in review like words do, each time with another sentence. They are the `drills` in a chapter: `lesson` sentences are used in the pattern step, `more` only in review. When a sentence has other right answers, list them too (`also` on a word, `answers` in a drill).
 - Practice can add a word to review, but only review can clear it. Practice often shows the word on screen.
 
 ## Getting the Finnish right

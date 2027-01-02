@@ -92,3 +92,90 @@ test('nothing more is said when it is over', () => {
   const m = talk(0, 'joo', 'Alex', 'Kanadasta', 'vähän', 'moikka')
   expect(reply(m, 'hei')).toBe(m)
 })
+
+const asksName = (...said: string[]) => talk(0, 'joo', ...said)
+test.each([
+  ['Mina', 'Mina'],
+  ['Minä olen Mina', 'Mina'],
+  ['Nimeni on Mina', 'Mina'],
+  ['Mina Smith', 'Mina Smith'],
+  ['An Nguyen', 'An Nguyen'],
+  ['Olen Han', 'Han'],
+  ['My', 'My'],
+  ['Do', 'Do'],
+  ['Jean-Luc van der Berg', 'Jean-Luc van der Berg'],
+  ['minä ole Alex', 'Alex'],
+])('a name that looks like another word: "%s"', (said, name) => {
+  const m = asksName(said)
+  expect(m.facts.name).toBe(name)
+  expect(wrapUp(m).join()).not.toContain('To say who you are')
+})
+test('a name ending in -sta is not a country', () => {
+  for (const name of ['Krista', 'Augusta', 'Costa']) {
+    const m = asksName(`Minä olen ${name}`)
+    expect(m.facts).toMatchObject({ name })
+    expect(last(m)).toBe(`Hei, ${name}! Mistä sinä olet kotoisin?`)
+  }
+  expect(asksName('Minä olen Alex Kanadasta').facts).toMatchObject({ name: 'Alex', from: 'Kanadasta' })
+  expect(asksName('Kanadasta').facts.name).toBeUndefined()
+})
+test.each(['Olen kotoisin Venäjältä', 'Filippiineiltä', 'Olen kanadalainen', 'Olen suomalainen', 'Tampereelta'])(
+  'a right answer to "where from" gets no tip: "%s"',
+  (said) => {
+    const m = asksName('Alex', said)
+    expect(last(m)).toContain('Puhutko suomea?')
+    expect(wrapUp(m)).toEqual([])
+  },
+)
+test.each(['Minä ei olen Anna', 'Ei olen Anna', 'En ole Anna', 'En oo Anna'])('not Anna: "%s"', (said) => {
+  const m = talk(1, said)
+  expect(m.facts.name).toBeUndefined()
+  expect(last(m)).toBe('Anteeksi! Minä olen Mikko. Mikä sinun nimesi on?')
+})
+test.each(['Joo, olen Anna', 'Minä olen Anna', 'Olen.'])('Anna after all: "%s"', (said) =>
+  expect(last(talk(1, said))).toContain('Hauska tavata, Anna!'),
+)
+test('how are you', () => {
+  const feels = (said: string) => talk(1, 'En ole. Minä olen Alex.', said)
+  for (const said of ['Ei hyvää', 'Ei kovin hyvää']) expect(last(feels(said))).toBe('Voi ei! Nähdään!')
+  for (const said of ['Kiitos, hyvää. Mitä kuuluu?', 'Kiitos, hyvää, ja sinä?', 'Hyvää, entä sulle?']) {
+    expect(last(feels(said)), said).toBe('Kiitos, hyvää. Nähdään!')
+    expect(wrapUp(feels(said))).toEqual([])
+  }
+  expect(last(feels('Hyvä'))).toBe('Hyvä! Nähdään!')
+})
+test('slips with puhun are understood and explained too', () => {
+  const speaks = (said: string) => asksName('Alex', 'Kanadasta', said)
+  for (const said of ['Minä en puhun suomea', 'en puhun']) {
+    expect(last(speaks(said))).toContain('Ei se mitään!')
+    expect(wrapUp(speaks(said)).join()).toContain('en puhu')
+  }
+  for (const said of ['Minä puhu suomea', 'Puhut suomea', 'minä puhut vähän']) {
+    expect(last(speaks(said)), said).toContain('Hienoa!')
+    expect(wrapUp(speaks(said)).join()).toContain('minä puhun')
+  }
+  for (const said of ['Puhun suomea, mutta en hyvin', 'Puhun vähän. En puhu hyvin', 'Puhun suomea mutta en hyvin'])
+    expect(last(speaks(said)), said).toContain('Hienoa!')
+  expect(wrapUp(asksName('minä ole Alex')).join()).toContain('minä olen')
+})
+test('questions and ordinary words are not names or countries', () => {
+  for (const said of ['Puhutko englantia?', 'Voitko toistaa?', 'voitko toistaa', 'Mitä?']) {
+    expect(last(asksName(said)), said).toContain('Mikä sinun nimesi on?')
+    expect(last(asksName('Alex', said)), said).toContain('Mistä sinä olet kotoisin?')
+  }
+  for (const said of ['Joo, olen sinun naapurisi', 'Olen täällä uusi'])
+    expect(last(talk(0, said)), said).toBe('Hauska tavata! Minä olen Anna. Mikä sinun nimesi on?')
+})
+test('any usual goodbye works', () => {
+  for (const said of ['Heihei', 'Moimoi', 'Moi moi!', 'Näkemiin'])
+    expect(asksName('Alex', 'Kanadasta', 'vähän', said).done, said).toBe(true)
+})
+test.each([
+  ['Nimeni on Heikkiläinen', 'Heikkiläinen'],
+  ['Heikkiläinen', 'Heikkiläinen'],
+  ['Hei Anna! Hauska tavata! Alex', 'Alex'],
+  ['Hei Alex', 'Alex'],
+])('your own name, and not a greeting or a nationality: "%s"', (said, name) =>
+  expect(asksName(said).facts.name).toBe(name),
+)
+test('a nationality is not a name', () => expect(asksName('Olen kanadalainen').facts.name).toBeUndefined())

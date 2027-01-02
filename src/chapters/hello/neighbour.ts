@@ -1,5 +1,6 @@
 // The neighbours' prepared lines. Pure logic, like the barista's.
 import type { Line } from '../../../content/types.ts'
+import { affirms, countryIn, hearIn, isFrom, lacksVerb, nameIn, no, plain, type Heard } from './hearing.ts'
 
 type Said = Pick<Line, 'who' | 'fi' | 'en'>
 type Text = Pick<Line, 'fi' | 'en'>
@@ -24,81 +25,30 @@ export interface Meeting {
   done: boolean
 }
 
-// Missing dots never stop anyone from understanding.
-const plain = (s: string) => s.normalize('NFC').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o')
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-/** Words that are not names or countries here. */
-const COMMON = new Set(
-  `hei moi moikka huomenta paivaa iltaa hyvaa hyvin joo juu kylla kiitos kiitti ei en et se ja mina ma sina sa han olen oon
-  ole oo olet oot on nimeni nimi minun mun nimesi uusi naapuri hauska tavata kotoisin kotosin anteeksi ymmarra tieda mita
-  mika mista kuuluu enta sinulle sulle nahdaan puhun puhu suomea suomee vahan suomalainen ihan myos
-  i am i'm my name is the from a an yes no not hello hi you are and do`
-    .split(/\s+/)
-    .filter(Boolean),
-)
-
-interface Heard {
-  /** Words by sentence, as written. */
-  parts: string[][]
-  has: (...any: string[]) => boolean
-}
-const hearIn = (said: string): Heard => {
-  const parts = said
-    .normalize('NFC')
-    .split(/[.,!?;]+/)
-    .map((p) => p.match(/[\p{L}\p{M}’'-]+/gu) ?? [])
-    .filter((p) => p.length > 0)
-  const words = new Set(parts.flat().map(plain))
-  return { parts, has: (...any) => any.some((w) => words.has(w)) }
-}
-const isCommon = (w: string) => COMMON.has(plain(w))
-const isFrom = (w: string) => /.{2}st[aä]$/i.test(w)
-const english = (h: Heard) => h.has('i', "i'm", 'my', 'name', 'is', 'from', 'yes', 'no')
-
-/** The unknown words right after one of `starts`, three at most. */
-function after(h: Heard, starts: string[]): string[] {
-  for (const part of h.parts) {
-    const at = part.findLastIndex((w, i) => starts.includes(plain(w)) && part[i + 1] && !isCommon(part[i + 1]!))
-    if (at < 0) continue
-    const rest = part.slice(at + 1)
-    const end = rest.findIndex(isCommon)
-    return rest.slice(0, end < 0 ? 3 : Math.min(end, 3))
-  }
-  return []
-}
-/** A sentence that is nothing but unknown words: "Alex", "Kanada". */
-const bare = (h: Heard) =>
-  h.parts
-    .map((p) => (['mina', 'ma'].includes(plain(p[0]!)) ? p.slice(1) : p))
-    .find((p) => p.length > 0 && p.length <= 3 && !p.some(isCommon)) ?? []
-const nameFrom = (words: string[]) => words.map(capital).join(' ').slice(0, 40) || undefined
-
-/** A name that is clearly introduced, so it also counts before it was asked for. */
-const introduced = (h: Heard) => {
-  if (english(h)) return undefined
-  const found = after(h, ['olen', 'oon', 'olet', 'nimeni', 'nimi', 'on'])
-  // "En olen Anna" is a slip for "I'm not Anna", and "Olen Kanadasta" is about a country.
-  const denied = h.parts.some((p) => p.some((w) => plain(w) === 'en') && p.some((w) => w === found[0]))
-  return denied || found.some(isFrom) ? undefined : nameFrom(found)
-}
-const placed = (h: Heard) => (english(h) ? undefined : h.parts.flat().find((w) => isFrom(w) && !isCommon(w)))
-const no = (h: Heard) => h.has('en', 'ei')
-const yes = (h: Heard) => h.has('olen', 'oon', 'joo', 'juu', 'kylla')
+const yes = (h: Heard) => affirms(h, 'olen', 'oon', 'joo', 'juu', 'kylla')
+const isAnna = (name: string | undefined) => name !== undefined && plain(name).split(' ')[0] === 'anna'
 
 const name: Turn = {
   key: 'name',
   ask: { fi: 'Mikä sinun nimesi on?', en: "What's your name?" },
   hint: 'Minä olen Alex.',
-  hear: (h) => (english(h) ? undefined : (introduced(h) ?? nameFrom(after(h, ['olen', 'oon'])) ?? nameFrom(bare(h)))),
+  hear: (h) => nameIn(h, true),
   react: (f) => ({ fi: `Hei, ${f.name}!`, en: `Hi, ${f.name}!` }),
 }
 const bye: Turn = {
   key: 'bye',
   ask: { fi: 'Nähdään!', en: 'See you!' },
   hint: 'Nähdään! Hei hei!',
-  hear: (h) => (h.has('nahdaan', 'hei', 'moi', 'moikka', 'heippa', 'nakemiin', 'kiitos') ? 'bye' : undefined),
+  hear: (h) =>
+    h.has('nahdaan', 'hei', 'heihei', 'moi', 'moimoi', 'moikka', 'heippa', 'nakemiin', 'kiitos') ? 'bye' : undefined,
   react: () => ({ fi: 'Hei hei!', en: 'Bye!' }),
+}
+
+const FEELS: Record<string, Text> = {
+  asked: { fi: 'Kiitos, hyvää.', en: 'Fine, thanks.' },
+  fine: { fi: 'Hyvä!', en: 'Good!' },
+  so: { fi: 'Ahaa!', en: 'I see!' },
+  bad: { fi: 'Voi ei!', en: 'Oh no!' },
 }
 
 export const MEETINGS: { task: string; hello: Text; turns: Turn[] }[] = [
@@ -110,7 +60,7 @@ export const MEETINGS: { task: string; hello: Text; turns: Turn[] }[] = [
         key: 'greet',
         ask: { fi: 'Oletko sinä uusi naapuri?', en: 'Are you the new neighbour?' },
         hint: 'Joo, olen.',
-        hear: (h) => (no(h) ? 'no' : yes(h) || introduced(h) ? 'yes' : undefined),
+        hear: (h) => (no(h) ? 'no' : yes(h) || nameIn(h, false) ? 'yes' : undefined),
         react: (f) => ({
           fi: `Hauska tavata${f.name ? `, ${f.name}` : ''}! Minä olen Anna.`,
           en: `Nice to meet you${f.name ? `, ${f.name}` : ''}! I'm Anna.`,
@@ -121,17 +71,15 @@ export const MEETINGS: { task: string; hello: Text; turns: Turn[] }[] = [
         key: 'from',
         ask: { fi: 'Mistä sinä olet kotoisin?', en: 'Where are you from?' },
         hint: 'Olen kotoisin Kanadasta.',
-        hear: (h) => {
-          if (english(h)) return undefined
-          return placed(h) ?? nameFrom(after(h, ['olen', 'oon', 'kotoisin', 'kotosin'])) ?? nameFrom(bare(h))
-        },
+        hear: (h) => countryIn(h, true),
         react: () => ({ fi: 'Ahaa!', en: 'I see!' }),
       },
       {
         key: 'speaks',
         ask: { fi: 'Puhutko suomea?', en: 'Do you speak Finnish?' },
         hint: 'Puhun vähän suomea.',
-        hear: (h) => (no(h) ? 'no' : h.has('puhun', 'vahan', 'joo', 'juu', 'kylla') ? 'yes' : undefined),
+        hear: (h) =>
+          affirms(h, 'puhun', 'puhu', 'puhut', 'vahan', 'joo', 'juu', 'kylla') ? 'yes' : no(h) ? 'no' : undefined,
         react: (f) =>
           f.speaks === 'no' ? { fi: 'Ei se mitään!', en: "That's all right!" } : { fi: 'Hienoa!', en: 'Great!' },
       },
@@ -146,7 +94,11 @@ export const MEETINGS: { task: string; hello: Text; turns: Turn[] }[] = [
         key: 'greet',
         ask: { fi: 'Oletko sinä Anna?', en: 'Are you Anna?' },
         hint: 'En ole. Minä olen Alex.',
-        hear: (h) => (no(h) || introduced(h) ? 'no' : yes(h) ? 'yes' : undefined),
+        hear: (h) => {
+          const said = nameIn(h, false)
+          if (no(h) || (said && !isAnna(said))) return 'no'
+          return yes(h) || said ? 'yes' : undefined
+        },
         react: (f) =>
           f.greet === 'yes'
             ? { fi: 'Hauska tavata, Anna! Minä olen Mikko.', en: "Nice to meet you, Anna! I'm Mikko." }
@@ -160,14 +112,13 @@ export const MEETINGS: { task: string; hello: Text; turns: Turn[] }[] = [
         key: 'feels',
         ask: { fi: 'Mitä kuuluu?', en: 'How are you?' },
         hint: 'Kiitos, hyvää. Entä sinulle?',
-        hear: (h) =>
-          h.has('enta', 'sinulle', 'sulle')
-            ? 'asked'
-            : h.has('hyvaa', 'hyvin', 'kiitos', 'kiitti')
-              ? 'fine'
-              : undefined,
-        react: (f) =>
-          f.feels === 'asked' ? { fi: 'Kiitos, hyvää.', en: 'Fine, thanks.' } : { fi: 'Hyvä!', en: 'Good!' },
+        hear: (h) => {
+          const well = h.has('hyvaa', 'hyva', 'hyvin')
+          if (no(h)) return well ? 'bad' : 'so'
+          const back = h.has('enta', 'sinulle', 'sulle') || h.said('mita kuuluu', 'ja sina', 'ja sa')
+          return back ? 'asked' : well || h.has('kiitos', 'kiitti', 'ihan', 'ok', 'okei') ? 'fine' : undefined
+        },
+        react: (f) => FEELS[f.feels!]!,
       },
       bye,
     ],
@@ -186,13 +137,21 @@ export const start = (k: number): Meeting => {
   return { k, facts: {}, slips: [], done: false, log: [line(hello, turns[0]!.ask)] }
 }
 
-function slipsIn(h: Heard): string[] {
+/** `key` is the question that was answered. */
+function slipsIn(h: Heard, key: Key, value: string): string[] {
   const slips: string[] = []
-  const pairs = h.parts.flatMap((p) => p.slice(1).map((w, i) => `${plain(p[i]!)} ${plain(w)}`))
-  const said = (...any: string[]) => any.some((x) => pairs.includes(x))
-  if (said('mina olet', 'mina on', 'ma olet', 'ma on')) slips.push('After minä, it is olen: minä olen.')
-  if (said('mina ei', 'mina et', 'ma ei', 'ma et')) slips.push('With minä, "not" is en: minä en ole.')
-  if (said('en olen', 'ei olen', 'en oon')) slips.push('After "not", olen becomes ole: en ole.')
+  const add = (found: boolean, tip: string) => found && slips.push(tip)
+  add(h.said('mina olet', 'mina on', 'mina ole', 'ma olet', 'ma on', 'ma ole'), 'After minä, it is olen: minä olen.')
+  add(h.said('mina ei', 'mina et', 'ma ei', 'ma et'), 'With minä, "not" is en: minä en ole.')
+  add(h.said('en olen', 'ei olen', 'en oon'), 'After "not", olen becomes ole: en ole.')
+  add(h.said('en puhun', 'ei puhun'), 'After "not", puhun loses its -n: en puhu.')
+  add(key === 'speaks' && affirms(h, 'puhu', 'puhut'), 'After minä, it is puhun: minä puhun.')
+  add(key === 'name' && lacksVerb(h, value), 'To say who you are, use olen: minä olen.')
+  add(
+    key === 'from' && !isFrom(value) && !/l[aä]inen$/i.test(value),
+    '"From" is an ending in Finnish, often -sta or -stä: Kanada, Kanadasta.',
+  )
+  add(value === 'fine', 'It is friendly to ask back: Entä sinulle?')
   return slips
 }
 
@@ -207,7 +166,7 @@ export function reply(m: Meeting, said: string): Meeting {
     log: [...heard.log, next],
   })
 
-  if (h.has('ymmarra', 'hitaasti', 'hitaammin', 'uudestaan')) return say(line(turn.ask))
+  if (h.has('ymmarra', 'hitaasti', 'hitaammin', 'uudestaan', 'toistaa')) return say(line(turn.ask))
   const value = turn.hear(h)
   if (value === undefined)
     return say(
@@ -219,26 +178,15 @@ export function reply(m: Meeting, said: string): Meeting {
   const facts: Facts = { ...m.facts, [turn.key]: value }
   const waiting = (key: Key) => facts[key] === undefined && MEETINGS[m.k]!.turns.some((t) => t.key === key)
   if (waiting('name')) {
-    const known = turn.key === 'greet' && m.k === 1 && value === 'yes' ? 'Anna' : introduced(h)
+    const known = m.k === 1 && value === 'yes' ? 'Anna' : nameIn(h, false)
     if (known) facts.name = known
   }
   if (waiting('from')) {
-    const from = placed(h)
+    const from = countryIn(h, false)
     if (from) facts.from = from
   }
 
-  const slips = slipsIn(h)
-  if (
-    turn.key === 'name' &&
-    ['mina', 'ma'].includes(plain(h.parts.find((p) => p.length > 1)?.[0] ?? '')) &&
-    !h.has('olen', 'oon', 'olet', 'on')
-  )
-    slips.push('To say who you are, use olen: minä olen.')
-  if (turn.key === 'from' && !isFrom(value))
-    slips.push('"From" is an ending in Finnish, often -sta or -stä: Kanada, Kanadasta.')
-  if (value === 'fine') slips.push('It is friendly to ask back: Entä sinulle?')
-
-  const next: Meeting = { ...heard, facts, slips: [...m.slips, ...slips] }
+  const next: Meeting = { ...heard, facts, slips: [...m.slips, ...slipsIn(h, turn.key, value)] }
   const following = turnOf(next)
   return following
     ? say(line(turn.react(facts), following.ask), next)

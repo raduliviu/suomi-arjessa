@@ -12,7 +12,7 @@ const built: Record<string, string[]> = {
   'Nice to meet you!': ['hauska', 'tavata'],
   "I'm from Canada.": ['olen', 'kotoisin', 'Kanadasta'],
   'I speak a little Finnish.': ['puhun', 'vähän', 'suomea'],
-  'Fine, thanks. And you?': ['kiitos', 'hyvää', 'Entä', 'sinulle'],
+  'Fine, thanks. And you?': ['kiitos', 'hyvää', 'entä', 'sinulle'],
   'Are you Anna?': ['oletko', 'sinä', 'Anna'],
   "I'm not Anna.": ['en', 'ole', 'Anna'],
   "Sorry, I don't understand.": ['anteeksi', 'en', 'ymmärrä'],
@@ -113,7 +113,8 @@ test('rules come back in review, with new sentences', async ({ guest: page }) =>
   await page.goto('/chapters/hello/pattern')
   await tap(page, 'Who it is about')
   await tap(page, 'Try it yourself')
-  await answer(page, 'on')
+  await tap(page, "I don't remember")
+  await expect(page.getByText('Minä olen Alex.')).toBeVisible()
   await page.clock.install({ time: Date.now() + 5 * 60_000 })
   await page.goto('/words')
   await expect(page.getByText('1 to review')).toBeVisible()

@@ -2,8 +2,8 @@ import { findDrill, findWord } from '../../content/chapters.ts'
 import type { Chapter, Drill, Exercise, GrammarTopic, Word } from '../../content/types.ts'
 import type { Card } from './review.ts'
 
-// Only the first capital goes: names keep theirs.
-const bare = (s: string) => s.charAt(0).toLowerCase() + s.slice(1).replace(/[.,!?]/g, '')
+// Capitals that start a sentence go. Names keep theirs.
+const bare = (s: string) => s.replace(/(^|[.!?] )\p{L}/gu, (c) => c.toLowerCase()).replace(/[.,!?]/g, '')
 
 /** Things others say are recognised, phrases are built, single words are typed. */
 export function recallFor(w: Word, chapter: Chapter): Exercise {
@@ -15,7 +15,7 @@ export function recallFor(w: Word, chapter: Chapter): Exercise {
       .sort()
     return { ...base, kind: 'choose', say: w.fi, options, answer: w.en }
   }
-  const answers = w.spoken ? [w.fi, w.spoken] : [w.fi]
+  const answers = [w.fi, ...(w.spoken ? [w.spoken] : []), ...(w.also ?? [])]
   const parts = bare(w.fi).split(' ')
   if (parts.length === 1) return { ...base, kind: 'type', prompt: w.en, answers }
   const spare = chapter.spareTiles.find((x) => !parts.includes(x))!
@@ -55,7 +55,7 @@ export const patternFor = (chapter: Chapter): PatternItem[] =>
     ...drill.lesson.map((_, k) => ({ kind: 'try', exercise: practice(drill, k) }) as const),
   ])
 
-/** What to ask when a saved word or rule is due. A rule starts with sentences its lesson didn't have. */
+/** What to ask when a saved word or rule is due. A rule usually starts with sentences its lesson didn't have. */
 export function reviewFor(id: string, card: Card): Exercise | undefined {
   const word = findWord(id)
   if (word) return recallFor(word.word, word.chapter)

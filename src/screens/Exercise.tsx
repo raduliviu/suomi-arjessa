@@ -92,7 +92,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
           )}
         </>
       )}
-      {!result && e.kind !== 'choose' && e.kind !== 'gap' && (
+      {!result && e.kind !== 'choose' && (
         <button className="link" onClick={() => answer('…', 'wrong')}>
           I don't remember
         </button>
