@@ -2,8 +2,7 @@ import type { Page } from '@playwright/test'
 import { answer, expect, onward, playPhrases, quickRound, say, tap, test } from './fixtures.ts'
 
 test('a guest finishes the whole café, closes the browser, and it is all still done', async ({ guest: page }) => {
-  await page.goto('/')
-  await onward(page, 'Try the café')
+  await page.goto('/chapters/cafe/listen')
   await tap(page, 'Two coffees and a bun')
   await tap(page, 'By card')
   await onward(page, 'Next: phrases')
@@ -55,8 +54,8 @@ async function type(page: Page, text: string) {
 }
 
 test('the whole of Read along and Phrases works with the keyboard alone', async ({ guest: page }) => {
-  await page.goto('/')
-  await press(page, 'Try the café')
+  await page.goto('/chapters/cafe')
+  await press(page, '1. Read alongA short café conversationStart')
   await expect(page.getByRole('heading', { name: 'Read along' })).toBeVisible()
   await press(page, 'Two coffees and a bun')
   await press(page, 'By card')

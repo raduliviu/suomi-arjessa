@@ -23,7 +23,6 @@ The app is becoming a real site for other people. The design is `docs/superpower
 Ideas after that, in no fixed order. Ask which one before starting:
 
 - **Chapter 3, "Family and people".** Add it the same way as chapter 1.
-- **The Welcome page** still offers the café first. With chapter 1 built, it could start there.
 - **Recorded audio**, when sound comes back. Made once and stored. Fade the end of each clip and add a little silence. Try one clip before making the rest.
 - **Claude as the barista**, behind the same screen as the prepared lines. Needs an API key, kept on the server.
 - **Going public:** hosting, a privacy page, backups. SQLite needs one server with a permanent disk. Also:

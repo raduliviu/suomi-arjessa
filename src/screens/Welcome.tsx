@@ -8,7 +8,7 @@ import css from './Welcome.module.css'
 
 export function Welcome() {
   const started = hasProgress(useProgress().state)
-  const { Scene } = partsOf('cafe')
+  const { Scene } = partsOf('hello')
   return (
     <>
       <Hero
@@ -24,7 +24,7 @@ export function Welcome() {
       </Hero>
       <div className={`page ${css.wide}`}>
         <p className={css.about}>
-          Read a café conversation, learn the phrases, then order from a barista. For complete beginners.
+          Say hello to a neighbour, order a coffee, and learn the grammar as you need it. For complete beginners.
         </p>
         {started ? (
           <Link to="/today" className="button primary wide">
@@ -34,10 +34,10 @@ export function Welcome() {
           <>
             <Link
               to="/chapters/$chapterId/$stepId"
-              params={{ chapterId: 'cafe', stepId: 'listen' }}
+              params={{ chapterId: 'hello', stepId: 'listen' }}
               className="button primary wide"
             >
-              Try the café
+              Start with Hello!
             </Link>
             <p className={`quiet ${css.note}`}>No account needed</p>
           </>

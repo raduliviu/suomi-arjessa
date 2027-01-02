@@ -16,7 +16,7 @@ test('dark mode renders without errors', async ({ learner: page }) => {
 test('the main button fills its column and is not underlined', async ({ guest: page }) => {
   for (const address of ['/', '/today']) {
     await page.goto(address)
-    const button = page.getByRole('main').getByRole('link', { name: /^(Try the café|Start)$/ })
+    const button = page.getByRole('main').getByRole('link', { name: /^(Start with Hello!|Start)$/ })
     const [box, column] = [(await button.boundingBox())!, (await button.locator('..').boundingBox())!]
     expect(box.width, address).toBeGreaterThan(column.width - 50)
     expect(box.height, address).toBeGreaterThanOrEqual(48)

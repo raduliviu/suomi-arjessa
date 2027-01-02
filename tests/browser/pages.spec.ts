@@ -21,14 +21,15 @@ test('a new guest goes from Welcome into Read along', async ({ guest: page }) =>
   await expect(page.getByText('No account needed')).toBeVisible()
   await expect(page.getByText(/checked by a Finnish speaker/)).toBeVisible()
   await expect(link(page, 'Sign in')).toBeVisible()
-  await link(page, 'Try the café').click()
+  await link(page, 'Start with Hello!').click()
   await expect(heading(page, 'Read along')).toBeVisible()
+  await expect(page).toHaveURL(/\/chapters\/hello\/listen$/)
 })
 
 test('a returning guest sees Continue, which opens Today', async ({ guest: page }) => {
   await visitedBefore(page, done(['listen']))
   await page.goto('/')
-  await expect(link(page, 'Try the café')).toHaveCount(0)
+  await expect(link(page, 'Start with Hello!')).toHaveCount(0)
   await link(page, 'Continue').click()
   await expect(heading(page, 'Today')).toBeVisible()
 })

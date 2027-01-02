@@ -49,7 +49,7 @@ test('deleting asks for a code, then once more, then leads to Welcome', async ({
   await expect(question).toBeHidden()
   await tap(page, 'Continue')
   await question.getByRole('button', { name: 'Delete it' }).click()
-  await expect(page.getByRole('link', { name: 'Try the café' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Start with Hello!' })).toBeVisible()
   expect(new URL(page.url()).pathname).toBe('/')
   expect((await page.request.get('/api/state')).status()).toBe(401)
   expect(await page.evaluate(() => localStorage.getItem('suomi-guest'))).toBeNull()
@@ -68,7 +68,7 @@ test('the code for deleting still works after closing and opening again', async 
   await page.getByLabel('Your code').fill(code)
   await tap(page, 'Continue')
   await page.getByRole('dialog').getByRole('button', { name: 'Delete it' }).click()
-  await expect(page.getByRole('link', { name: 'Try the café' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Start with Hello!' })).toBeVisible()
 })
 
 test('sign out everywhere ends other devices, and saves first', async ({ learner: page, browser, site }) => {
