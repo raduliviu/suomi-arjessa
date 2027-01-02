@@ -10,9 +10,9 @@ export const Rules = ({ topic }: { topic: GrammarTopic }) => (
         <p>{rule.text}</p>
         <ul>
           {rule.examples.map((e) => (
-            <li key={e.fi}>
+            <li key={`${e.fi}${e.after}`}>
               <b>
-                <Ending base={e.fi} ending={e.ending} />
+                <Ending base={e.fi} ending={e.ending} after={e.after} />
               </b>
               <span>{e.en}</span>
             </li>

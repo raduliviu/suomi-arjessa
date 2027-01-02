@@ -12,11 +12,7 @@ export function ReadAlong({ chapter }: { chapter: Chapter }) {
   const [english, setEnglish] = useState(false)
   const text = (l: (typeof lines)[number]) => (everyday && l.spoken) || l.fi
   return (
-    <StepFrame
-      chapter={chapter}
-      title={chapter.steps.listen.name}
-      intro="You're next in the queue. Read what the customer in front of you and the barista say. You won't know every word, and that's fine."
-    >
+    <StepFrame chapter={chapter} title={chapter.steps.listen.name} intro={chapter.conversation.intro}>
       <Talk lines={lines.map((l) => ({ ...l, fi: text(l) }))} english={english} />
       {stage > 0 && (
         <div className="row chips">
@@ -28,12 +24,7 @@ export function ReadAlong({ chapter }: { chapter: Chapter }) {
           </button>
         </div>
       )}
-      {everyday && stage > 0 && (
-        <p className="tip">
-          This is closer to what you'll hear at the counter. Learn to recognise it. Your own standard Finnish will be
-          understood everywhere.
-        </p>
-      )}
+      {everyday && stage > 0 && <p className="tip">{chapter.conversation.everydayTip}</p>}
       <div className={css.questions}>
         <Choose verdict c={gist} onPick={() => setStage(1)} />
         {stage > 0 && <Choose verdict c={detail} onPick={() => setStage(2)} />}

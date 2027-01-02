@@ -1,0 +1,16 @@
+/* The task stays in view beside the conversation. */
+@media (min-width: 1024px) {
+  .columns {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .task {
+    position: sticky;
+    top: 28px;
+  }
+  .columns ol {
+    margin-top: 0;
+  }
+}

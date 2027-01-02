@@ -1,7 +1,7 @@
-import { builtChapters, findWord } from '../../content/chapters.ts'
+import { builtChapters, canReview } from '../../content/chapters.ts'
 import { STEP_IDS, type StepId } from '../../content/steps.ts'
 import type { Chapter, Word } from '../../content/types.ts'
-import { lessonFor } from './lesson.ts'
+import { lessonFor, patternFor } from './lesson.ts'
 import { dueIds } from './review.ts'
 import type { AppState, StepState } from './store/types.ts'
 
@@ -26,8 +26,8 @@ export function placeIn(state: AppState, chapter: Chapter, stepId: StepId): { at
   if (!step || step.done || step.position < 1) return undefined
   const place = (at: number, of: number) => ({ at: Math.min(at, of), of })
   if (stepId === 'phrases') return place(step.position + 1, lessonFor(chapter).length)
-  // Its explanation is position 0, so the exercises count from 1.
-  if (stepId === 'pattern') return place(step.position, chapter.gaps.length)
+  // Its explanation is position 0, so what follows counts from 1.
+  if (stepId === 'pattern') return place(step.position, patternFor(chapter).length)
   return undefined
 }
 
@@ -43,8 +43,9 @@ export const doneCount = (state: AppState, chapterId: string): number =>
 export const hasProgress = (state: AppState): boolean =>
   Object.keys(state.cards).length > 0 || Object.values(state.steps).some((s) => Object.keys(s).length > 0)
 
-/** Words ready for review. Skips saved words that are no longer in any chapter. */
-export const dueWords = (state: AppState, now: Date): string[] => dueIds(state.cards, now).filter(findWord)
+/** Words and rules ready for review. Skips saved ones that are no longer in any chapter. */
+export const dueItems = (state: Pick<AppState, 'cards'>, now: Date): string[] =>
+  dueIds(state.cards, now).filter(canReview)
 
 /** Every word answered at least once, by chapter. */
 export const practised = (state: AppState): { chapter: Chapter; words: Word[] }[] =>
@@ -52,5 +53,5 @@ export const practised = (state: AppState): { chapter: Chapter; words: Word[] }[
     .map((chapter) => ({ chapter, words: chapter.words.filter((w) => Object.hasOwn(state.cards, w.id)) }))
     .filter((c) => c.words.length > 0)
 
-/** About three words a minute. */
+/** About three a minute. */
 export const reviewMinutes = (count: number): number => Math.max(1, Math.ceil(count / 3))

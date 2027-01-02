@@ -20,10 +20,7 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
   if (!item)
     return (
       <StepFrame chapter={chapter} title="Phrases done">
-        <p>
-          Hyvä! You have everything you need to order. Anything you missed comes back in review, soon at first and then
-          less and less often.
-        </p>
+        <p>{chapter.phrasesDone}</p>
         <NextStep chapter={chapter} from="phrases" />
       </StepFrame>
     )
@@ -55,7 +52,7 @@ export function Phrases({ chapter }: { chapter: Chapter }) {
           e={item.exercise}
           onNext={next}
           onResult={(r) => {
-            if (r !== 'correct' || !state.cards[item.exercise.wordId]) gradeWord(item.exercise.wordId, r)
+            if (r !== 'correct' || !state.cards[item.exercise.cardId]) gradeWord(item.exercise.cardId, r)
           }}
         />
       )}

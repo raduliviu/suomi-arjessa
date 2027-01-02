@@ -8,7 +8,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { csrf } from 'hono/csrf'
 import { validator } from 'hono/validator'
 import type { z, ZodType } from 'zod'
-import { findChapter, findWord } from '../content/chapters.ts'
+import { canReview, findChapter } from '../content/chapters.ts'
 import { SAVED_STEP_IDS } from '../content/steps.ts'
 import type { Auth } from './auth.ts'
 import type { Db } from './db.ts'
@@ -61,7 +61,7 @@ function known({ cards, steps }: z.infer<typeof guestSchema>): Progress {
   const result: Progress = { cards: {}, steps: {} }
   for (const [wordId, value] of Object.entries(cards)) {
     const card = cardSchema.safeParse(value)
-    if (card.success && findWord(wordId)) result.cards[wordId] = card.data
+    if (card.success && canReview(wordId)) result.cards[wordId] = card.data
   }
   for (const [chapterId, value] of Object.entries(steps)) {
     if (!findChapter(chapterId) || typeof value !== 'object' || value === null) continue
@@ -186,7 +186,7 @@ export function createApp({
     })
     .put('/api/cards/:wordId', body(cardSchema), (c) => {
       const wordId = c.req.param('wordId')
-      if (!findWord(wordId)) return c.json({ error: 'No such word.' }, 400)
+      if (!canReview(wordId)) return c.json({ error: 'No such word.' }, 400)
       db.saveCard(c.get('user').id, wordId, c.req.valid('json'))
       return c.body(null, 204)
     })

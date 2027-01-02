@@ -7,11 +7,7 @@ export function Mission({ chapter }: { chapter: Chapter }) {
   const { state, setStep } = useProgress()
   const done = !!state.steps[chapter.id]?.mission?.done
   return (
-    <StepFrame
-      chapter={chapter}
-      title="Your mission"
-      intro={`${chapter.mission.task} These three lines are all you need.`}
-    >
+    <StepFrame chapter={chapter} title="Your mission" intro={`${chapter.mission.task} These lines are all you need.`}>
       <WordList words={chapter.mission.script} />
       <h2>If they switch to English</h2>
       <p>

@@ -237,6 +237,11 @@ test('a step that is on hold keeps its progress', async () => {
   expect(await bring({ cards: {}, steps: { cafe: { ear } } })).toBe(204)
   expect((await state('ann@example.com')).steps).toEqual({ cafe: { ear } })
 })
+test('grammar rules are saved for review like words', async () => {
+  expect(await put('/api/cards/rule-partitive', card())).toBe(204)
+  expect((await state()).cards).toEqual({ 'rule-partitive': card() })
+  expect(await put('/api/cards/rule-nope', card())).toBe(400)
+})
 test('guest progress needs a signed-in person and the right shape', async () => {
   expect((await app.request('/api/progress', json('POST', { cards: {}, steps: {} }))).status).toBe(401)
   expect(await bring({ cards: 3, steps: {} })).toBe(400)

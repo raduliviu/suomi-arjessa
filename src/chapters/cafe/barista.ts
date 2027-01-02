@@ -1,7 +1,7 @@
 // The barista's prepared lines. Pure logic, so a Claude-backed barista can replace it behind the same screen.
 export type Stage = 'order' | 'more' | 'pay' | 'done'
 export interface Said {
-  who: 'staff' | 'you'
+  who: 'them' | 'you'
   fi: string
   en?: string
 }
@@ -91,15 +91,15 @@ const amount = (n: number) => NUMBERS[n] ?? String(n)
 const amountEn = (n: number) => NUMBERS_EN[n] ?? String(n)
 const priceOf = (id: string) => MENU.find((m) => m.base === id)!.price
 
-const ASK: Said = { who: 'staff', fi: 'Mitä saisi olla?', en: 'What would you like?' }
-const MORE: Said = { who: 'staff', fi: 'Tuleeko muuta?', en: 'Anything else?' }
+const ASK: Said = { who: 'them', fi: 'Mitä saisi olla?', en: 'What would you like?' }
+const MORE: Said = { who: 'them', fi: 'Tuleeko muuta?', en: 'Anything else?' }
 
 export const start = (): Visit => ({
   stage: 'order',
   cart: {},
   slips: [],
   question: ASK,
-  log: [{ who: 'staff', fi: 'Hei! Mitä saisi olla?', en: 'Hi! What would you like?' }],
+  log: [{ who: 'them', fi: 'Hei! Mitä saisi olla?', en: 'Hi! What would you like?' }],
 })
 
 export function reply(v: Visit, said: string): Visit {
@@ -110,7 +110,7 @@ export function reply(v: Visit, said: string): Visit {
   const say = (line: Omit<Said, 'who'>, change: Partial<Visit> = {}): Visit => ({
     ...heard,
     ...change,
-    log: [...heard.log, { who: 'staff', ...line }],
+    log: [...heard.log, { who: 'them', ...line }],
   })
   const sorry = () =>
     say({
@@ -171,7 +171,7 @@ export function reply(v: Visit, said: string): Visit {
   if (v.stage === 'more' && !ordered.length && (no || has('paljonko', 'paljonks'))) {
     const total = Object.entries(v.cart).reduce((sum, [id, n]) => sum + n * priceOf(id), 0)
     const question: Said = {
-      who: 'staff',
+      who: 'them',
       fi: `${capital(amount(total))} euroa. Kortilla vai käteisellä?`,
       en: `${capital(amountEn(total))} euros. By card or in cash?`,
     }

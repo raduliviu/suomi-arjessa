@@ -55,13 +55,15 @@ test('Today shows review only when words are due', async ({ guest: page }) => {
   await answer(page, 'kahvi')
   await page.goto('/today')
   await expect(heading(page, 'Today')).toBeVisible()
-  await expect(link(page, /^Review/)).toHaveCount(0)
+  await expect(link(page, /to review/)).toHaveCount(0)
   await page.clock.install({ time: Date.now() + 5 * 60_000 })
   await page.reload()
-  const review = link(page, /^Review 1 word/)
+  const review = link(page, /^1 to review/)
   await expect(review).toContainText('Ready when you are')
   await review.click()
-  await answer(page, 'kahvi')
+  // The rule is practised with a sentence the lesson didn't have.
+  await expect(page.getByRole('heading', { name: 'three coffees' })).toBeVisible()
+  await answer(page, 'kahvia')
   await right(page)
 })
 

@@ -14,15 +14,17 @@ export const cafe: Chapter = {
     mission: { name: 'Order a real coffee', about: 'Your mission in Finland' },
   },
   conversation: {
+    intro:
+      "You're next in the queue. Read what the customer in front of you and the barista say. You won't know every word, and that's fine.",
     lines: [
-      { who: 'staff', fi: 'Hei! Mitä saisi olla?', en: 'Hi! What would you like?', spoken: 'Moi! Mitä sais olla?' },
+      { who: 'them', fi: 'Hei! Mitä saisi olla?', en: 'Hi! What would you like?', spoken: 'Moi! Mitä sais olla?' },
       {
         who: 'you',
         fi: 'Hei! Kaksi kahvia ja yksi pulla, kiitos.',
         en: 'Hi! Two coffees and one bun, please.',
         spoken: 'Moi! Kaks kahvia ja yks pulla, kiitos.',
       },
-      { who: 'staff', fi: 'Tuleeko muuta?', en: 'Anything else?' },
+      { who: 'them', fi: 'Tuleeko muuta?', en: 'Anything else?' },
       {
         who: 'you',
         fi: 'Ei muuta, kiitos. Paljonko se maksaa?',
@@ -30,13 +32,13 @@ export const cafe: Chapter = {
         spoken: 'Ei muuta, kiitos. Paljonks se maksaa?',
       },
       {
-        who: 'staff',
+        who: 'them',
         fi: 'Seitsemän euroa. Kortilla vai käteisellä?',
         en: 'Seven euros. By card or in cash?',
         spoken: 'Seittemän euroo. Kortilla vai käteisellä?',
       },
       { who: 'you', fi: 'Kortilla, kiitos.', en: 'By card, please.' },
-      { who: 'staff', fi: 'Ole hyvä!', en: 'Here you are!', spoken: 'Oo hyvä!' },
+      { who: 'them', fi: 'Ole hyvä!', en: 'Here you are!', spoken: 'Oo hyvä!' },
       { who: 'you', fi: 'Kiitos! Hei hei!', en: 'Thank you! Bye!', spoken: 'Kiitti! Moi moi!' },
     ],
     gist: {
@@ -45,6 +47,8 @@ export const cafe: Chapter = {
       answer: 'Two coffees and a bun',
     },
     detail: { question: 'How did they pay?', options: ['By card', 'In cash'], answer: 'By card' },
+    everydayTip:
+      "This is closer to what you'll hear at the counter. Learn to recognise it. Your own standard Finnish will be understood everywhere.",
   },
   words: [
     { id: 'kahvi', fi: 'kahvi', en: 'coffee' },
@@ -87,7 +91,11 @@ export const cafe: Chapter = {
     { title: 'Ordering more', ids: ['tee', 'yksi', 'kaksi', 'korvapuusti', 'kaksikahvia'] },
     { title: 'Paying', ids: ['eimuuta', 'paljonko', 'kortilla'] },
   ],
+  phrasesDone:
+    'Hyvä! You have everything you need to order. Anything you missed comes back in review, soon at first and then less and less often.',
+  spareTiles: ['kahvin', 'muuta', 'kortilla'],
   noticing: {
+    intro: "Look at each pair. What's different?",
     pairs: [
       ['yksi kahvi', 'kaksi kahvia'],
       ['yksi pulla', 'kaksi pullaa'],
@@ -99,53 +107,91 @@ export const cafe: Chapter = {
       answer: 'The word gets a new ending',
     },
   },
-  counting: [
-    { base: 'kahvi', ending: 'a', en: 'coffee' },
-    { base: 'pulla', ending: 'a', en: 'sweet bun' },
-    { base: 'korvapuusti', ending: 'a', en: 'cinnamon bun' },
-    { base: 'tee', ending: 'tä', en: 'tea' },
+  drills: [
+    {
+      id: 'rule-partitive',
+      topicId: 'partitive',
+      lesson: [
+        {
+          kind: 'gap',
+          before: 'kaksi',
+          base: 'kahvi',
+          answers: ['kahvia'],
+          en: 'two coffees',
+          why: 'After two or more, kahvi adds -a.',
+        },
+        {
+          kind: 'gap',
+          before: 'yksi',
+          base: 'korvapuusti',
+          answers: ['korvapuusti'],
+          en: 'one cinnamon bun',
+          why: 'After yksi, nothing is added.',
+        },
+        {
+          kind: 'gap',
+          before: 'kaksi',
+          base: 'pulla',
+          answers: ['pullaa'],
+          en: 'two buns',
+          why: 'Pulla already ends in a, so adding -a makes a long aa.',
+        },
+        {
+          kind: 'gap',
+          before: 'kaksi',
+          base: 'tee',
+          answers: ['teetä'],
+          en: 'two teas',
+          why: 'Tee ends in two vowels, so it adds -tä.',
+        },
+      ],
+      more: [
+        {
+          kind: 'gap',
+          before: 'kolme',
+          base: 'kahvi',
+          answers: ['kahvia'],
+          en: 'three coffees',
+          why: 'Every number above one works the same way: kolme kahvia.',
+        },
+        {
+          kind: 'build',
+          prompt: 'Two teas, please.',
+          tiles: ['kiitos', 'teetä', 'kaksi', 'tee'],
+          answers: ['Kaksi teetä, kiitos.'],
+          why: 'After kaksi, tee becomes teetä.',
+        },
+        {
+          kind: 'gap',
+          before: 'neljä',
+          base: 'korvapuusti',
+          answers: ['korvapuustia'],
+          en: 'four cinnamon buns',
+          why: 'One vowel at the end, so it adds -a.',
+        },
+        {
+          kind: 'gap',
+          before: 'yksi',
+          base: 'tee',
+          answers: ['tee'],
+          en: 'one tea',
+          why: 'After yksi, nothing is added.',
+        },
+        {
+          kind: 'gap',
+          before: 'viisi',
+          base: 'pulla',
+          answers: ['pullaa'],
+          en: 'five buns',
+          why: 'Pulla adds -a after any number above one.',
+        },
+      ],
+    },
   ],
-  gaps: [
-    {
-      id: 'g1',
-      kind: 'gap',
-      wordId: 'kahvi',
-      before: 'kaksi',
-      base: 'kahvi',
-      answers: ['kahvia'],
-      en: 'two coffees',
-      why: 'After two or more, kahvi adds -a.',
-    },
-    {
-      id: 'g2',
-      kind: 'gap',
-      wordId: 'korvapuusti',
-      before: 'yksi',
-      base: 'korvapuusti',
-      answers: ['korvapuusti'],
-      en: 'one cinnamon bun',
-      why: 'After yksi, nothing is added.',
-    },
-    {
-      id: 'g3',
-      kind: 'gap',
-      wordId: 'pulla',
-      before: 'kaksi',
-      base: 'pulla',
-      answers: ['pullaa'],
-      en: 'two buns',
-      why: 'Pulla already ends in a, so adding -a makes a long aa.',
-    },
-    {
-      id: 'g4',
-      kind: 'gap',
-      wordId: 'tee',
-      before: 'kaksi',
-      base: 'tee',
-      answers: ['teetä'],
-      en: 'two teas',
-      why: 'Tee ends in two vowels, so it adds -tä.',
-    },
+  patternDone: [
+    "You don't need to get it right every time. People will understand ",
+    { fi: 'kaksi kahvi' },
+    ', and the ending will settle in as you meet it again and again.',
   ],
   grammar: [
     {
@@ -223,3 +269,11 @@ export const cafe: Chapter = {
     rescue: { fi: 'Voidaanko puhua suomea?', en: 'Can we speak Finnish?' },
   },
 }
+
+/** `ending` is what gets added to `base` after a number above one. */
+export const counting: { base: string; ending: string; en: string }[] = [
+  { base: 'kahvi', ending: 'a', en: 'coffee' },
+  { base: 'pulla', ending: 'a', en: 'sweet bun' },
+  { base: 'korvapuusti', ending: 'a', en: 'cinnamon bun' },
+  { base: 'tee', ending: 'tä', en: 'tea' },
+]

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { counting } from '../../../content/cafe.ts'
 import type { Chapter } from '../../../content/types.ts'
 import { Rules } from '../../components/Rules.tsx'
 import { Ending, FlagButton } from '../../screens/bits.tsx'
@@ -6,10 +7,10 @@ import css from './PatternPractice.module.css'
 
 const numbers = ['yksi', 'kaksi', 'kolme', 'neljä', 'viisi']
 
-function Counter({ chapter }: { chapter: Chapter }) {
+function Counter() {
   const [n, setN] = useState(1)
   const [i, setI] = useState(0)
-  const item = chapter.counting[i]!
+  const item = counting[i]!
   const ending = n > 1 ? item.ending : ''
   const phrase = `${numbers[n - 1]} ${item.base}${ending}`
   return (
@@ -27,7 +28,7 @@ function Counter({ chapter }: { chapter: Chapter }) {
         </button>
       </div>
       <div className="row chips">
-        {chapter.counting.map((c, k) => (
+        {counting.map((c, k) => (
           <button key={c.base} aria-pressed={k === i} onClick={() => setI(k)}>
             {c.en}
           </button>
@@ -42,7 +43,7 @@ export function PatternPractice({ chapter }: { chapter: Chapter }) {
   return (
     <>
       <p>After any number above one, Finnish adds an ending. Change the order and watch it.</p>
-      <Counter chapter={chapter} />
+      <Counter />
       <section>
         <h2>Which ending?</h2>
         <Rules topic={chapter.grammar[0]!} />

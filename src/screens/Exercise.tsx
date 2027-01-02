@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Exercise as E } from '../../content/types.ts'
+import type { Exercise as E, Gap } from '../../content/types.ts'
 import { checkAnswer, type Result } from '../lib/answer.ts'
 import { Feedback } from '../components/Feedback.tsx'
 import { Choose, FlagButton, TypeBox } from './bits.tsx'
@@ -11,8 +11,8 @@ const verdict: Record<Result, string> = {
   wrong: 'Not quite.',
 }
 const tone = { correct: 'good', almost: 'plain', wrong: 'bad' } as const
-const solution = (e: E) =>
-  e.kind === 'choose' ? e.say : e.kind === 'gap' ? `${e.before} ${e.answers[0]}` : e.answers[0]!
+const gapText = (e: Gap, word: string) => [e.before, word, e.after].filter(Boolean).join(' ')
+const solution = (e: E) => (e.kind === 'choose' ? e.say : e.kind === 'gap' ? gapText(e, e.answers[0]!) : e.answers[0]!)
 
 function Build({ tiles, onAnswer }: { tiles: string[]; onAnswer: (v: string) => void }) {
   const [used, setUsed] = useState<number[]>([])
@@ -73,7 +73,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
         <>
           <h2>{e.en}</h2>
           <p className="big" lang="fi">
-            {e.before} <span className={css.gap}>{result ? given : `${e.base}?`}</span>
+            {e.before} <span className={css.gap}>{result ? given : `${e.base}?`}</span> {e.after}
           </p>
           {!result && <TypeBox label={`The right form of "${e.base}"`} onAnswer={check} />}
         </>
@@ -107,7 +107,7 @@ export function Exercise({ e, onResult, onNext }: { e: E; onResult: (r: Result) 
               </p>
             )}
             {e.kind === 'choose' && result === 'wrong' && <p>It means: {e.answer}</p>}
-            {e.kind === 'gap' && <p>{e.why}</p>}
+            {(e.kind === 'gap' || e.kind === 'build') && e.why && <p>{e.why}</p>}
           </Feedback>
         )}
       </div>

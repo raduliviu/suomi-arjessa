@@ -3,7 +3,7 @@ import { cafe } from '../content/cafe.ts'
 import { STEP_IDS, type StepId } from '../content/steps.ts'
 import {
   doneCount,
-  dueWords,
+  dueItems,
   furthest,
   hasProgress,
   nextStep,
@@ -50,8 +50,8 @@ test('the ear step is on hold: it is not offered, counted or missed', () => {
   expect(doneCount(state({ steps: { cafe: ear } }), 'cafe')).toBe(0)
 })
 test('words that no longer exist are never due', () => {
-  expect(dueWords(state({ cards: { ghost: card, kahvi: card } }), later)).toEqual(['kahvi'])
-  expect(dueWords(state({ cards: { kahvi: card } }), now)).toEqual([])
+  expect(dueItems(state({ cards: { ghost: card, kahvi: card } }), later)).toEqual(['kahvi'])
+  expect(dueItems(state({ cards: { kahvi: card } }), now)).toEqual([])
 })
 test('practised lists only answered words, in chapter order', () => {
   const found = practised(state({ cards: { maito: card, ghost: card, kahvi: card } }))

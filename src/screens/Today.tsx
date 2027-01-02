@@ -3,13 +3,13 @@ import { builtChapters } from '../../content/chapters.ts'
 import { Card } from '../components/Card.tsx'
 import { ArrowIcon, SettingsIcon } from '../components/icons.tsx'
 import { preview } from '../lib/preview.ts'
-import { dueWords, hasProgress, nextStep, placeIn } from '../lib/progress.ts'
+import { dueItems, hasProgress, nextStep, placeIn } from '../lib/progress.ts'
 import { useProgress } from '../lib/progress-context.ts'
 import css from './Today.module.css'
 
 export function Today() {
   const { state, kind, keeps } = useProgress()
-  const due = dueWords(state, new Date()).length
+  const due = dueItems(state, new Date()).length
   return (
     <div className="page">
       <div className={css.top}>
@@ -23,9 +23,7 @@ export function Today() {
       {due > 0 && (
         <Link to="/words/review" className={css.review}>
           <span>
-            <b>
-              Review {due} {due === 1 ? 'word' : 'words'}
-            </b>
+            <b>{due} to review</b>
             <small>Ready when you are</small>
           </span>
           <ArrowIcon />

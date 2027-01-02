@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Chapter } from '../../content/types.ts'
 import { partsOf } from '../chapters/index.ts'
+import { Rules } from '../components/Rules.tsx'
+import { patternFor } from '../lib/lesson.ts'
 import { useProgress } from '../lib/progress-context.ts'
 import { StepFrame } from '../components/StepFrame.tsx'
 import { Choose, NextStep } from './bits.tsx'
@@ -11,7 +13,8 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
   const { state, advance, gradeWord } = useProgress()
   const { PatternPractice } = partsOf(chapter.id)
   const [seen, setSeen] = useState(false)
-  const count = chapter.gaps.length
+  const [items] = useState(() => patternFor(chapter))
+  const count = items.length
   const saved = state.steps[chapter.id]?.pattern
   // Saved positions count from 1. 0 is the explanation.
   const [i, setI] = useState(saved && !saved.done ? Math.min(saved.position, count) - 1 : -1)
@@ -19,33 +22,51 @@ export function Pattern({ chapter }: { chapter: Chapter }) {
     advance(chapter.id, 'pattern', { done: k >= count, position: k + 1 })
     setI(k)
   }
-  const gap = chapter.gaps[i]
+  const item = items[i]
   if (i >= count)
     return (
       <StepFrame chapter={chapter} title="That's the pattern">
         <p>
-          You don't need to get it right every time. People will understand <i lang="fi">kaksi kahvi</i>, and the ending
-          will settle in as you meet it again and again.
+          {chapter.patternDone.map((t, k) =>
+            typeof t === 'string' ? (
+              t
+            ) : (
+              <i key={k} lang="fi">
+                {t.fi}
+              </i>
+            ),
+          )}
         </p>
         <p>You can look the rules up whenever you like, under Grammar in the menu.</p>
         <NextStep chapter={chapter} from="pattern" />
       </StepFrame>
     )
-  if (gap)
+  if (item?.kind === 'rule')
+    return (
+      <StepFrame chapter={chapter} title={item.topic.title} progress={{ at: i + 1, of: count }}>
+        <p>{item.topic.summary}</p>
+        <Rules topic={item.topic} />
+        <button className="primary wide" onClick={() => open(i + 1)}>
+          Try it yourself
+        </button>
+      </StepFrame>
+    )
+  if (item)
     return (
       <StepFrame chapter={chapter} title="Try it" progress={{ at: i + 1, of: count }}>
         <Exercise
-          key={gap.id}
-          e={gap}
+          key={item.exercise.id}
+          e={item.exercise}
           onNext={() => open(i + 1)}
           onResult={(r) => {
-            if (r !== 'correct' || !state.cards[gap.wordId]) gradeWord(gap.wordId, r)
+            const { cardId } = item.exercise
+            if (r !== 'correct' || !state.cards[cardId]) gradeWord(cardId, r)
           }}
         />
       </StepFrame>
     )
   return (
-    <StepFrame chapter={chapter} title={chapter.steps.pattern.name} intro="Look at each pair. What's different?">
+    <StepFrame chapter={chapter} title={chapter.steps.pattern.name} intro={chapter.noticing.intro}>
       <ul className={css.pairs} lang="fi">
         {chapter.noticing.pairs.map(([a, b]) => (
           <li key={a}>

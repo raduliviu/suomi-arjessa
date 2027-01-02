@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test'
-import { cafe } from '../content/cafe.ts'
+import { cafe, counting } from '../content/cafe.ts'
 import { builtChapters, chapters, findChapter, findTopic, findWord, stages } from '../content/chapters.ts'
 import { checkAnswer } from '../src/lib/answer.ts'
 import { lessonFor, recallFor } from '../src/lib/lesson.ts'
@@ -7,8 +7,7 @@ import { lessonFor, recallFor } from '../src/lib/lesson.ts'
 const byId = new Map(cafe.words.map((w) => [w.id, w]))
 test('word ids are unique, and groups and quick round use real words', () => {
   expect(byId.size).toBe(cafe.words.length)
-  for (const id of [...cafe.groups.flatMap((g) => g.ids), ...cafe.quick, ...cafe.gaps.map((g) => g.wordId)])
-    expect(byId.has(id), id).toBe(true)
+  for (const id of [...cafe.groups.flatMap((g) => g.ids), ...cafe.quick]) expect(byId.has(id), id).toBe(true)
 })
 test('the quick round only uses phrases already taught', () => {
   const taught = cafe.groups.flatMap((g) => g.ids)
@@ -19,9 +18,9 @@ test('every choice includes its answer', () => {
     expect(c.options).toContain(c.answer)
 })
 test('gap answers agree with the counting examples', () => {
-  for (const e of cafe.gaps) {
+  for (const e of cafe.drills.flatMap((d) => [...d.lesson, ...d.more])) {
     if (e.kind !== 'gap') continue
-    const c = cafe.counting.find((x) => x.base === e.base)!
+    const c = counting.find((x) => x.base === e.base)!
     expect(e.answers).toEqual([e.before === 'yksi' ? c.base : c.base + c.ending])
   }
 })
@@ -79,7 +78,7 @@ test('grammar topics have unique ids and can be found', () => {
 })
 test('the grammar page agrees with the exercises about every ending', () => {
   const shown = cafe.grammar.flatMap((t) => t.rules.flatMap((r) => r.examples))
-  for (const c of cafe.counting)
+  for (const c of counting)
     for (const e of shown.filter((x) => x.fi.endsWith(c.base) && x.fi.startsWith('kaksi ')))
       expect(e.ending).toBe(c.ending)
 })

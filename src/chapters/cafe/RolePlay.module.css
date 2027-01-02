@@ -11,21 +11,7 @@
 .menu span {
   white-space: nowrap;
 }
-/* The order and the price list stay in view beside the conversation. */
 @media (min-width: 1024px) {
-  .columns {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 48px;
-    align-items: start;
-  }
-  .order {
-    position: sticky;
-    top: 28px;
-  }
-  .columns ol {
-    margin-top: 0;
-  }
   .menu {
     display: grid;
     gap: 8px;

@@ -1,5 +1,5 @@
 import { cafe } from './cafe.ts'
-import type { Chapter, GrammarTopic, Word } from './types.ts'
+import type { Chapter, Drill, GrammarTopic, Word } from './types.ts'
 
 export interface ChapterEntry {
   id: string
@@ -53,3 +53,14 @@ export function findTopic(id: string): { topic: GrammarTopic; chapter: Chapter }
   }
   return undefined
 }
+
+export function findDrill(id: string): { drill: Drill; chapter: Chapter } | undefined {
+  for (const chapter of builtChapters) {
+    const drill = chapter.drills.find((d) => d.id === id)
+    if (drill) return { drill, chapter }
+  }
+  return undefined
+}
+
+/** Words and grammar rules both come back in review. */
+export const canReview = (id: string): boolean => !!(findWord(id) ?? findDrill(id))

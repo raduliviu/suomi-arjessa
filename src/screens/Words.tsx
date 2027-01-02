@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { Card } from '../components/Card.tsx'
 import { WordList } from '../components/WordList.tsx'
-import { dueWords, practised, reviewMinutes } from '../lib/progress.ts'
+import { dueItems, practised, reviewMinutes } from '../lib/progress.ts'
 import { useProgress } from '../lib/progress-context.ts'
 import css from './Words.module.css'
 
 export function Words() {
   const { state } = useProgress()
-  const due = dueWords(state, new Date()).length
+  const due = dueItems(state, new Date()).length
   const minutes = reviewMinutes(due)
   const chapters = practised(state)
   return (
